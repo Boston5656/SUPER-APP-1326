@@ -61,11 +61,11 @@
     return SND;
   }
   function unlock() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // iOS 17+: ไม่โดนสวิตช์เงียบ
+    sessType('ambient');   // ปลุกเสียงแบบเงียบๆ (ไม่ขึ้นแถบเล่นเพลงที่ Dynamic Island)
     var s = snd();
     if (S.unlocked && !s.el.paused) return;
     try {
-      s.el.src = s.src.hush; s.el.volume = 1;
+      s.el.onended = release; s.el.src = s.src.hush; s.el.volume = 1;
       var p = s.el.play();
       if (p && p.then) p.then(function () { if (!S.unlocked) { S.unlocked = true; emit(); } }).catch(function () {});
       else { S.unlocked = true; emit(); }
@@ -77,9 +77,22 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)) { S.unlocked = false; S.ttsWarm = false; emit(); } });
   function soundOn() { return LS.get('ord_sound', 'on') !== 'off'; }
   function setSound(on) { LS.set('ord_sound', on ? 'on' : 'off'); emit(); }
+  // iOS 17+: 'playback' = ดังแม้เปิดสวิตช์เงียบ แต่จะค้างโชว์ที่ Dynamic Island → ใช้เฉพาะตอนเตือนจริง แล้วปล่อยคืน
+  var relT = 0;
+  function sessType(t) { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} }
+  function release() {
+    clearTimeout(relT);
+    relT = setTimeout(function () {
+      try { var s = snd(); if (!s.el.paused) return; s.el.removeAttribute('src'); s.el.load(); } catch (e) {}
+      try { if (navigator.mediaSession) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } } catch (e) {}
+      sessType('ambient');
+    }, 2500);
+  }
   function tone(kind) {
     var s = snd();
+    sessType('playback');
     try {
+      s.el.onended = release; s.el.onpause = release;
       s.el.src = s.src[kind] || s.src.me; s.el.currentTime = 0;
       var p = s.el.play();
       if (p && p.catch) p.catch(function () {
@@ -181,11 +194,15 @@
       var line = [o.brand, o.model, o.color, o.cap].filter(Boolean).join(' ');
       if (o.ownerAcct === me.acct && p.status !== o.status) {
         if (o.status === 'back') alertMine('↩️ ' + ((o.back && o.back.reason) || 'ส่งกลับ PC'), line + (o.phone ? ' · ' + o.phone : '') + ' · จาก ' + (o.staff || ''), o.no, true);
-        else if (o.status === 'picked' && p.status !== 'parked') alertMine('📦 เครื่องมาแล้ว — ทำ Check List ได้เลย', line + ' · ' + (o.staff || ''), o.no);
+        else if (o.status === 'picked' && p.status !== 'parked') alertMine('📦 ส่งเครื่องแล้ว — ทำ Check List ได้เลย', line + ' · ' + (o.staff || '') + (o.imei ? ' · SN …' + String(o.imei).slice(-6) : ''), o.no);
         else if (o.status === 'claimed' && p.status === 'new') alertMine('🙋 ' + o.staff + ' รับเคสแล้ว', line, o.no);
       }
       if (o.ownerAcct === me.acct && o.status === 'claimed' && o.work && p.work && o.work.at !== p.work.at && o.staffAcct !== me.acct) alertMine((o.staff || '') + ': ' + workText(o.work), line, o.no);
       if (o.staffAcct === me.acct && p.staffAcct !== me.acct && p.staffAcct) alertMine('🔁 ' + (p.staff || '') + ' ส่งเคสต่อให้คุณ', line, o.no);
+      // 🆕 Check List ครบ → บอกคนรับเคส "ตรวจสอบเครื่องแล้ว ปิดบิลได้เลย" (ดัง + พูด)
+      if (o.staffAcct === me.acct && o.checkAt && !p.checkAt && o.checkAcct !== me.acct) { alertMine('✅ ตรวจสอบเครื่องแล้ว ปิดบิลได้เลย', line + (o.cust ? ' · ' + o.cust : ''), o.no, true); if (soundOn()) setTimeout(function () { say('ตรวจสอบเครื่องแล้ว ปิดบิลได้เลย ' + (o.brand || '') + ' ' + (o.model || '')); }, 900); }
+      // ⚠️ คนรับเคสแจ้งกลับ → บอก PC เจ้าของบิล
+      if (o.ownerAcct === me.acct && o.notice && !o.notice.done && (!p.notice || p.notice.at !== o.notice.at) && o.notice.acct !== me.acct) alertMine('⚠️ แจ้งกลับจาก ' + (o.notice.by || ''), o.notice.text + ' · ' + line, o.no, true);
       if (o.staffAcct === me.acct && p.status === 'back' && o.status !== 'back') alertMine('✍️ PC แก้ข้อมูลแล้ว ทำต่อได้เลย', line + (o.phone ? ' · ' + o.phone : ''), o.no);
     });
   }

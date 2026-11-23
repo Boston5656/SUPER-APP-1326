@@ -11,7 +11,7 @@
   <meta name="application-name" content="SUPER APP 1326">
   <script>window.GAS_APP = 'dash';</script>
   <script src="gas.js?v=2026.11.02-4"></script>
-  <script src="order-alert.js?v=2026.11.15-11"></script>
+  <script src="order-alert.js?v=2026.11.23-02"></script>
   <meta name="theme-color" content="#FFD600">
   <link rel="manifest" href="manifest.json?v=3">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -576,6 +576,25 @@
     .hgroup { display: flex; flex-direction: column; gap: 8px; }
     .hlabel { font-size: 11px; font-weight: 800; color: #8E8E93; text-transform: uppercase; letter-spacing: .06em; padding-left: 4px; }
     .hcount { font-size: 10px; font-weight: 800; background: #F2F2F7; color: #8E8E93; border-radius: 9999px; padding: 3px 9px; }
+
+    /* 📱 จอเตี้ย (มือถือแนวนอน): ลดขอบ / หัวข้อ / แถบนำทาง ให้การ์ดได้ที่มากสุด */
+    #page-dashboard.hmode .dash-top, #page-dashboard.hmode .dash-bottom { zoom: var(--hz, 1); }
+    #page-dashboard.hmode.hshort { padding: 8px 0 50px; }
+    html #page-dashboard.hmode.hshort .hpanel { padding: 12px 12px 8px !important; border-radius: 20px; }
+    html #page-dashboard.hmode.hshort .hpanel > h3 { margin: 0 0 4px !important; font-size: .8rem !important; padding-left: 52px; }
+    #page-dashboard.hmode.hshort .hbody { padding-bottom: 6px; }
+    #page-dashboard.hmode.hshort .dash-nav { bottom: 6px; padding: 4px; }
+    #page-dashboard.hmode.hshort .dash-nav button { padding: 6px 12px; font-size: 11px; }
+
+    /* 📱 แนวตั้ง: แถบนำทางกระชับให้พอดีจอแคบ */
+    #page-dashboard.hmode.hport { padding: 12px 0 70px; }
+    #page-dashboard.hmode.hport .dash-nav { bottom: 12px; padding: 4px; gap: 2px; max-width: calc(100vw - 16px); }
+    #page-dashboard.hmode.hport .dash-nav button { padding: 8px 9px; font-size: 11px; }
+    #page-dashboard.hmode.hport .dash-nav .nb-t { display: none; }
+    #page-dashboard.hmode.hport .dash-nav .nav-back { padding: 8px 13px; font-size: 14px; margin-left: 2px; }
+    html #page-dashboard.hmode.hport .hpanel { padding: 14px 12px 10px !important; }
+    html #page-dashboard.hmode.hport .hpanel > h3 { margin: 0 0 6px !important; padding-left: 60px; }
+    #page-dashboard.hmode.hport .hbody { padding-bottom: 8px; }
 
     /* แถบนำทางลอยด้านล่าง */
     #page-dashboard.hmode .dash-nav { display: flex; position: fixed; left: 50%; bottom: 16px; z-index: 40; gap: 4px; padding: 6px;
@@ -2134,7 +2153,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.11.15-17';
+    const APP_VER = '2026.11.23-02';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -4168,7 +4187,7 @@
     }
 
     // ===== โหมดแนวนอน: การ์ดเรียงลงจนเต็มจอ แล้วต่อคอลัมน์ใหม่ทางขวา (ปัด / ลากเมาส์ / หมุนลูกกลิ้ง = เลื่อนซ้าย-ขวา) =====
-    const HMODE_MQ = window.matchMedia('(orientation: landscape) and (min-width: 900px) and (min-height: 560px)');
+    const HMODE_MQ = window.matchMedia('(orientation: landscape) and (min-width: 640px) and (min-height: 300px), (orientation: portrait) and (min-width: 320px) and (min-height: 560px)');   // 📱 มือถือแนวนอนก็พอดีจอ
     const H_PANELS = [
       { id: 'col-focus', minw: 300, maxCols: 5, fill: true, srcs: [{ id: 'db-focus' }] },
       { id: 'col-category', minw: 320, maxCols: 5, fill: true, srcs: [{ id: 'db-category' }] },
@@ -4184,7 +4203,22 @@
     function panelVisible(el) { return el && el.style.display !== 'none'; }
     // ขยายความกว้างคอลัมน์ตามความสูงจอ (จอ 768 = 1.0 · จอ 1080 ≈ 1.2) ให้สัดส่วนการ์ดสวยทุกจอ
     function hScale() { return Math.min(1.22, Math.max(1, window.innerHeight / 800)); }
-    function hApplyScale() { dashPage().style.setProperty('--topw', Math.round(340 * hScale()) + 'px'); }
+    // 📱 จอเตี้ย (มือถือแนวนอน): ย่อคอลัมน์สรุปร้านทั้งก้อน ให้เห็นครบในจอเดียว
+    const hPort = () => window.innerHeight > window.innerWidth;   // 📱 แนวตั้ง: สรุปร้าน = 1 หน้าเต็มจอ แล้วปัดไปทีละหมวด
+    let H_Z = 1;
+    function hZoom() { return H_Z; }
+    // ย่อคอลัมน์สรุปร้านทั้งก้อนให้พอดีความสูงจอ (ไม่ต้องเลื่อนลง แคปทีเดียวครบ)
+    function hApplyScale() {
+      const p = dashPage(), port = hPort();
+      p.classList.toggle('hport', port); p.classList.toggle('hshort', !port && window.innerHeight < 560);
+      const baseW = port ? Math.max(280, dashWrap().clientWidth - 32) : Math.round(340 * hScale());
+      H_Z = 1; p.style.setProperty('--hz', 1); p.style.setProperty('--topw', baseW + 'px');
+      const top = document.getElementById('dash-top'), bot = p.querySelector('.dash-bottom');
+      const need = top.offsetHeight + (bot ? bot.scrollHeight : 0) + 8, avail = dashWrap().clientHeight;
+      H_Z = need > avail ? Math.max(.55, avail / need) : 1;
+      p.style.setProperty('--hz', H_Z);
+      p.style.setProperty('--topw', Math.round(port ? baseW / H_Z : baseW) + 'px');
+    }
 
     // เก็บรายการการ์ดที่เพิ่ง render ไว้ (ต้นฉบับยังอยู่ใน container เดิม)
     function hCapture() {
@@ -4213,9 +4247,9 @@
       const body = panel.querySelector('.hbody');
       body.innerHTML = '';
       const vw = dashWrap().clientWidth;
-      const topW = parseFloat(getComputedStyle(dashPage()).getPropertyValue('--topw')) || 340;
-      const firstId = (H_PANELS.find(c => panelVisible(document.getElementById(c.id))) || {}).id;
-      const pw = Math.max(320, cfg.id === firstId ? vw - 32 - topW - 16 : vw - 32);
+      const topW = (parseFloat(getComputedStyle(dashPage()).getPropertyValue('--topw')) || 340) * hZoom();
+      const firstId = hPort() ? null : (H_PANELS.find(c => panelVisible(document.getElementById(c.id))) || {}).id;
+      const pw = Math.max(260, cfg.id === firstId ? vw - 32 - topW - 16 : vw - 32);
       panel.style.width = pw + 'px';
       panel.style.scrollSnapAlign = cfg.id === firstId ? 'none' : '';
       if (cfg.noFit) return hPaginate(cfg, panel, body, pw);
@@ -4280,15 +4314,18 @@
     function hFitOne(cfg, grid, cards, W, H, fixed) {
       const GAP = 14; let best = fixed || null;
       const maxN = Math.max(1, Math.min(cfg.maxCols || 3, cards || 1));
+      // จอเตี้ย (มือถือแนวนอน) ใส่ไม่พอ → ยอมให้การ์ดแคบลงได้อีกนิด จะได้รวมครบในจอเดียว
+      for (const mf of [0.92, 0.7, 0.5]) { if (best) break;
       for (let n = 1; n <= maxN && !fixed; n++) {
-        for (let k = 1.3; k >= 0.55; k -= 0.025) {
-          if (n > 1 && (W / k - GAP * (n - 1)) / n < cfg.minw * 0.92) continue;
+        for (let k = 1.3; k >= 0.3; k -= 0.02) {
+          if (n > 1 && (W / k - GAP * (n - 1)) / n < cfg.minw * mf) continue;
           grid.style.width = (W / k) + 'px'; grid.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`; grid.style.transform = '';
           grid.classList.remove('stretch'); grid.style.height = ''; grid.style.gridAutoRows = '';
           if (grid.offsetHeight * k <= H + 1) { if (!best || k > best.k + 0.001) best = { n, k }; break; }
         }
       }
-      best = best || { n: maxN, k: 0.55 };
+      }
+      best = best || { n: maxN, k: 0.3 };
       grid.style.transformOrigin = '0 0';
       grid.style.width = (W / best.k) + 'px'; grid.style.gridTemplateColumns = `repeat(${best.n}, minmax(0, 1fr))`;
       grid.style.transform = `scale(${best.k})`;
@@ -4309,15 +4346,8 @@
       const mk = list => {   // กล่องหน้า (กว้างเท่าจอ) > ตาราง (ย่อ/ขยายด้วย scale)
         const box = document.createElement('div'); box.className = 'hpage'; box.style.width = W + 'px'; box.style.height = H + 'px';
         const g = document.createElement('div'); g.className = 'hgrid'; list.forEach(n => g.appendChild(n)); box.appendChild(g); wrap.appendChild(box); return g; };
-      let pages = 1;
-      for (let p = 1; p <= Math.max(1, nodes.length); p++) {
-        const per = Math.ceil(nodes.length / p);
-        wrap.innerHTML = '';
-        const g = mk(nodes.slice(0, per));
-        const b = hFitOne(cfg, g, per, W, H);
-        pages = p;
-        if (b.k >= 0.85) break;
-      }
+      // 📸 รวมทุกการ์ดไว้ในจอเดียว (ไม่แบ่งหน้า) — แคปหน้าจอทีเดียวได้ครบ
+      const pages = 1;
       wrap.innerHTML = '';
       const per = Math.ceil(nodes.length / pages);
       let first = null, rowH = 0;   // ทุกหน้าใช้ขนาดตัวหนังสือ / จำนวนคอลัมน์ / ความสูงแถว เดียวกับหน้าแรก
@@ -4495,7 +4525,7 @@
         if (!panelVisible(document.getElementById(n.id))) return;
         html += `<button data-go="${n.id}">${n.t}</button>`;
       });
-      html += '<button class="nav-back" onclick="goBack()">‹ เมนูหลัก</button>';
+      html += '<button class="nav-back" onclick="goBack()">‹<span class="nb-t"> เมนูหลัก</span></button>';
       nav.innerHTML = html;
       nav.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
         haptic(6);

@@ -11,7 +11,7 @@
   <script>window.GAS_APP = 'order';</script>
   <script src="staff-names.js?v=2026.11.02-1"></script>
   <script src="gas.js?v=2026.11.02-1"></script>
-  <script src="order-alert.js?v=2026.11.15-11"></script>
+  <script src="order-alert.js?v=2026.11.23-01"></script>
   <style>
     :root { --y: #FFD600; --d: #1C1C1E; --d2: #2C2C2E; --g: #8E8E93; --ok: #30D158; --no: #FF453A; --or: #FF9F0A;
       --ios-ease: cubic-bezier(.32,.72,0,1); --spring: cubic-bezier(.34,1.56,.64,1); --spring-soft: cubic-bezier(.22,1.18,.36,1); }
@@ -419,6 +419,52 @@
       .hero .md { font-size: 20px !important; }
     }
 
+    /* ===== 🆕 Order v2: ขั้นตอน · แจ้งกลับ · ทำท้ายใบเสร็จ · ค้นหาเคส ===== */
+    .hbtns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .findb { border: 0; border-radius: 22px; padding: 14px 18px; background: #fff; color: var(--d); font: 800 15px 'Kanit', sans-serif; box-shadow: 0 10px 24px -14px rgba(0,0,0,.5); }
+    .stp6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 12px 0 4px; }
+    .stp6 div { text-align: center; font: 700 10.5px 'IBM Plex Sans Thai', sans-serif; color: #8E8E93; line-height: 1.25; }
+    .stp6 i { display: grid; place-items: center; width: 26px; height: 26px; margin: 0 auto 4px; border-radius: 50%; background: #E5E5EA; color: #8E8E93; font: 800 12px 'Kanit', sans-serif; font-style: normal; }
+    .stp6 .ok i { background: #30D158; color: #fff; } .stp6 .ok { color: #1C1C1E; }
+    .stp6 .now i { background: var(--d); color: var(--y); box-shadow: 0 0 0 4px rgba(255,214,0,.55); } .stp6 .now { color: #1C1C1E; }
+    .ntc { display: flex; gap: 10px; align-items: center; margin: 10px 0; padding: 12px 14px; border-radius: 16px; background: #FFF4E5; border: 1.5px solid #FF9500; }
+    .ntc > span { font-size: 22px; } .ntc div { flex: 1; min-width: 0; } .ntc b { display: block; font-size: 14px; color: #8A4B00; } .ntc small { color: #B26A00; font-size: 11.5px; }
+    .ntc button { flex: none; border: 0; border-radius: 12px; padding: 9px 12px; background: #1C1C1E; color: #FFD600; font: 800 12.5px 'IBM Plex Sans Thai', sans-serif; }
+    .vfy { margin: 12px 0; padding: 14px; border-radius: 18px; background: #EAF3FF; border: 1.5px solid #0A84FF; }
+    .vfy b { display: block; font-size: 14.5px; } .vfy small { display: block; color: #3A3A3C; font-size: 12px; margin: 2px 0 10px; }
+    .vfy .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .vfy button { border: 0; border-radius: 14px; padding: 13px 8px; font: 800 14px 'IBM Plex Sans Thai', sans-serif; }
+    .vfy .ok { background: #30D158; color: #fff; } .vfy .ng { background: #fff; color: #C2410C; border: 1.5px solid #FF9500; }
+    .fdr { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; border: 0; background: #fff; border-radius: 14px; padding: 10px 12px; margin-bottom: 6px; box-shadow: 0 1px 0 rgba(0,0,0,.05); }
+    .fdr .dt { flex: none; width: 64px; font: 700 11px 'IBM Plex Sans Thai', sans-serif; color: #8E8E93; line-height: 1.35; }
+    .fdr .tx { flex: 1; min-width: 0; } .fdr .tx b { display: block; font-size: 14px; } .fdr .tx small { display: block; color: #6B6B70; font-size: 11.5px; overflow-wrap: anywhere; }
+    .fdr .st { flex: none; font: 800 11px 'IBM Plex Sans Thai', sans-serif; background: #F2F2F4; border-radius: 99px; padding: 4px 8px; }
+    #svv { position: fixed; inset: 0; z-index: 460; display: none; background: radial-gradient(120% 80% at 50% 0%, #2C2C30, #0B0B0C 70%); color: #fff; }
+    #svv.on { display: block; }
+    .sv-in { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom)); max-width: 620px; margin: 0 auto; overflow-y: auto; }
+    .sv-top .sc-ic { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; font-size: 18px; font-weight: 800; flex: none; }
+    .sv-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; } .sv-top h6 { margin: 0; font: 800 17px 'Kanit', sans-serif; } .sv-top small { display: block; font: 600 12px 'IBM Plex Sans Thai', sans-serif; color: rgba(255,255,255,.6); }
+    .sv-frame { position: relative; width: min(86vw, 380px); aspect-ratio: 1; margin: 6px auto 0; border-radius: 34px; overflow: hidden; background: #000;
+      border: 4px solid #FFD600; box-shadow: 0 0 0 6px rgba(255,214,0,.16), 0 24px 60px -20px rgba(255,214,0,.45), inset 0 0 40px rgba(0,0,0,.6); }
+    .sv-frame #svReader { position: absolute; inset: 0; } .sv-frame #svReader video { width: 100% !important; height: 100% !important; object-fit: cover; }
+    .sv-frame #svReader img, .sv-frame #svReader > div[style*="border"] { display: none !important; }
+    .sv-frame i { position: absolute; width: 46px; height: 46px; border: 5px solid #FFD600; z-index: 3; filter: drop-shadow(0 0 6px rgba(255,214,0,.7)); }
+    .sv-frame .c1 { left: 16px; top: 16px; border-right: 0; border-bottom: 0; border-radius: 18px 0 0 0; } .sv-frame .c2 { right: 16px; top: 16px; border-left: 0; border-bottom: 0; border-radius: 0 18px 0 0; }
+    .sv-frame .c3 { left: 16px; bottom: 16px; border-right: 0; border-top: 0; border-radius: 0 0 0 18px; } .sv-frame .c4 { right: 16px; bottom: 16px; border-left: 0; border-top: 0; border-radius: 0 0 18px 0; }
+    .sv-msg { text-align: center; margin: 14px 0 10px; font: 700 13.5px 'IBM Plex Sans Thai', sans-serif; color: rgba(255,255,255,.85); } .sv-msg.bad { color: #FF8A80; }
+    .sv-man { display: flex; gap: 8px; } .sv-man input { flex: 1; min-width: 0; border: 0; border-radius: 14px; padding: 12px 14px; font: 600 14px 'IBM Plex Sans Thai', sans-serif; }
+    .sv-man button { border: 0; border-radius: 14px; padding: 0 16px; background: #FFD600; font: 800 14px 'IBM Plex Sans Thai', sans-serif; }
+    .sv-skip { margin-top: auto; border: 1.5px solid rgba(255,255,255,.25); background: transparent; color: #fff; border-radius: 18px; padding: 13px; font: 800 14.5px 'IBM Plex Sans Thai', sans-serif; }
+    .sv-skip small { display: block; font-weight: 600; font-size: 11.5px; color: rgba(255,255,255,.55); }
+    .sv-web { flex: 1; min-height: 360px; border-radius: 28px; overflow: hidden; border: 4px solid #FFD600; background: #fff; box-shadow: 0 0 0 6px rgba(255,214,0,.16); }
+    .sv-web iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .sv-bar { display: flex; gap: 8px; margin-top: 12px; } .sv-bar button { border: 0; border-radius: 16px; padding: 14px 10px; font: 800 14.5px 'IBM Plex Sans Thai', sans-serif; }
+    .sv-bar .ghost { flex: 1.3; background: rgba(255,255,255,.12); color: #fff; } .sv-bar .go { flex: 1; background: #FFD600; color: #1C1C1E; }
+    .sv-res { display: grid; gap: 8px; } .sv-res button { text-align: left; border: 1.5px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; border-radius: 18px; padding: 14px 16px; font: 800 15.5px 'IBM Plex Sans Thai', sans-serif; }
+    .sv-res button small { display: block; font-weight: 600; font-size: 12px; color: rgba(255,255,255,.6); margin-top: 2px; }
+    .sv-res button.on { background: #FFD600; color: #1C1C1E; border-color: #FFD600; } .sv-res button.on small { color: #5C4A00; }
+    .sv-save { margin-top: 16px; border: 0; border-radius: 18px; padding: 16px; background: #30D158; color: #fff; font: 800 16px 'Kanit', sans-serif; }
+    @media (max-width: 420px) { .findb { padding: 12px 14px; font-size: 14px; } }
 </style>
 </head>
 <body>
@@ -439,10 +485,10 @@
         <div>
           <span class="eyebrow"><span class="ic">🧾</span>ORDER 1326 · <i class="live"></i> LIVE</span>
           <h1>Order &amp; Check List</h1>
-          <div class="sub" id="qSub">เปิดบิล → รับเคส → เบิกเครื่อง → Check List → ลูกค้าเซ็น</div>
+          <div class="sub" id="qSub">เปิดบิล → รับเคส → เบิก + ส่งเครื่อง → ตรวจ 7Club+ → Check List → ลูกค้าเซ็น → ทำท้ายใบเสร็จ</div>
           <button class="sndchip" id="sndChip" onclick="soundChip()">🔊 เข้ากะ — แตะเพื่อเปิดเสียง</button>
         </div>
-        <button class="newb" onclick="openNew()"><span>＋</span>เปิดบิล Order</button>
+        <div class="hbtns"><button class="findb" onclick="openFind()">🔎 ค้นหาเคส</button><button class="newb" onclick="openNew()"><span>＋</span>เปิดบิล Order</button></div>
       </div>
       <div class="grid q">
         <div>
@@ -492,8 +538,8 @@
     <div id="nCapWrap"><div class="lab"><span>ความจุ</span></div><div class="chips" id="nCap"></div></div>
     <div class="lab"><span>จำนวน</span></div>
     <div class="stp"><button onclick="qty(-1)">−</button><b id="nQty">1</b><button class="p" onclick="qty(1)">＋</button></div>
-    <div class="lab"><span>ชื่อ-สกุลลูกค้า</span></div><input class="inp" id="nCust" maxlength="60" placeholder="ชื่อ นามสกุล" autocomplete="off">
-    <div class="lab"><span>เบอร์ที่สมัคร 7Club+</span><small>10 หลัก</small></div><input class="inp big" id="nPhone" inputmode="tel" maxlength="12" placeholder="08x-xxx-xxxx" autocomplete="off" oninput="fmtPhone(this)">
+    <div class="lab"><span>ชื่อ-สกุลลูกค้า <span class="req">*</span></span></div><input class="inp" id="nCust" maxlength="60" placeholder="ชื่อ นามสกุล" autocomplete="off">
+    <div class="lab"><span>เบอร์ที่สมัคร 7Club+ <span class="req">*</span></span><small>10 หลัก</small></div><input class="inp big" id="nPhone" inputmode="tel" maxlength="12" placeholder="08x-xxx-xxxx" autocomplete="off" oninput="fmtPhone(this)">
     <div class="lab"><span>ประเภทชำระ</span></div><div class="chips" id="nPay"></div>
     <div class="lab"><span id="nPriceLab">💵 ราคาเครื่อง (บาท / เครื่อง)</span></div><input class="inp big" id="nPrice" type="number" inputmode="numeric" placeholder="ราคาขาย" oninput="adTotal('nAd')">
     <div class="lab"><span>➕ ขายเสริม / ประกัน</span><small>ใส่ราคา + จำนวน · งานโฟกัสเข้า Check List ให้เอง</small></div><div id="nAd"></div>
@@ -521,9 +567,11 @@
     <div class="sc-top"><button class="sc-ic" onclick="stopScan()" aria-label="ปิด">✕</button><h6>สแกน IMEI / Serial<small>วางกล่องแนวนอน ให้บาร์โค้ดอยู่ตรงเส้นเหลือง</small></h6><button class="sc-ic" id="scTorch" onclick="scTorch()" hidden aria-label="ไฟฉาย">🔦</button></div>
     <div class="sc-bot"><div id="scMsg">เล็งบาร์โค้ด IMEI หรือ S/N บนกล่อง (ไม่ใช่บาร์โค้ดสินค้า)</div><div id="scZoom" hidden></div>
       <form class="sc-man" onsubmit="event.preventDefault();scManual()"><input id="scManualI" placeholder="หรือพิมพ์ IMEI / Serial" autocomplete="off" autocapitalize="characters"><button type="submit">ใช้</button></form></div></div>
+  <!-- 🧾 ทำท้ายใบเสร็จ (สแกน QR แบบประเมิน) -->
+  <div id="svv"><div class="sv-in" id="svIn"></div></div>
   <div id="zoom" onclick="this.classList.remove('on')"><img alt=""></div>
   <div class="toast" id="toast"></div>
-  <div style="text-align:center;margin:26px 0 0;font:700 10.5px 'Kanit',sans-serif;letter-spacing:1px;color:rgba(28,28,30,.45)">ORDER 1326 · v2026.11.02-5</div>
+  <div style="text-align:center;margin:26px 0 0;font:700 10.5px 'Kanit',sans-serif;letter-spacing:1px;color:rgba(28,28,30,.45)">ORDER 1326 · v2026.11.23-01</div>
 
   <script>
     const BRAND_COLORS = { SAMSUNG: '#1E40FF', APPLE: '#1C1C1E', OPPO: '#16A34A', VIVO: '#38BDF8', XIAOMI: '#FF6900', REALME: '#FFC300', HUAWEI: '#DC2626', HONOR: '#8B5CF6',
@@ -596,7 +644,7 @@
     function adTotal(id) {
       const el = document.getElementById(id + 'T'); if (!el) return;
       const L = AD[id] || [], sub = L.reduce((t, a) => t + (a.price || 0) * a.qty, 0);
-      const pr = id === 'nAd' ? (+document.getElementById('nPrice').value || 0) * (+document.getElementById('nQty').textContent || 1) : id === 'ckAd' ? (+(document.getElementById('ckPrice') || {}).value || 0) * (CUR ? CUR.qty || 1 : 1) : 0;
+      const pr = id === 'nAd' ? (+document.getElementById('nPrice').value || 0) * (+document.getElementById('nQty').textContent || 1) : id === 'ckAd' ? (+(document.getElementById('ckPrice') || {}).value || 0) * (CUR ? CUR.qty || 1 : 1) : id === 'edAd' ? (+(document.getElementById('edPrice') || {}).value || 0) * (CUR ? CUR.qty || 1 : 1) : 0;
       el.innerHTML = (pr || sub) ? `<div class="gt"><span>💰 ยอดรวม<small>เครื่อง ${baht(pr)}${L.length ? ' + ขายเสริม ' + baht(sub) : ''}</small></span><b>${baht(pr + sub)}</b></div>` : '';
     }
     function adPick(id) {
@@ -634,7 +682,7 @@
     });
     function onCfg() {
       document.getElementById('gearBtn').style.display = isMgr() ? '' : 'none';
-      document.getElementById('qSub').textContent = isStaff() ? 'Order เด้ง → กด "รับเคส" คนแรกได้ไป → เบิกเครื่อง → ส่งให้ PC' : 'เปิดบิล → รอพนักงานรับเคส → ทำ Check List → ให้ลูกค้าเซ็น';
+      document.getElementById('qSub').textContent = isStaff() ? 'Order เด้ง → รับเคส → เบิก + สแกน SN → ส่งเครื่อง → ตรวจ 7Club+ → รอ Check List → ปิดบิล' : 'เปิดบิล → รอพนักงานรับเคส → ทำ Check List → ให้ลูกค้าเซ็น';
       OA.start();
       OA.subscribe(st => { if (st.list) { Q = st.list; renderQueue(); } paintSound(); });
       run('getQueue').then(q => { SKEW = (q.now || Date.now()) - Date.now(); OA.setQueue(q, true); }).catch(() => {});
@@ -808,7 +856,10 @@
       if (o.staff) tags.push(`<span class="tg">🙋 ${esc(o.staff)}${LV(o.staffAcct) === 'intern' ? ' 🔰' : ''}</span>`);
       if (o.status === 'back' && o.back) tags.push(`<span class="tg or">↩️ ${esc(o.back.reason)}</span>`);
       if (o.status === 'parked' && o.park) tags.push(`<span class="tg">${o.park.readyNow ? '✅ ย้ายเสร็จ พร้อมส่งมอบ' : o.park.readyAt ? '📲 เสร็จ ~' + hm(o.park.readyAt) : '📲 กำลังย้าย'}</span>`, o.park.backAt ? `<span class="tg">🍜 ลูกค้ากลับ ${hm(o.park.backAt)}</span>` : '', o.park.where ? `<span class="tg">📍 ${esc(o.park.where)}</span>` : '');
-      if (o.status === 'picked') tags.push(`<span class="tg ${o.checkDone ? 'gr' : 'blue'}">${o.checkDone ? '✅ Check List ครบ · รอลูกค้าเซ็น' : '📋 รอ PC ทำ Check List'}</span>`);
+      if (o.status === 'picked') tags.push(`<span class="tg ${o.checkDone ? 'gr' : 'blue'}">${o.checkDone ? '✅ ตรวจเครื่องแล้ว · ปิดบิล + ให้ลูกค้าเซ็น' : '📋 รอทำ Check List'}</span>`);
+      if (o.pickedAt && !o.verify && ['picked', 'parked'].includes(o.status)) tags.push(`<span class="tg blue">🔍 รอตรวจ 7Club+</span>`);
+      if (o.notice && !o.notice.done && !['done', 'cancel'].includes(o.status)) tags.push(`<span class="tg or">⚠️ ${esc(o.notice.text)}</span>`);
+      if (o.status === 'done') tags.push(o.survey ? `<span class="tg ${o.survey.r === 'done' ? 'gr' : ''}">🧾 ${esc(SURVEY_L[o.survey.r] || '')}</span>` : `<span class="tg or">🧾 ยังไม่ทำท้ายใบเสร็จ</span>`);
       if (o.transfer && o.status !== 'parked') tags.push(`<span class="tg or">📲 ลูกค้าขอย้ายข้อมูล</span>`);
       const wt = workTag(o); if (wt) tags.push(wt);
       const cb = claimBtnHTML(o), claimBtn = cb ? `<div class="act">${cb}</div>` : '';
@@ -971,7 +1022,8 @@
       if (f.kind === 'gadget') { f.cap = ''; if (!f.gtype) return toast('เลือกประเภท Gadget ก่อน', 1); }
       if (!f.brand) return toast('เลือกแบรนด์ก่อน', 1);
       if (!f.model) { document.getElementById('nModel').focus(); return toast('ใส่รุ่นก่อน', 1); }
-      if (f.phone && !/^0\d{9}$/.test(f.phone)) return toast('เบอร์ 7Club+ ต้องเป็นเลข 10 หลัก', 1);
+      if (f.cust.length < 2) { document.getElementById('nCust').focus(); return toast('ใส่ชื่อ-นามสกุลลูกค้าก่อน', 1); }
+      if (!/^0\d{9}$/.test(f.phone)) { document.getElementById('nPhone').focus(); return toast('ใส่เบอร์ 7Club+ 10 หลัก', 1); }
       const b = document.getElementById('nSend'); b.disabled = true; b.textContent = EDIT ? 'กำลังบันทึก…' : 'กำลังส่ง…';
       if (EDIT) {
         const no = EDIT;
@@ -1009,7 +1061,7 @@
       if (btn) btn.disabled = true;
       return run(fn, ...args).then(r => { apply(r, msg); return r; }).catch(e => { if (btn) btn.disabled = false; toast(e.message, 1); throw e; });
     }
-    const H_LABEL = { stamp: '📸 ทำรูปส่งงาน', forfeit: '⌛ สละสิทธิ์ (ไม่รับในเวลา)', sale: '📊 บันทึกเข้า Check List', create: '🧾 เปิดบิล', claim: '🙋 รับเคส', work: '🔄 อัปเดตงาน', back: '↩️ ส่งกลับ PC', fix: '✍️ PC แก้ข้อมูล', picked: '📦 เบิกเครื่อง ส่งให้ PC', check: '📋 บันทึก Check List', photo: '📷 ถ่ายรูป', unphoto: '🗑 ลบรูป', park: '📲 เริ่มย้ายข้อมูล', unpark: '▶️ ย้ายข้อมูลเสร็จ ทำต่อ', ready: '✅ ย้ายข้อมูลเสร็จ พร้อมส่งมอบ', hand: '🔁 ส่งต่อเคส', sign: '✍️ ลูกค้าเซ็นรับเครื่อง', cancel: '✖️ ยกเลิก', edit: '✏️ แก้ไข Order' };
+    const H_LABEL = { stamp: '📸 ทำรูปส่งงาน', forfeit: '⌛ สละสิทธิ์ (ไม่รับในเวลา)', sale: '📊 บันทึกเข้า Check List', create: '🧾 เปิดบิล', claim: '🙋 รับเคส', work: '🔄 อัปเดตงาน', back: '↩️ ส่งกลับ PC', fix: '✍️ PC แก้ข้อมูล', picked: '📦 เบิกเครื่อง ส่งให้ PC', check: '📋 บันทึก Check List', photo: '📷 ถ่ายรูป', unphoto: '🗑 ลบรูป', park: '📲 เริ่มย้ายข้อมูล', unpark: '▶️ ย้ายข้อมูลเสร็จ ทำต่อ', ready: '✅ ย้ายข้อมูลเสร็จ พร้อมส่งมอบ', hand: '🔁 ส่งต่อเคส', sign: '✍️ ลูกค้าเซ็นรับเครื่อง', cancel: '✖️ ยกเลิก', edit: '✏️ แก้ไข Order', verify: '🔍 ตรวจ 7Club+ ครบ', notice: '⚠️ แจ้งกลับ', unnotice: '✓ แก้เรื่องที่แจ้งกลับแล้ว', survey: '🧾 ทำท้ายใบเสร็จ', redit: '✏️ แก้ไขหลังปิดเคส' };
     function histLine(h) {
       let x = '';
       if (h.a === 'work') x = (WORK[h.kind] || '') + (h.text ? ' ' + h.text : '') + (h.mins ? ' · ~' + h.mins + ' นาที' : '');
@@ -1019,7 +1071,11 @@
       if (h.a === 'park') x = (h.mins ? 'เสร็จ ~' + h.mins + ' นาที' : '') + (h.where ? ' · เครื่องอยู่ ' + h.where : '') + (h.text ? ' · ' + h.text : '');
       if (h.a === 'check') x = h.done ? 'ครบทุกข้อ' + (h.fails ? ` (ไม่ผ่าน ${h.fails} ข้อ)` : '') : 'ยังไม่ครบ';
       if (h.a === 'cancel') x = h.reason;
-      if (h.a === 'picked' && h.imei) x = 'IMEI ' + h.imei;
+      if (h.a === 'picked') { H_LABEL.picked = '📦 เบิก + ส่งเครื่อง'; x = (h.imei ? 'SN ' + h.imei : '') + (h.src ? ' · ' + h.src : ''); }
+      if (h.a === 'notice' || h.a === 'unnotice') x = h.text || '';
+      if (h.a === 'survey') x = (SURVEY_L[h.r] || h.r) + (h.receipt ? ' · ใบเสร็จ ' + h.receipt : '');
+      if (h.a === 'redit') x = (h.what || '') + (h.why ? ' · เหตุผล: ' + h.why : '');
+      if ((h.a === 'photo' || h.a === 'unphoto') && h.why) x = 'หลังปิดเคส · ' + h.why;
       if (h.a === 'sale') x = h.ok ? 'สำเร็จ' : 'ไม่สำเร็จ';
       if (h.a === 'create' && h.to) x = 'เลือก ' + h.to + ' รับเคส';
       if (h.a === 'forfeit') x = h.who;
@@ -1036,10 +1092,16 @@
         <div class="md">${esc(o.model)}<small>${esc([o.color, o.cap].filter(Boolean).join(' · '))}${o.qty > 1 ? ' · จำนวน ' + o.qty : ''}</small></div>
         <div class="kv"><div><small>ลูกค้า</small><b>${esc(o.cust || '-')}</b></div><div><small>เบอร์ 7Club+</small><b>${esc(phoneTxt(o.phone) || '-')}</b></div>
         <div><small>ประเภทชำระ</small><b>${esc(o.pay || '-')}</b></div><div><small>พนักงานผู้รับ</small><b>${esc(o.staff || '—')}</b></div>
-        <div class="w"><small>IMEI / SN</small><b>${esc(o.imei || '— ยังไม่ได้ใส่')}</b></div>
-        </div></div>${trackerHTML(o)}${billHTML(o)}`;
+        <div class="w"><small>IMEI / SN${o.src && o.src.kind !== 'own' ? ' · เบิก' + (o.src.kind === 'bldg' ? 'ในตึก ' : 'นอกตึก ') + esc(o.src.bid) : ''}</small><b>${esc(o.imei || '— ยังไม่ได้ใส่')}</b></div>
+        ${o.receipt ? `<div class="w"><small>เลขที่ใบเสร็จ / Phy(ID)</small><b>${esc(o.receipt)}</b></div>` : ''}
+        </div></div>${stepsHTML(o)}${noticeHTML(o)}${trackerHTML(o)}${billHTML(o)}`;
       if (o.sale) h += `<div class="note ${o.sale.saved ? (o.sale.saved.ok ? 'gr' : 'rd') : 'wh'}">💰 <b>ข้อมูลขาย</b> · ${esc(o.sale.emp || 'ยังไม่เลือกพนักงานขาย')} · ${o.sale.price ? '฿' + Number(o.sale.price).toLocaleString('en-US') : 'ยังไม่ใส่ราคา'} · ผู้รับเคส ${esc(o.sale.receiver || o.staff || '-')}<br><small>${esc(o.sale.model)}${o.sale.type ? ', ' + esc(o.sale.type) : ''}</small>
         ${o.sale.saved ? (o.sale.saved.ok ? '<br>📊 <b>บันทึกเข้า Check List แล้ว</b> ' + hm(o.sale.saved.at) + ' — ไม่ต้องบันทึกซ้ำ' : '<br>⚠️ บันทึกเข้า Check List ไม่สำเร็จ: ' + esc(o.sale.saved.err)) : '<br>📊 ลูกค้าเซ็นแล้วจะเข้า Check List ให้เอง'}</div>`;
+      if (o.status === 'done' && (ownerish || mine)) {
+        h += o.survey ? `<div class="note ${o.survey.r === 'done' ? 'gr' : 'wh'}">🧾 <b>ท้ายใบเสร็จ:</b> ${esc(SURVEY_L[o.survey.r] || o.survey.r)} · ${esc(o.survey.by)} ${hm(o.survey.at)} <a href="#" onclick="svOpen();return false" style="color:inherit;font-weight:800;margin-left:4px">เปลี่ยน</a></div>`
+          : `<div class="acts"><button class="y full" onclick="svOpen()">📷 ทำท้ายใบเสร็จ<small>สแกน QR แบบประเมินลูกค้า → เลือกผลปิดเคส</small></button></div>`;
+        h += `<div class="acts"><button onclick="openRedit()">✏️ แก้ไข Check List<small>รุ่น สี ความจุ SN รูป ขายเสริม ราคา · ต้องใส่เหตุผล${o.redits ? ' · แก้แล้ว ' + o.redits + ' ครั้ง' : ''}</small></button></div>`;
+      }
       if (o.status === 'done' && (o.photos || o.stamp)) h += `<div class="acts"><button class="d full" onclick="openStamp('${o.no}')">📸 รูปพร้อมส่งงาน<small>รุ่น + งานโฟกัส · แชร์ / บันทึกรูป</small></button></div>`;
       if (o.status === 'done' && (!o.sale || !o.sale.saved || !o.sale.saved.ok) && (ownerish || mine)) h += `<div class="acts"><button class="y full" onclick="act('pushSale',['${o.no}'],'📊 บันทึกเข้า Check List แล้ว',this)">📊 บันทึกเข้า Check List อีกครั้ง</button></div>`;
       if (o.transfer) h += `<div class="note or">📲 <b>ลูกค้าต้องการย้ายข้อมูล</b> — ตอนเซ็นต้องกดยอมรับนโยบายย้ายข้อมูลด้วย</div>`;
@@ -1058,19 +1120,23 @@
       }
       if (o.status === 'claimed' && asg) {
         h += workPanel(o);
-        B.push(`<button class="d full" onclick="pickedSheet()">📦 เบิกเครื่องแล้ว ส่งให้ PC<small>PC จะได้แจ้งเตือนให้ทำ Check List</small></button>`);
-        B.push(`<button onclick="backSheet()">↩️ ส่งกลับ PC<small>ไม่พบ 7Club+ ฯลฯ</small></button>`);
+        B.push(`<button class="d full" onclick="pickedSheet()">📦 เบิกเครื่อง + สแกน SN → ส่งเครื่อง<small>ขั้น 1 · ส่งเครื่องแล้วถึงจะทำ Check List ได้</small></button>`);
       }
       if (o.status === 'back') {
         if (ownerish) h += fixPanel(o);
         else h += `<div class="note wh">⏳ รอ PC แก้ข้อมูล — แก้แล้วเคสจะกลับมาที่ ${esc(o.staff)} อัตโนมัติ</div>`;
       }
+      if (o.pickedAt && ['picked', 'parked'].includes(o.status) && !o.verify && (mine || m.mgr) && isStaff()) {
+        h += `<div class="vfy"><b>🔍 ขั้น 2 · ตรวจ 7Club+ / ของแถม / อื่นๆ</b><small>ครบ = กดผ่าน · ไม่ครบ = แจ้งกลับ (ขึ้นแถบเตือนบนหัว Order ไม่บล็อก Check List)</small>
+          <div class="two"><button class="ok" onclick="act('verify',['${o.no}',true,''],'✅ ตรวจ 7Club+ แล้ว',this)">✅ ครบ ถูกต้อง</button><button class="ng" onclick="noticeSheet()">⚠️ แจ้งกลับ</button></div></div>`;
+      }
       if (['picked', 'parked', 'claimed'].includes(o.status) && (ownerish || mine)) {
-        B.push(`<button class="${o.status === 'claimed' ? '' : 'd'}" onclick="openCheck()">📋 Check List<small>${o.checkDone ? '✅ ครบแล้ว · แก้ได้' : (o.check ? 'ทำไปบางส่วน' : 'ยังไม่ได้ทำ')}</small></button>`);
+        const canCk = !!o.pickedAt && o.status !== 'claimed';
+        B.push(`<button class="${canCk ? 'd' : ''}" ${canCk ? '' : 'disabled'} onclick="openCheck()">📋 Check List<small>${!canCk ? '🔒 รอคนรับเคสส่งเครื่องก่อน' : o.checkDone ? '✅ ครบแล้ว · แก้ได้' : (o.check ? 'ทำไปบางส่วน · รูป 1 รูปบังคับ' : 'ยังไม่ได้ทำ · รูป 1 รูปบังคับ')}</small></button>`);
         const sx = o.sale || {}, saleOk = sx.emp && sx.price && sx.model, okSign = o.checkDone && o.imei && saleOk;
         B.push(`<button class="${okSign ? 'y' : ''}" ${okSign ? '' : 'disabled'} onclick="openSign()">✍️ ให้ลูกค้าเซ็น<small>${okSign ? 'ปิดเคส + เข้า Check List' : !o.checkDone ? 'ทำ Check List ให้ครบก่อน' : !o.imei ? 'ใส่ IMEI ก่อน' : 'ใส่ข้อมูลขายให้ครบก่อน'}</small></button>`);
       }
-      if (o.status === 'picked' && mine) B.push(`<button onclick="backSheet()">↩️ ส่งกลับ PC<small>ข้อมูลผิด</small></button>`);
+      if (o.pickedAt && ['picked', 'parked'].includes(o.status) && o.verify && (mine || m.mgr) && isStaff() && !(o.notice && !o.notice.done)) B.push(`<button onclick="noticeSheet()">⚠️ แจ้งกลับ PC<small>ของแถมหมด / ข้อมูลผิด ฯลฯ</small></button>`);
       if (['claimed', 'picked'].includes(o.status) && (asg || ownerish)) B.push(`<button onclick="parkSheet()">📲 ย้ายข้อมูล<small>เริ่มย้าย · ลูกค้าไปเดินเล่นได้</small></button>`);
       if (o.status === 'parked' && (asg || ownerish)) {
         if (!o.park.readyNow) B.push(`<button class="y" onclick="act('unpark',['${o.no}',true],'✅ แจ้งว่าย้ายข้อมูลเสร็จแล้ว',this)">✅ ย้ายเสร็จ พร้อมส่งมอบ<small>ลูกค้าเห็นในลิงก์สถานะ</small></button>`);
@@ -1179,12 +1245,53 @@
       const r = chipVal('bkR'); if (!r) return toast('เลือกเหตุผลก่อน', 1);
       act('sendBack', [CUR.no, r, document.getElementById('bkT').value.trim()], '↩️ ส่งกลับ PC แล้ว', btn).then(() => closeS('miniS')).catch(() => {});
     }
+    // 📦 ขั้น 1: เบิกจากไหน → สแกน SN → ส่งเครื่อง (SN บังคับ)
+    const BLDG = ['1067', '2567', '115'];
+    let PK = { kind: 'own', bid: '' };
     function pickedSheet() {
-      mini(miniHead('📦', 'เบิกเครื่องแล้ว', 'ส่งให้ PC ทำ Check List ต่อ') + `<div class="lab"><span>IMEI / SN</span><small>ใส่ตอนนี้ หรือให้ PC ใส่ตอน Check List ก็ได้</small></div>
+      PK = { kind: 'own', bid: '' };
+      mini(miniHead('📦', 'เบิกเครื่อง → ส่งเครื่อง', 'ขั้น 1 · สแกน SN แล้วกดส่ง · PC ได้แจ้งเตือนให้ทำ Check List') + `<div class="lab"><span>เบิกจาก</span></div>
+        <div class="chips" id="pkK"><button data-v="own" class="on">🏪 สต๊อกร้าน</button><button data-v="bldg">🏢 ในตึก</button><button data-v="out">🏍️ นอกตึก</button></div>
+        <div id="pkSrc"></div>
+        <div class="lab"><span>IMEI / SN <span class="req">*</span></span><small>สแกนบาร์โค้ดข้างกล่อง</small></div>
         <div class="irow"><input class="inp big" id="pkI" maxlength="40" placeholder="สแกนหรือพิมพ์" value="${esc(CUR.imei || '')}" autocomplete="off"><button class="sq" onclick="startScan('pkI')">📷</button></div>
-        <div class="sfoot"><button class="b-no" onclick="closeS('miniS')">ยกเลิก</button><button class="b-dk" onclick="doPicked(this)">📦 ส่งให้ PC</button></div>`);
+        <div class="note or" id="pkCap" style="display:none">📸 <b>เบิกต่างสาขา — แคปหน้าจอการเบิก / โอน ส่งงานด้วยนะ</b></div>
+        <div class="sfoot"><button class="b-no" onclick="closeS('miniS')">ยกเลิก</button><button class="b-dk" onclick="doPicked(this)">📦 ส่งเครื่อง</button></div>`);
+      document.getElementById('pkK').onclick = e => { const b = e.target.closest('button'); if (!b) return; vib(5); document.querySelectorAll('#pkK button').forEach(x => x.classList.toggle('on', x === b)); PK = { kind: b.dataset.v, bid: '' }; pkSrc(); };
+      pkSrc();
     }
-    function doPicked(btn) { act('markPicked', [CUR.no, document.getElementById('pkI').value.trim()], '📦 แจ้ง PC แล้ว', btn).then(() => closeS('miniS')).catch(() => {}); }
+    function pkSrc() {
+      const el = document.getElementById('pkSrc'); document.getElementById('pkCap').style.display = PK.kind === 'own' ? 'none' : '';
+      if (PK.kind === 'bldg') { el.innerHTML = `<div class="lab"><span>สาขาในตึก <span class="req">*</span></span></div><div class="chips" id="pkB2">${BLDG.map(b => `<button data-v="${b}" class="${PK.bid === b ? 'on' : ''}">${b}</button>`).join('')}</div>`; document.getElementById('pkB2').onclick = e => { const b = e.target.closest('button'); if (!b) return; vib(5); PK.bid = b.dataset.v; document.querySelectorAll('#pkB2 button').forEach(x => x.classList.toggle('on', x === b)); }; }
+      else if (PK.kind === 'out') el.innerHTML = `<div class="lab"><span>เลขสาขาที่เบิก <span class="req">*</span></span></div><input class="inp big" id="pkO" inputmode="numeric" maxlength="6" placeholder="เช่น 1150" oninput="PK.bid=this.value.replace(/\\D/g,'')">`;
+      else el.innerHTML = '';
+    }
+    function doPicked(btn) {
+      const sn = document.getElementById('pkI').value.trim();
+      if (PK.kind === 'bldg' && !PK.bid) return toast('เลือกสาขาในตึกที่เบิก', 1);
+      if (PK.kind === 'out' && String(PK.bid).length < 2) { document.getElementById('pkO').focus(); return toast('พิมพ์เลขสาขาที่เบิก', 1); }
+      if (sn.length < 5) { document.getElementById('pkI').focus(); return toast('สแกน / พิมพ์ SN ก่อนส่งเครื่อง', 1); }
+      act('markPicked', [CUR.no, sn, PK], '📦 ส่งเครื่องแล้ว — PC ได้แจ้งเตือน' + (PK.kind !== 'own' ? ' · อย่าลืมแคปหน้าจอการเบิกส่งงาน 📸' : ''), btn).then(() => closeS('miniS')).catch(() => {});
+    }
+    // ⚠️ ขั้น 2: แจ้งกลับ (ไม่บล็อก Check List · ขึ้นแถบเตือนบนหัว Order)
+    function noticeSheet() {
+      mini(miniHead('⚠️', 'แจ้งกลับ', 'ขึ้นแถบเตือนบนหัว Order + แจ้ง PC เจ้าของบิล · ไม่บล็อก Check List') + `<div class="chips" id="ntR">${['ของแถมหมด', 'ลูกค้าไม่มี 7Club+ สมัครให้หน่อย', 'ชื่อไม่ตรงกับ 7Club+', 'สี / ความจุไม่ตรง', 'ข้อมูลใบกำกับภาษีไม่ครบ'].map(r => `<button data-v="${r}">${r}</button>`).join('')}</div>
+        <div class="lab"><span>พิมพ์รายละเอียด <span class="req">*</span></span></div><textarea id="ntT" maxlength="200" placeholder="เช่น ของแถมหมด ลูกค้าไม่มี 7Club+ สมัครให้หน่อย"></textarea>
+        <div class="sfoot"><button class="b-no" onclick="closeS('miniS')">ยกเลิก</button><button class="b-dk" onclick="doNotice(this)">⚠️ แจ้งกลับ</button></div>`);
+      document.getElementById('ntR').onclick = e => { const b = e.target.closest('button'); if (!b) return; vib(5); const t = document.getElementById('ntT'); t.value = (t.value ? t.value.replace(/\s+$/, '') + ' · ' : '') + b.dataset.v; };
+    }
+    function doNotice(btn) { const t = document.getElementById('ntT').value.trim(); if (!t) return toast('พิมพ์รายละเอียดก่อน', 1); act('verify', [CUR.no, false, t], '⚠️ แจ้งกลับแล้ว', btn).then(() => closeS('miniS')).catch(() => {}); }
+    function noticeHTML(o) {
+      const n = o.notice; if (!n || n.done || ['done', 'cancel'].includes(o.status)) return '';
+      return `<div class="ntc"><span>⚠️</span><div><b>${esc(n.text)}</b><small>แจ้งกลับโดย ${esc(n.by)} · ${hm(n.at)}</small></div><button onclick="act('clearNotice',['${o.no}',''],'✓ แก้แล้ว',this)">✓ แก้แล้ว</button></div>`;
+    }
+    // 🪜 ขั้นตอน (ข้ามไม่ได้)
+    function stepsHTML(o) {
+      if (o.status === 'cancel') return '';
+      const S = [['รับเคส', o.status !== 'new'], ['ส่งเครื่อง', !!o.pickedAt], ['ตรวจ 7Club+', !!o.verify], ['Check List', !!o.checkDone], ['ลูกค้าเซ็น', o.status === 'done'], ['ท้ายใบเสร็จ', !!o.survey]];
+      const cur = S.findIndex(x => !x[1]);
+      return `<div class="stp6">${S.map((x, i) => `<div class="${x[1] ? 'ok' : i === cur ? 'now' : ''}"><i>${x[1] ? '✓' : i + 1}</i><span>${x[0]}</span></div>`).join('')}</div>`;
+    }
     function parkSheet() {
       const tn = new Date(Date.now() + 90 * 60000);
       mini(miniHead('📲', 'ย้ายข้อมูล', 'ระหว่างย้ายไม่มีแจ้งเตือนกวน · เตือนก่อนลูกค้ากลับ 15 นาที') + `<div class="lab"><span>ย้ายเสร็จประมาณ</span></div>
@@ -1304,7 +1411,7 @@
         <div class="irow"><input class="inp big" id="ckI" maxlength="40" value="${esc(CK.imei)}" placeholder="สแกนหรือพิมพ์" autocomplete="off" oninput="CK.imei=this.value.trim().toUpperCase()"><button class="sq" onclick="startScan('ckI')">📷</button></div>
         <div class="lab"><span>ทดสอบเครื่องทีละข้อ <span class="req">*</span></span><small>✅ ผ่าน · ❌ มีปัญหา (ต้องใส่อาการ + รูป)</small></div>
         <div id="ckList">${c.items.map((n, i) => ckRow(n, i)).join('')}</div>
-        <div class="lab"><span>📷 รูปเครื่อง + ของที่ขายเสริม</span><small>รูปแรก = รูปส่งงาน (สแตมป์ให้เอง)</small></div>
+        <div class="lab"><span>📷 รูปส่งงาน <span class="req">*</span></span><small>ถ่าย หรือเลือกจากคลัง 1 รูป · สแตมป์ให้เอง</small></div>
         <div class="ph" id="ckBody"></div>
         <div class="lab" style="margin-top:20px"><span style="font-size:15px">💰 ข้อมูลขาย</span><small>ลูกค้าเซ็นแล้วเข้า Check List ให้เอง</small></div>
         <div class="note wh" id="ckStock" style="margin-top:0">📦 ใส่ IMEI ด้านบน → ดึงรุ่น + ราคาจาก STOCK ให้เอง</div>
@@ -1406,6 +1513,7 @@
       const noNote = c.items.filter(n => CK.items[n] && CK.items[n].ok === false && !String(CK.items[n].note || '').trim());
       const sale = { model: document.getElementById('ckModel').value.trim(), price: document.getElementById('ckPrice').value, type: chipVal('ckType'), emp: chipVal('ckEmp'), receiver: chipVal('ckRcv'),
         focus: focusOf(AD.ckAd), stockCode: CK.sale.stockCode };
+      if (!CK.photos.filter(p => !p.up).length) { document.getElementById('ckBody').scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('📷 ถ่ายรูป หรือเลือกรูปจากคลัง 1 รูปก่อน (รูปส่งงาน)', 1); }
       const b = document.getElementById('ckSave'); b.disabled = true; b.textContent = 'กำลังบันทึก…';
       run('saveCheck', CUR.no, { items: CK.items, imei: CK.imei || document.getElementById('ckI').value.trim(), verified7: CK.verified7, sale, addons: AD.ckAd || [] }).then(r => {
         apply(r); b.disabled = false; b.textContent = '💾 บันทึก Check List';
@@ -1607,10 +1715,133 @@
       const b = document.getElementById('sgOk'); b.disabled = true; b.textContent = 'กำลังบันทึก…';
       let stamp = '', stampErr = ''; try { stamp = await makeStamp(CUR); if (!stamp) stampErr = 'ไม่มีรูปเครื่อง'; } catch (e) { stampErr = e.message; }
       run('sign', CUR.no, { sig: sgPng(), stamp, agree: SG.agree, name: document.getElementById('sgName').value.trim(), device: navigator.userAgent.slice(0, 80) }).then(r => {
-        closeSign(); apply(r, '✅ ลูกค้าเซ็นแล้ว — ปิดเคสเรียบร้อย'); vib([20, 40, 20, 40, 60]);
-        if (stamp) setTimeout(() => showStamp(stamp, r.order.no), 600);
-        else setTimeout(() => toast('📸 ทำรูปส่งงานไม่ได้ (' + stampErr + ') — ถ่ายรูปแล้วกด 📸 ในใบนี้', 1), 900);
+        closeSign(); apply(r, '✅ ลูกค้าเซ็นแล้ว — ต่อไป: ทำท้ายใบเสร็จ'); vib([20, 40, 20, 40, 60]);
+        // 🧾 เซ็นเสร็จ → เด้งสแกน QR ท้ายใบเสร็จทันที · รูปส่งงานโชว์หลังเลือกผลปิดเคส
+        setTimeout(() => svOpen({ stamp, stampErr }), 450);
       }).catch(e => { b.disabled = false; b.textContent = 'ยืนยันรับเครื่อง'; toast(e.message, 1); });
+    }
+
+    // ===================== 🧾 ทำท้ายใบเสร็จ (QR แบบประเมิน) =====================
+    // แอปแค่เปิดหน้าเว็บให้ลูกค้ากดเอง · ไม่เก็บลิงก์ QR · เก็บแค่ผลปิดเคส + เลขใบเสร็จ (ไม่บังคับ)
+    const SURVEY_L = { done: '✅ ทำเสร็จเรียบร้อย', wait30: '⏳ รอ 30 นาที', credit: '💳 ลูกค้าสินเชื่อ', noinfo: '🙅 ลูกค้าไม่ให้ข้อมูลในใบเสร็จ' };
+    const SV_OK = /^https:\/\/([a-z0-9-]+\.)*com7\.in\//i;
+    let SV = { url: '', cam: null, opt: {} };
+    function svOpen(opt) {
+      SV = { url: '', cam: null, opt: opt || {} };
+      document.getElementById('svv').classList.add('on'); svScanView();
+    }
+    function svScanView() {
+      document.getElementById('svIn').innerHTML = `<div class="sv-top"><button class="sc-ic" onclick="svClose()" aria-label="ปิด">✕</button><h6>📷 ทำท้ายใบเสร็จ<small>Order #${esc(CUR.no)} · สแกน QR แบบประเมินท้ายใบเสร็จ</small></h6></div>
+        <div class="sv-frame"><div id="svReader"></div><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
+        <div class="sv-msg" id="svMsg">กำลังเปิดกล้อง…</div>
+        <form class="sv-man" onsubmit="event.preventDefault();svAccept(document.getElementById('svU').value)"><input id="svU" placeholder="หรือวางลิงก์แบบประเมิน" autocomplete="off"><button>เปิด</button></form>
+        <button class="sv-skip" onclick="svResult()">ข้ามสแกน → เลือกผลปิดเคส<small>ลูกค้าสินเชื่อ / ไม่ให้ข้อมูล / ระบบให้รอ 30 นาที</small></button>`;
+      const go = () => {
+        if (!document.getElementById('svv').classList.contains('on')) return;
+        try { SV.cam = new Html5Qrcode('svReader', { verbose: false, formatsToSupport: [(window.Html5QrcodeSupportedFormats || {}).QR_CODE].filter(v => v !== undefined), experimentalFeatures: { useBarCodeDetectorIfSupported: true } }); }
+        catch (e) { svMsg('เปิดตัวสแกนไม่ได้ — วางลิงก์ด้านล่าง', 'bad'); return; }
+        SV.cam.start({ facingMode: 'environment' }, { fps: 12, qrbox: (w, h) => { const n = Math.floor(Math.min(w, h) * .72); return { width: n, height: n }; } }, t => svAccept(t), () => {})
+          .then(() => svMsg('เล็ง QR ท้ายใบเสร็จให้อยู่ในกรอบเหลือง'))
+          .catch(err => svMsg('เปิดกล้องไม่ได้: ' + ((err && err.message) || err) + ' — อนุญาตกล้อง หรือวางลิงก์ด้านล่าง', 'bad'));
+      };
+      if (window.Html5Qrcode) go(); else { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js'; sc.onload = go; sc.onerror = () => svMsg('โหลดตัวสแกนไม่สำเร็จ — วางลิงก์ด้านล่าง', 'bad'); document.head.appendChild(sc); }
+    }
+    function svMsg(t, c) { const m = document.getElementById('svMsg'); if (m) { m.textContent = t; m.className = 'sv-msg ' + (c || ''); } }
+    function svCamStop() { if (SV.cam) { try { SV.cam.stop().catch(() => {}); } catch (e) {} SV.cam = null; } }
+    function svAccept(raw) {
+      const u = String(raw || '').trim();
+      if (!SV_OK.test(u)) { svMsg('QR นี้ไม่ใช่แบบประเมินของบริษัท (ต้องเป็นลิงก์ com7.in) — ลองสแกนใหม่', 'bad'); vib([60, 40, 60]); return; }
+      if (SV.url) return; SV.url = u; vib([20, 30, 20]); svCamStop(); svWeb();
+    }
+    function svWeb() {
+      document.getElementById('svIn').innerHTML = `<div class="sv-top"><button class="sc-ic" onclick="svClose()" aria-label="ปิด">✕</button><h6>🧾 แบบประเมิน<small>ยื่นเครื่องให้ลูกค้ากดเอง</small></h6></div>
+        <div class="sv-web"><iframe src="${esc(SV.url)}" referrerpolicy="no-referrer" allow="clipboard-write"></iframe></div>
+        <div class="sv-bar"><button class="ghost" onclick="window.open(SV.url,'_blank','noopener')">หน้าไม่ขึ้น? เปิดในเบราว์เซอร์ ↗</button><button class="go" onclick="svResult()">✅ ปิดเคส</button></div>`;
+    }
+    function svResult() {
+      svCamStop();
+      document.getElementById('svIn').innerHTML = `<div class="sv-top"><button class="sc-ic" onclick="${SV.url ? 'svWeb()' : 'svScanView()'}" aria-label="กลับ">‹</button><h6>ปิดเคส #${esc(CUR.no)}<small>เลือกผลการทำท้ายใบเสร็จ</small></h6></div>
+        <div class="sv-res">${Object.keys(SURVEY_L).map(k => `<button data-v="${k}" class="${CUR.survey && CUR.survey.r === k ? 'on' : ''}">${SURVEY_L[k]}<small>${{ done: 'ลูกค้าประเมินแล้ว', wait30: 'ทำแล้ว แต่ระบบบริษัทให้รอ ประเมินไม่ได้', credit: 'ไม่ต้องทำแบบประเมิน', noinfo: 'ลูกค้าไม่ให้ข้อมูล 7Club' }[k]}</small></button>`).join('')}</div>
+        <div class="lab" style="color:#fff"><span>เลขที่ใบเสร็จ / Phy(ID)</span><small style="color:rgba(255,255,255,.55)">ไม่บังคับ · ไว้ย้อนบิลง่ายๆ</small></div>
+        <input class="inp big" id="svRc" maxlength="40" value="${esc(CUR.receipt || '')}" placeholder="เช่น 1326-xxxx" autocomplete="off">
+        <button class="sv-save" id="svSave" onclick="svSave(this)">ยืนยันปิดเคส</button>`;
+      document.querySelector('.sv-res').onclick = e => { const b = e.target.closest('button'); if (!b) return; vib(6); document.querySelectorAll('.sv-res button').forEach(x => x.classList.toggle('on', x === b)); };
+    }
+    function svSave(btn) {
+      const b = document.querySelector('.sv-res button.on'); if (!b) return toast('เลือกผลก่อน', 1);
+      btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+      run('survey', CUR.no, b.dataset.v, document.getElementById('svRc').value.trim()).then(r => {
+        const o = SV.opt || {}; svClose(); apply(r, '🧾 ปิดเคสเรียบร้อย · ' + SURVEY_L[b.dataset.v]);
+        if (o.stamp) setTimeout(() => showStamp(o.stamp, r.order.no), 500);
+        else if (o.stampErr) setTimeout(() => toast('📸 ทำรูปส่งงานไม่ได้ (' + o.stampErr + ') — กด 📸 ในใบนี้', 1), 700);
+      }).catch(e => { btn.disabled = false; btn.textContent = 'ยืนยันปิดเคส'; toast(e.message, 1); });
+    }
+    function svClose() { svCamStop(); document.getElementById('svv').classList.remove('on'); document.getElementById('svIn').innerHTML = ''; }
+
+    // ===================== 🔎 ค้นหาเคส (ทุกใบ) =====================
+    function openFind() {
+      mini(miniHead('🔎', 'ค้นหาเคส', 'ชื่อ · เบอร์ · Phy(ID) / เลขใบเสร็จ · เลขที่ Order · SN · รุ่น') + `<input class="inp big" id="fdQ" placeholder="พิมพ์อย่างน้อย 2 ตัว" autocomplete="off" oninput="clearTimeout(FD_T);FD_T=setTimeout(findRun,450)"><div id="fdL" style="margin-top:10px"></div>`);
+      setTimeout(() => document.getElementById('fdQ').focus(), 250);
+    }
+    let FD_T = 0, FD_N = 0;
+    function findRun() {
+      const q = document.getElementById('fdQ').value.trim(), el = document.getElementById('fdL'), n = ++FD_N; if (q.length < 2) { el.innerHTML = ''; return; }
+      el.innerHTML = '<div class="loading">กำลังค้น…</div>';
+      run('findOrders', q).then(r => {
+        if (n !== FD_N) return;
+        el.innerHTML = r.list.length ? `<div class="mut" style="font-size:12px;margin-bottom:6px">เจอ ${r.total} ใบ${r.total > r.list.length ? ' (แสดง ' + r.list.length + ' ใบล่าสุด)' : ''}</div>` + r.list.map(o => `<button class="fdr" onclick="closeS('miniS');showOrder('${esc(o.no)}')"><span class="dt">${dmy(o.created)}<br>#${esc(o.no)}</span><span class="tx"><b>${esc(o.brand)} ${esc(o.model)}</b><small>${esc(o.cust || '-')} · ${esc(phoneTxt(o.phone) || '-')}${o.receipt ? ' · ใบเสร็จ ' + esc(o.receipt) : ''}${o.imei ? ' · SN …' + esc(o.imei.slice(-6)) : ''}</small></span><span class="st">${esc(LABEL[o.status] || o.status)}</span></button>`).join('') : '<div class="empty">ไม่เจอ</div>';
+      }).catch(e => { if (n === FD_N) el.innerHTML = `<div class="empty">${esc(e.message)}</div>`; });
+    }
+
+    // ===================== ✏️ แก้ไข Check List หลังปิดเคส =====================
+    let ED = null;
+    function openRedit() {
+      const o = CUR, sx = o.sale || {};
+      ED = { photos: (o.photoList || []).slice(), local: {}, ph: [] };
+      AD.edAd = (o.addons || []).map(a => Object.assign({}, a));
+      document.getElementById('ckBox').innerHTML = `<div class="grab"></div><div class="shd"><span class="ic">✏️</span><div><h3>แก้ไข Check List · #${esc(o.no)}</h3><small>ปิดเคสแล้ว · ทุกการแก้ขึ้นไทม์ไลน์พร้อมเหตุผล</small></div><button class="x" onclick="closeS('ckS')">✕</button></div>
+        <div class="lab"><span>📝 เหตุผลที่แก้ <span class="req">*</span></span></div><textarea id="edWhy" maxlength="200" placeholder="เช่น ใส่ราคาผิด ลูกค้าได้ส่วนลด / สแกน SN ผิดเครื่อง"></textarea>
+        <div class="two"><div><div class="lab"><span>รุ่น</span></div><input class="inp" id="edModel" maxlength="60" value="${esc(o.model)}"></div><div><div class="lab"><span>สี</span></div><input class="inp" id="edColor" maxlength="30" value="${esc(o.color)}"></div></div>
+        <div class="two"><div><div class="lab"><span>ความจุ</span></div><input class="inp" id="edCap" maxlength="20" value="${esc(o.cap)}"></div><div><div class="lab"><span>เลขที่ใบเสร็จ / Phy(ID)</span></div><input class="inp" id="edRc" maxlength="40" value="${esc(o.receipt || '')}"></div></div>
+        <div class="lab"><span>IMEI / SN</span></div><div class="irow"><input class="inp big" id="edI" maxlength="40" value="${esc(o.imei || '')}" autocomplete="off"><button class="sq" onclick="startScan('edI')">📷</button></div>
+        <div class="lab"><span>📱 รุ่นที่ขาย (เข้า Check List)</span></div><input class="inp" id="edSM" maxlength="80" value="${esc(sx.model || '')}">
+        <div class="lab"><span>💵 ราคาขาย (บาท)</span></div><input class="inp big" id="edPrice" type="number" inputmode="numeric" value="${esc(sx.price || o.price || '')}" oninput="adTotal('edAd')">
+        <div class="lab"><span>➕ ขายเสริม / ประกัน</span><small>🎯 งานโฟกัสอัปเดตใน Check List ให้</small></div><div id="edAd"></div>
+        <div class="lab"><span>📷 รูป</span><small>เพิ่ม / ลบได้ · ต้องใส่เหตุผลก่อน</small></div><div class="ph" id="edPh"></div>
+        <div class="sfoot"><button class="b-no" onclick="closeS('ckS')">ยกเลิก</button><button class="b-yes" id="edSave" onclick="reditSave(this)">💾 บันทึกการแก้ไข</button></div>`;
+      adRender('edAd'); edPhotos(); openS('ckS');
+      if (ED.photos.length) run('getMedia', o.no).then(md => { md.photos.forEach(p => ED.local[p.id] = p.src); edPhotos(); }).catch(() => {});
+    }
+    function edWhy() { const w = document.getElementById('edWhy').value.trim(); if (!w) { document.getElementById('edWhy').focus(); toast('ใส่เหตุผลที่แก้ก่อน', 1); } return w; }
+    function edPhotos() {
+      const el = document.getElementById('edPh'); if (!el) return;
+      el.innerHTML = ED.photos.map(p => `<div class="im ${p.up ? 'up' : ''}">${ED.local[p.id] ? `<img src="${ED.local[p.id]}" onclick="zoom(this.src)" alt="">` : ''}${p.up ? '' : `<button class="rm" onclick="edRm('${p.id}')">✕</button>`}</div>`).join('')
+        + `<label class="add">📷<small>ถ่ายรูป</small><input type="file" accept="image/*" capture="environment" onchange="edAdd(this)"></label><label class="add">🖼️<small>คลังรูป</small><input type="file" accept="image/*" onchange="edAdd(this)"></label>`;
+    }
+    function edAdd(input) {
+      const f = (input.files || [])[0]; input.value = ''; if (!f) return; const why = edWhy(); if (!why) return;
+      shrink(f, 1280, .72).then(du => {
+        const tmp = 'tmp' + Date.now(); ED.local[tmp] = du; ED.photos.push({ id: tmp, slot: 'body', up: true }); edPhotos();
+        return run('addPhoto', CUR.no, 'body', du, why).then(r => { const p = ED.photos.find(x => x.id === tmp); p.id = r.id; p.up = false; ED.local[r.id] = du; ED.ph.push('+1'); CUR = r.order; delete MEDIA[CUR.no]; edPhotos(); })
+          .catch(e => { ED.photos = ED.photos.filter(x => x.id !== tmp); edPhotos(); toast('อัปรูปไม่สำเร็จ: ' + e.message, 1); });
+      }).catch(e => toast(e.message, 1));
+    }
+    function edRm(id) {
+      const why = edWhy(); if (!why || !confirm('ลบรูปนี้?')) return;
+      run('removePhoto', CUR.no, id, why).then(r => { ED.photos = ED.photos.filter(p => p.id !== id); ED.ph.push('-1'); CUR = r.order; delete MEDIA[CUR.no]; edPhotos(); }).catch(e => toast(e.message, 1));
+    }
+    async function reditSave(btn) {
+      const why = edWhy(); if (!why) return;
+      const v = id => document.getElementById(id).value.trim(), o = CUR, sx = o.sale || {};
+      const p = { model: v('edModel'), color: v('edColor'), cap: v('edCap'), imei: v('edI'), saleModel: v('edSM'), price: v('edPrice'), receipt: v('edRc'), addons: AD.edAd || [], focus: focusOf(AD.edAd) };
+      const add = ED.ph.filter(x => x === '+1').length, rm = ED.ph.filter(x => x === '-1').length;
+      if (add || rm) p.photos = (add ? 'เพิ่ม ' + add : '') + (add && rm ? ' · ' : '') + (rm ? 'ลบ ' + rm : '');
+      btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+      try {
+        const r = await run('editAfter', o.no, p, why);
+        if (r.order.photos) { try { const st = await makeStamp(r.order); if (st) await run('saveStamp', o.no, st); } catch (e) {} delete MEDIA[o.no]; }   // รุ่น / งานโฟกัส / รูปเปลี่ยน → ทำรูปส่งงานใหม่
+        closeS('ckS'); apply(r, '✏️ บันทึกการแก้ไขแล้ว' + (r.sheet ? ' · อัปเดต Check List ให้แล้ว' : ''));
+      } catch (e) { btn.disabled = false; btn.textContent = '💾 บันทึกการแก้ไข'; toast(e.message, 1); }
     }
 
     // ===================== 📊 Report =====================
