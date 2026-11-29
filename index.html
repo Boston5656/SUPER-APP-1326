@@ -1907,7 +1907,9 @@
     body.sk-dev-on #page-dashboard:not(.hidden), body.sk-dev-on #page-rank:not(.hidden) { position: fixed !important; inset: var(--sk-t) var(--sk-x) var(--sk-b) !important;
       height: auto !important; min-height: 0 !important; overflow-y: auto; overflow-x: hidden; border-radius: var(--sk-r); z-index: 1; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
       box-shadow: 0 0 0 6px #121316, 0 0 0 7px rgba(0,0,0,.4); }
-    body.sk-dev-on #page-dashboard.hmode .dash-nav { bottom: calc(var(--sk-b) + 10px); }
+    body.sk-dev-on #page-dashboard.hmode .dash-nav { bottom: calc(var(--sk-b) + 16px); }
+    body.sk-dev-on #page-dashboard.hmode.hshort .dash-nav { bottom: calc(var(--sk-b) + 6px); }
+    body.sk-dev-on #page-dashboard.hmode.hport .dash-nav { bottom: calc(var(--sk-b) + 12px); }
 
     /* 🖥️ โหมดจอ */
     .sk-fx { position: absolute; inset: 0; pointer-events: none; z-index: 30; display: none; border-radius: inherit; }
@@ -2387,7 +2389,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.11.29-08';
+    const APP_VER = '2026.11.29-09';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -3622,10 +3624,16 @@
       const tai = Math.max(52, Math.min(104, Math.floor((th - 236 - 66) / 4 - 32)));
       DS.tsc = t; r.style.setProperty('--ts', t); r.style.setProperty('--tw', (W / t) + 'px'); r.style.setProperty('--th', th + 'px'); r.style.setProperty('--tai', tai + 'px');
     }
-    window.addEventListener('resize', () => {
+    // iPhone หมุนจอ: ขนาดจอใหม่มาช้ากว่า event → คำนวณซ้ำอีก 2 รอบ
+    const skReflow = () => { [0, 250, 700].forEach(ms => setTimeout(() => window.dispatchEvent(new Event('sk-resize')), ms)); };
+    window.addEventListener('orientationchange', skReflow);
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => window.dispatchEvent(new Event('sk-resize')));
+    window.addEventListener('resize', skReflow);
+    window.addEventListener('sk-resize', () => {
       const r = document.getElementById('ds'); if (!r || !DS.on) return;
       if (skIsImg() || SK.k === 'phone') skScale();
       if (SK.k === 'phone') { const t = SK_TAB(); if (t !== r.classList.contains('sk-tab')) { r.classList.toggle('sk-tab', t); r.classList.remove('sk-sheet'); } skBody(); }
+      if (DS.per !== dsPer()) { DS.per = dsPer(); dsGrid(); dsRender(); }
     });
 
     // ---------- นาฬิกา / ปฏิทิน ----------
