@@ -1737,6 +1737,7 @@
     @keyframes skPing { 50% { outline: 3px solid #FFD600; outline-offset: 2px; } }
     .sk-pr { position: absolute; z-index: 5; pointer-events: none; display: none; background-image: var(--skp); background-size: 390px 844px; background-repeat: no-repeat; }
     .sk-pr.on { display: block; }
+    .sk-img .hx-ring:not([style*="--rs"]) .c b { font-size: 23px; }
     .sk-hit { position: absolute; z-index: 6; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
 
     /* 3DS (ภาพ Render) */
@@ -1804,7 +1805,8 @@
     .sk-cal { height: 132px; background: #fff; color: #1c1c1e; padding: 10px 10px 8px; display: flex; flex-direction: column; gap: 4px; }
     .sk-cal .h { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 800; color: #d11a2a; } .sk-cal .h span { font-size: 10px; color: #8e8e93; font-weight: 600; }
     .sk-cal .g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; text-align: center; font: 600 8.5px/1.5 'Space Grotesk', 'IBM Plex Sans Thai', sans-serif; }
-    .sk-cal .g .w { color: #8e8e93; } .sk-cal .g .s { color: #d11a2a; } .sk-cal .g .t { background: #d11a2a; color: #fff; border-radius: 50%; }
+    .sk-cal .g span { display: flex; align-items: center; justify-content: center; height: 14px; }
+    .sk-cal .g .w { color: #8e8e93; } .sk-cal .g .s { color: #d11a2a; } .sk-cal .g .t { width: 14px; margin: 0 auto; background: #d11a2a; color: #fff; border-radius: 50%; }
     .sk-att { grid-column: 1 / -1; background: linear-gradient(160deg, #FFE14D, #FFD000); color: #1c1c1e; padding: 12px 14px; cursor: pointer; box-shadow: 0 10px 30px rgba(255,208,0,.16); }
     .sk-att .h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
     .sk-att .h b { font: 700 13px 'Space Grotesk', sans-serif; letter-spacing: .5px; } .sk-att .h span { font-size: 11px; font-weight: 700; color: rgba(0,0,0,.6); }
@@ -1816,11 +1818,11 @@
     .sk-phone .ds-bot { position: relative; flex: 1; min-height: 0; margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; display: flex; }
     .sk-phone .ds-bot::before, .sk-phone .ds-light, .sk-phone .ds-shade, .sk-phone .ds-glass::after, .sk-phone .ds-glass::before { display: none !important; }
     .sk-phone .ds-bot .ds-glass { background: none !important; box-shadow: none !important; border-radius: 0 !important; -webkit-mask-image: none; mask-image: none; }
-    .ds.sk-phone .ds-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: repeat(3, minmax(0, 1fr)) !important; gap: 6px 6px !important; padding: 4px 0 0 !important; align-items: start !important; overflow: hidden; }
-    .ds.sk-phone .ds-app { --ai: 60px; gap: 7px; padding: 4px 0; }
-    .ds.sk-phone .ds-app .ai { width: 60px; height: 60px; border-radius: 17px; }
+    .ds.sk-phone .ds-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: repeat(3, auto) !important; align-content: end !important; gap: 16px 6px !important; padding: 0 0 4px !important; align-items: start !important; overflow: hidden; }
+    .ds.sk-phone .ds-app { --ai: 68px; gap: 7px; padding: 0; }
+    .ds.sk-phone .ds-app .ai { width: min(68px, 19vw); height: min(68px, 19vw); border-radius: 30%; }
     .ds.sk-phone .ds-app .ai svg { width: 52%; height: 52%; }
-    .ds.sk-phone .ds-app .an { font-size: 11.5px !important; font-weight: 700; text-transform: none; letter-spacing: 0; color: #fff !important; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+    .ds.sk-phone .ds-app .an { font-size: 12px !important; font-weight: 700; text-transform: none; letter-spacing: 0; color: #fff !important; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
     .ds.sk-phone .ds-app.sel .ai { transform: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 6px 14px -6px rgba(0,0,0,.6); }
     .ds.sk-phone .ds-app.sel::after { display: none; }
     .ds.sk-phone .ds-app:active .ai { transform: scale(.88); transition-duration: .1s; }
@@ -1838,19 +1840,31 @@
     .sk-sbar .x { width: 86px; background: #2C2C30; color: #E5E5EA; } .sk-sbar .go { flex: 1; background: #FFD600; color: #1C1C1E; }
     .sk-sbar button:active { transform: scale(.96); }
 
-    /* 💻 แท็บเล็ต (มือถือ + จอแนวนอนกว้าง) */
-    .sk-tab .sk-screen { left: 14px; right: 14px; top: 14px; bottom: 14px; border-radius: 30px; display: grid; grid-template-columns: minmax(340px, 34%) minmax(0, 1fr);
-      grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "hd hd" "wid bot" "top bot"; gap: 16px 28px; padding: 16px 24px 18px; }
-    .sk-tab .sk-logo { display: none; }
-    .sk-tab .ds-bhd { grid-area: hd; } .sk-tab .sk-wid { grid-area: wid; } .sk-tab .ds-bot { grid-area: bot; }
-    .sk-tab .ds-top { grid-area: top; position: relative !important; left: auto; right: auto; bottom: auto; height: auto; transform: none !important; transition: none; border-radius: 24px !important;
-      background: rgba(255,255,255,.06) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08) !important; padding: 6px !important; min-height: 0; }
-    .sk-tab .sk-sbar, .sk-tab .sk-dim { display: none; }
-    .ds.sk-tab .ds-grid { grid-template-rows: repeat(4, minmax(0, 1fr)) !important; row-gap: 14px !important; align-items: center !important; }
-    .ds.sk-tab .ds-app { --ai: clamp(64px, 11vh, 104px); }
-    .ds.sk-tab .ds-app .ai { width: var(--ai); height: var(--ai); border-radius: 26%; }
+    /* 💻 แท็บเล็ต (มือถือ + จอแนวนอนกว้าง): เครื่อง 1280×800 ย่อ/ขยายพอดีจอ */
+    .ds.sk-tab { background: #0B0B0D; }
+    .sk-dev { position: absolute; inset: 0; background: var(--rim, #FFD200); }
+    .sk-tab .sk-dev { inset: auto; left: 50%; top: 50%; width: 1280px; height: 800px; border-radius: 50px; overflow: hidden; transform: translate(-50%, -50%) scale(var(--ts, 1));
+      box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+    .sk-tab .sk-rimfx { border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), inset 2px 2px 2px rgba(255,255,255,.5), inset -2px -3px 5px rgba(0,0,0,.18); }
+    .sk-tab .sk-screen { left: 24px; right: 24px; top: 24px; bottom: 60px; border-radius: 30px; display: grid; grid-template-columns: 440px minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "hd hd" "wid bot"; column-gap: 30px; row-gap: 14px; padding: 16px 24px 22px;
+      box-shadow: 0 0 0 6px #121316, 0 0 0 7px rgba(0,0,0,.45), 0 1.5px 0 7px rgba(255,255,255,.3); }
+    .sk-tab .sk-logo { bottom: 18px; font-size: 18px; letter-spacing: 1px; }
+    .sk-tab .ds-bhd { grid-area: hd; } .sk-tab .ds-bhd b { font-size: 20px !important; }
+    .sk-tab .sk-wid { grid-area: wid; align-self: start; gap: 14px; }
+    .sk-tab .sk-clk, .sk-tab .sk-cal { height: 150px; }
+    .sk-tab .sk-clk b { font-size: 48px; }
+    .sk-tab .sk-cal .g { font-size: 9.5px; } .sk-tab .sk-cal .g span { height: 16px; } .sk-tab .sk-cal .g .t { width: 16px; }
+    .sk-tab .ds-bot { grid-area: bot; align-self: center; flex: none; }
+    .sk-tab .ds-bot .ds-deep { container-type: normal; flex: none; } .sk-tab .ds-bot .ds-glass { flex: none; width: 100%; }
+    .ds.sk-tab .ds-grid { grid-template-rows: repeat(4, auto) !important; row-gap: 22px !important; column-gap: 14px !important; overflow: visible; }
+    .ds.sk-tab .ds-app { --ai: 104px; gap: 8px; }
+    .ds.sk-tab .ds-app .ai { width: 104px; height: 104px; border-radius: 28px; }
+    .ds.sk-tab .ds-app .ai svg { width: 48%; height: 48%; }
     .ds.sk-tab .ds-app .an { font-size: 14px !important; }
-    .ds.sk-tab .ds-app.sel .ai { box-shadow: 0 0 0 3px #0d1118, 0 0 0 5.5px #FFD600, 0 0 24px rgba(255,214,0,.45); }
+    .sk-tab .ds-top { left: 50%; top: 50%; right: auto; bottom: auto; width: 480px; height: 620px; border-radius: 28px !important; opacity: 0; pointer-events: none;
+      transform: translate(-50%, -46%) scale(.94) !important; transition: transform .35s cubic-bezier(.2,1.1,.3,1), opacity .25s; }
+    .sk-tab.sk-sheet .ds-top { transform: translate(-50%, -50%) !important; opacity: 1; pointer-events: auto; }
 
     /* 🖥️ โหมดจอ */
     .sk-fx { position: absolute; inset: 0; pointer-events: none; z-index: 30; display: none; border-radius: inherit; }
@@ -2330,7 +2344,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.11.29-02';
+    const APP_VER = '2026.11.29-04';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -3210,7 +3224,7 @@
     }
     const dsH = () => {
       const b = document.getElementById('dsBody'); if (!b) return 300;
-      return (b.getBoundingClientRect().height / ((DS.z || 1) * (skIsImg() ? (DS.ssc || 1) : 1))) - 16 || 300;
+      return (b.getBoundingClientRect().height / ((DS.z || 1) * (skIsImg() ? (DS.ssc || 1) : SK_TAB() ? (DS.tsc || 1) : 1))) - 16 || 300;
     };
     const dsFit = (rowH, reserve, min) => Math.max(min || 1, Math.floor((dsH() - (reserve || 0)) / rowH));
     window.addEventListener('resize', () => { clearTimeout(DS.rz); DS.rz = setTimeout(() => { if (!dsActive()) return; if (DS.per !== dsPer()) { DS.per = dsPer(); dsGrid(); } dsRender(); }, 150); });
@@ -3447,7 +3461,7 @@
     function dsReset() {
       DS.built = ''; DS.data = null; DS.at = 0; DS.seen = null; DS.alert = null; clearTimeout(DS.t);
       const r = document.getElementById('ds'); if (r) r.remove(); document.body.classList.remove('ds-on');
-      clearInterval(SK.ti); skClosePick();
+      clearInterval(SK.ti); skClosePick(); skTheme();
     }
 
     // =========================================================
@@ -3457,6 +3471,8 @@
     // =========================================================
     const SK_IMG = { ds3: ['yellow', 'blue', 'red'], pk: ['navy', 'black', 'white', 'mint', 'yellow'], gb: ['grey', 'cream', 'yellow'] };
     const SK_RIM = { yellow: '#FFD200', black: '#1E1F22', red: '#C9252C', navy: '#1F2F6B', grey: '#8A8C92' };
+    const SK_BODY = { ds3_yellow: '#E9CC3E', ds3_blue: '#486DCB', ds3_red: '#D04247', pk_navy: '#4C5CA6', pk_black: '#414143', pk_white: '#EAEAEA', pk_mint: '#9DE5C4', pk_yellow: '#E9CC3E', gb_grey: '#D8D7D0', gb_cream: '#EAEBE4', gb_yellow: '#E9CE3F' };
+    function skTheme(c) { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', c || '#FFD600'); }
     const SK_NAME = { yellow: 'เหลือง', blue: 'น้ำเงิน', red: 'แดง', navy: 'น้ำเงินเข้ม', black: 'ดำ', white: 'ขาว', mint: 'มิ้นต์', grey: 'เทา', cream: 'ครีม' };
     const SK_MODES = [['normal', 'ปกติ'], ['eink', 'E-ink<br>ขาวดำ'], ['einkc', 'E-ink<br>สี'], ['bit', '8-bit'], ['crt', 'CRT']];
     const SK = { k: 'classic', c: '', m: 'normal' };
@@ -3491,12 +3507,12 @@
         const pr = Object.entries(SK_REG[SK.k]).map(([k, r]) => `<i class="sk-pr" data-pr="${k}" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;background-position:-${r[0]}px -${r[1]}px"></i>`).join('');
         return `<div class="sk-stage" id="skStage" style="--skp:url('${skSrc(SK.k, SK.c, 1)}')">${html}<img class="sk-shell" id="skShell" src="${skSrc(SK.k, SK.c)}" alt="" draggable="false">${pr}${hit}</div>`;
       }
-      if (SK.k === 'phone') return `<i class="sk-rimfx"></i><div class="sk-screen" id="skScr">
+      if (SK.k === 'phone') return `<div class="sk-dev" id="skDev"><i class="sk-rimfx"></i><div class="sk-screen" id="skScr">
           <div class="sk-wid" id="skWid">
             <div class="sk-w sk-clk"><span class="d" id="skDay"></span><b id="skClk"></b><small id="skDate"></small></div>
             <div class="sk-w sk-cal" id="skCal"></div>
             <div class="sk-w sk-att" id="skAtt" onclick="skAttTap()"></div>
-          </div>${html}<i class="sk-dim" onclick="skSheet(0)"></i></div><div class="sk-logo">SUPER APP</div>`;
+          </div>${html}<i class="sk-dim" onclick="skSheet(0)"></i></div><div class="sk-logo">SUPER APP</div></div>`;
       return html;
     }
     function skAfterBuild(root) {
@@ -3510,6 +3526,9 @@
         root.style.setProperty('--rim', SK_RIM[SK.c]);
         root.style.setProperty('--ink', SK.c === 'yellow' ? 'rgba(0,0,0,.34)' : 'rgba(255,255,255,.32)');
       } else { root.style.removeProperty('--rim'); root.style.removeProperty('--ink'); }
+      // จอไม่ใช่สัดส่วนเดียวกับเครื่อง (เช่น Safari มีแถบบน/ล่าง) → เติมสีตัวเครื่องด้านข้างแทนแถบดำ
+      root.style.background = skIsImg() ? SK_BODY[SK.k + '_' + SK.c] || '' : '';
+      skTheme(skIsImg() ? SK_BODY[SK.k + '_' + SK.c] : SK.k === 'phone' && !SK_TAB() ? SK_RIM[SK.c] : '');
       const fx = () => { const i = document.createElement('i'); i.className = 'sk-fx'; return i; };
       if (SK.k === 'phone') {
         const scr = document.getElementById('skScr'), bhd = root.querySelector('.ds-bhd'), top = document.getElementById('dsTop');
@@ -3524,6 +3543,7 @@
           g.insertAdjacentHTML('beforeend', '<div class="sk-lf"><span class="n"><span class="sk-bl">▶</span> <span id="skLcdSel"></span></span><span>Ⓐ OPEN</span></div><i class="sk-g8"></i><div class="sk-load" id="skLoad"></div>');
         }
       }
+      if (SK.k === 'phone') skScale();
       if (skIsImg()) {
         skScale();
         const pre = new Image(); pre.src = skSrc(SK.k, SK.c, 1);
@@ -3546,10 +3566,11 @@
       const r = document.getElementById('ds'); if (!r) return;
       const s = Math.min(window.innerWidth / 390, window.innerHeight / 844);
       r.style.setProperty('--ss', s); DS.ssc = s;
+      DS.tsc = Math.min(window.innerWidth / 1280, window.innerHeight / 800); r.style.setProperty('--ts', DS.tsc);
     }
     window.addEventListener('resize', () => {
       const r = document.getElementById('ds'); if (!r || !DS.on) return;
-      if (skIsImg()) skScale();
+      if (skIsImg() || SK.k === 'phone') skScale();
       if (SK.k === 'phone') { const t = SK_TAB(); if (t !== r.classList.contains('sk-tab')) { r.classList.toggle('sk-tab', t); r.classList.remove('sk-sheet'); } }
     });
 
@@ -3603,11 +3624,11 @@
     }
     function skSheet(on) {
       const r = document.getElementById('ds'); if (!r || SK.k !== 'phone') return;
-      r.classList.toggle('sk-sheet', !!on && !SK_TAB());
+      r.classList.toggle('sk-sheet', !!on);
     }
-    // แตะไอคอน (มือถือ): แตะ = เปิด Dash ย่อ (แผ่นเลื่อนขึ้น) · ปุ่ม "เปิดแอป" = เข้าแอป
+    // แตะไอคอน (มือถือ / แท็บเล็ต): แตะ = เปิด Dash ย่อ (แผ่นเลื่อนขึ้น) · ปุ่ม "เปิดแอป" = เข้าแอป
     function skTap(i) {
-      if (SK.k !== 'phone' || SK_TAB()) return false;
+      if (SK.k !== 'phone') return false;
       if (i !== DS.sel) dsSelect(i); else SFX.play('move');
       skSheet(1); return true;
     }
