@@ -28,6 +28,7 @@
       --spring: cubic-bezier(0.34, 1.56, 0.64, 1);      /* เด้งแบบ iOS */
       --ios-ease: cubic-bezier(0.32, 0.72, 0, 1);         /* ไหลนุ่มแบบ iOS */
     }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     body { font-family: 'IBM Plex Sans Thai', sans-serif; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
 
     .page-login { background-color: var(--bg-offwhite); min-height: 100vh; }
@@ -1818,26 +1819,44 @@
     .sk-phone .ds-bot { position: relative; flex: 1; min-height: 0; margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; display: flex; }
     .sk-phone .ds-bot::before, .sk-phone .ds-light, .sk-phone .ds-shade, .sk-phone .ds-glass::after, .sk-phone .ds-glass::before { display: none !important; }
     .sk-phone .ds-bot .ds-glass { background: none !important; box-shadow: none !important; border-radius: 0 !important; -webkit-mask-image: none; mask-image: none; }
-    .ds.sk-phone .ds-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: repeat(3, auto) !important; align-content: end !important; gap: 16px 6px !important; padding: 0 0 4px !important; align-items: start !important; overflow: hidden; }
+    .ds.sk-phone .ds-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: repeat(3, auto) !important; align-content: end !important; gap: clamp(8px, 1.9vh, 16px) 6px !important; padding: 8px 2px 4px !important; align-items: start !important; overflow: hidden; }
     .ds.sk-phone .ds-app { --ai: 68px; gap: 7px; padding: 0; }
-    .ds.sk-phone .ds-app .ai { width: min(68px, 19vw); height: min(68px, 19vw); border-radius: 30%; }
+    .ds.sk-phone .ds-app .ai { width: min(68px, 19vw, 8.2vh); height: min(68px, 19vw, 8.2vh); border-radius: 30%; }
+    /* จอมือถือเตี้ย (เช่น iPhone SE / Safari มีแถบ) → Widget เตี้ยลงตามความสูงจอ */
+    .sk-phone:not(.sk-tab) .sk-screen { gap: clamp(8px, 1.6vh, 12px); }
+    .sk-phone:not(.sk-tab) .sk-wid { gap: clamp(8px, 1.6vh, 12px); }
+    .sk-phone:not(.sk-tab) .sk-clk, .sk-phone:not(.sk-tab) .sk-cal { height: clamp(100px, 16.5vh, 132px); }
+    .sk-phone:not(.sk-tab) .sk-clk b { font-size: clamp(32px, 6vh, 44px); }
+    .sk-phone:not(.sk-tab) .sk-cal .g span { height: clamp(11px, 1.75vh, 14px); } .sk-phone:not(.sk-tab) .sk-cal .g .t { width: clamp(11px, 1.75vh, 14px); }
+    .sk-phone:not(.sk-tab) .sk-cal .g { line-height: 1.2; font-size: clamp(7.5px, 1.1vh, 8.5px); }
+    .sk-phone:not(.sk-tab) .sk-att { padding: clamp(8px, 1.4vh, 12px) 14px; }
+    .sk-phone:not(.sk-tab) .sk-att .r { padding: clamp(1px, .35vh, 3px) 0; }
     .ds.sk-phone .ds-app .ai svg { width: 52%; height: 52%; }
     .ds.sk-phone .ds-app .an { font-size: 12px !important; font-weight: 700; text-transform: none; letter-spacing: 0; color: #fff !important; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
     .ds.sk-phone .ds-app.sel .ai { transform: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 6px 14px -6px rgba(0,0,0,.6); }
     .ds.sk-phone .ds-app.sel::after { display: none; }
     .ds.sk-phone .ds-app:active .ai { transform: scale(.88); transition-duration: .1s; }
     .sk-phone .ds-pg, .sk-phone .ds-ctl { display: none !important; }
-    .sk-phone .ds-top { position: absolute !important; left: 0; right: 0; bottom: 0; height: min(74%, 580px); z-index: 20; margin: 0 !important; border-radius: 28px 28px 0 0 !important;
-      padding: 8px 10px 10px !important; background: #16171B !important; box-shadow: 0 -10px 40px rgba(0,0,0,.5) !important; flex-direction: column; gap: 8px;
-      transform: translateY(105%) !important; transition: transform .45s cubic-bezier(.2,1.1,.3,1); }
+    /* แตะแอป = Dash ย่อขึ้นมาแทน Widget (ตำแหน่งเดียวกัน) · แตะไอคอนซ้ำ = เปิดแอป */
+    .sk-phone .ds-top { position: relative !important; display: none; flex: 0 0 auto; height: min(54%, 440px); margin: 0 !important; border-radius: 24px !important;
+      padding: 6px !important; background: rgba(255,255,255,.06) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1) !important; flex-direction: column; gap: 6px; transform: none !important; }
     .sk-phone .ds-top::before { display: none !important; }
-    .sk-phone.sk-sheet .ds-top { transform: none !important; }
-    .sk-phone .ds-top .ds-glass { border-radius: 20px !important; }
-    .sk-dim { position: absolute; inset: 0; z-index: 19; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .sk-phone.sk-sheet .ds-top { display: flex; animation: skWIn .4s cubic-bezier(.2,1.1,.3,1) both; }
+    .sk-phone.sk-sheet .sk-wid { display: none; }
+    .sk-phone.sk-sheet:not(.sk-tab) .ds-top { flex: 1 1 0; height: auto; min-height: 0; }
+    .sk-phone.sk-sheet:not(.sk-tab) .ds-bot { flex: 0 0 auto; }
+    .sk-phone.sk-sheet:not(.sk-tab) .ds-bot .ds-deep { container-type: normal; flex: none; } .sk-phone.sk-sheet:not(.sk-tab) .ds-bot .ds-glass { flex: none; width: 100%; }
+    .sk-phone .ds-top .ds-glass { border-radius: 19px !important; }
+    .sk-phone .ds-top .hx-ring:not([style*="--rs"]) .c b { font-size: clamp(18px, 5.6vw, 24px); }
+    .sk-phone:not(.sk-tab) .ds-top .hx-ring:not([style*="--rs"]) { width: clamp(100px, 29vw, 126px); }
+    .sk-phone:not(.sk-tab) .ds-top .hx-tiles b { font-size: clamp(14px, 4.4vw, 18px) !important; }
+    .ds.sk-phone.sk-sheet .ds-app.sel .ai { box-shadow: 0 0 0 3px #0d1118, 0 0 0 5.5px #FFD600, 0 0 20px rgba(255,214,0,.45); }
+    @keyframes skWIn { from { opacity: 0; translate: 0 16px; } }
+    .sk-dim { display: none !important; position: absolute; inset: 0; z-index: 19; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .3s; }
     .sk-sheet .sk-dim { opacity: 1; pointer-events: auto; }
     .sk-sbar { display: flex; gap: 8px; flex-shrink: 0; }
-    .sk-sbar button { height: 44px; border: 0; border-radius: 14px; font: 800 14px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; }
-    .sk-sbar .x { width: 86px; background: #2C2C30; color: #E5E5EA; } .sk-sbar .go { flex: 1; background: #FFD600; color: #1C1C1E; }
+    .sk-sbar button { height: 36px; border: 0; border-radius: 14px; font: 800 14px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; }
+    .sk-sbar .x { width: 80px; background: #2C2C30; color: #E5E5EA; } .sk-sbar .go { flex: 1; background: #FFD600; color: #1C1C1E; }
     .sk-sbar button:active { transform: scale(.96); }
 
     /* 💻 แท็บเล็ต (มือถือ + จอแนวนอนกว้าง): สูงอิงแบบ 800 · กว้างยืดเต็มจอ */
@@ -1856,9 +1875,10 @@
     .sk-tab .sk-cal .g { font-size: 9.5px; } .sk-tab .sk-cal .g span { height: 16px; } .sk-tab .sk-cal .g .t { width: 16px; }
     .sk-tab .ds-bot { grid-area: bot; align-self: center; flex: none; }
     .sk-tab .ds-bot .ds-deep { container-type: normal; flex: none; } .sk-tab .ds-bot .ds-glass { flex: none; width: 100%; }
-    .ds.sk-tab .ds-grid { grid-template-rows: repeat(4, auto) !important; row-gap: 22px !important; column-gap: 14px !important; overflow: visible; }
-    .ds.sk-tab .ds-app { --ai: 104px; gap: 8px; }
-    .ds.sk-tab .ds-app .ai { width: 104px; height: 104px; border-radius: 28px; }
+    .ds.sk-tab .ds-grid { grid-template-rows: repeat(4, auto) !important; row-gap: 22px !important; column-gap: 14px !important; overflow: visible; padding: 8px 4px 4px !important; }
+    .sk-tab .ds-bot .ds-glass, .sk-phone .ds-bot .ds-glass { overflow: visible !important; contain: none !important; }
+    .ds.sk-tab .ds-app { --ai: var(--tai, 104px); gap: 8px; }
+    .ds.sk-tab .ds-app .ai { width: var(--tai, 104px); height: var(--tai, 104px); border-radius: 27%; }
     .ds.sk-tab .ds-app .ai svg { width: 48%; height: 48%; }
     .ds.sk-tab .ds-app .an { font-size: 14px !important; }
     .ds.sk-tab.sk-sheet .ds-app.sel .ai { box-shadow: 0 0 0 3px #0d1118, 0 0 0 5.5px #FFD600, 0 0 24px rgba(255,214,0,.45); }
@@ -1869,11 +1889,13 @@
     .sk-tab.sk-sheet .ds-top { display: flex; animation: skWIn .4s cubic-bezier(.2,1.1,.3,1) both; }
     .sk-tab.sk-sheet .sk-wid { display: none; }
     .sk-tab .sk-dim { display: none !important; }
-    @keyframes skWIn { from { opacity: 0; translate: 0 16px; } }
 
     /* 📱💻 สกินมือถือ/แท็บเล็ต ครอบทุกแอป (แอปย่อย · Dash · Ranking) */
-    body.sk-dev-on { --sk-t: max(10px, env(safe-area-inset-top)); --sk-x: 10px; --sk-b: calc(38px + env(safe-area-inset-bottom)); --sk-r: 34px; --sk-lb: calc(9px + env(safe-area-inset-bottom)); --sk-lf: 15px; }
-    body.sk-dev-tab { --sk-t: 20px; --sk-x: 20px; --sk-b: 56px; --sk-r: 30px; --sk-lb: 15px; --sk-lf: 18px; }
+    /* ขนาดกรอบปรับตามจอจริง (vmin) → มือถือเล็ก/ใหญ่ แนวตั้ง/นอน แท็บเล็ต คอม พอดีเอง */
+    body.sk-dev-on { --sk-t: max(clamp(6px, 2.6vmin, 12px), env(safe-area-inset-top)); --sk-x: max(clamp(6px, 2.6vmin, 12px), env(safe-area-inset-left)); --sk-b: calc(clamp(26px, 9vmin, 40px) + env(safe-area-inset-bottom));
+      --sk-r: clamp(18px, 8vmin, 34px); --sk-lb: calc(clamp(6px, 2.2vmin, 10px) + env(safe-area-inset-bottom)); --sk-lf: clamp(11px, 3.6vmin, 15px); }
+    body.sk-dev-tab { --sk-t: clamp(8px, 2vmin, 20px); --sk-x: max(clamp(8px, 2vmin, 20px), env(safe-area-inset-left)); --sk-b: calc(clamp(24px, 5.4vmin, 56px) + env(safe-area-inset-bottom));
+      --sk-r: clamp(16px, 3vmin, 30px); --sk-lb: calc(clamp(5px, 1.5vmin, 15px) + env(safe-area-inset-bottom)); --sk-lf: clamp(10px, 1.8vmin, 18px); }
     body.sk-dev-on #frame-shell { background: var(--skrim); }
     body.sk-dev-on #frame-host { inset: var(--sk-t) var(--sk-x) var(--sk-b); border-radius: var(--sk-r); overflow: hidden; background: #FFD600; isolation: isolate;
       box-shadow: 0 0 0 6px #121316, 0 0 0 7px rgba(0,0,0,.4); -webkit-mask-image: -webkit-radial-gradient(white, black); }
@@ -2365,7 +2387,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.11.29-05';
+    const APP_VER = '2026.11.29-08';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -3555,7 +3577,7 @@
       if (SK.k === 'phone') {
         const scr = document.getElementById('skScr'), bhd = root.querySelector('.ds-bhd'), top = document.getElementById('dsTop');
         if (scr && bhd) scr.insertBefore(bhd, scr.firstChild);
-        if (top) top.insertAdjacentHTML('beforeend', '<div class="sk-sbar"><button class="x" onclick="skSheet(0)">✕ ปิด</button><button class="go" onclick="dsOpen()">เปิดแอป ▶</button></div>');
+        if (top) top.insertAdjacentHTML('beforeend', '<div class="sk-sbar"><button class="x" onclick="skSheet(0)">✕ ปิด</button><button class="go" onclick="dsOpen()">เปิดแอป ▶ <small style="font-weight:600;opacity:.6">หรือแตะไอคอนซ้ำ</small></button></div>');
         if (scr) scr.appendChild(fx());
       } else root.querySelectorAll('.ds-glass').forEach(g => g.appendChild(fx()));
       if (SK_LCD()) {
@@ -3595,8 +3617,10 @@
       const r = document.getElementById('ds'); if (!r) return;
       const s = Math.min(window.innerWidth / 390, window.innerHeight / 844);
       r.style.setProperty('--ss', s); DS.ssc = s;
-      const W = window.innerWidth, H = window.innerHeight, t = Math.min(H / 800, W / 1100);
-      DS.tsc = t; r.style.setProperty('--ts', t); r.style.setProperty('--tw', (W / t) + 'px'); r.style.setProperty('--th', (H / t) + 'px');
+      // แท็บเล็ต: ความสูงอิงแบบ 800 · จอเตี้ย (มือถือแนวนอน) ไม่ย่อจนตัวเล็กเกิน → ลดขนาดไอคอนแทน
+      const W = window.innerWidth, H = window.innerHeight, t = Math.max(Math.min(H / 800, W / 1100), Math.min(.62, W / 1100)), th = H / t;
+      const tai = Math.max(52, Math.min(104, Math.floor((th - 236 - 66) / 4 - 32)));
+      DS.tsc = t; r.style.setProperty('--ts', t); r.style.setProperty('--tw', (W / t) + 'px'); r.style.setProperty('--th', th + 'px'); r.style.setProperty('--tai', tai + 'px');
     }
     window.addEventListener('resize', () => {
       const r = document.getElementById('ds'); if (!r || !DS.on) return;
@@ -3656,9 +3680,11 @@
       const r = document.getElementById('ds'); if (!r || SK.k !== 'phone') return;
       r.classList.toggle('sk-sheet', !!on);
     }
-    // แตะไอคอน (มือถือ / แท็บเล็ต): แตะ = เปิด Dash ย่อ (แผ่นเลื่อนขึ้น) · ปุ่ม "เปิดแอป" = เข้าแอป
+    // แตะไอคอน (มือถือ / แท็บเล็ต): แตะครั้งแรก = Dash ย่อขึ้นแทน Widget · แตะซ้ำ = เข้าแอป
     function skTap(i) {
       if (SK.k !== 'phone') return false;
+      const r = document.getElementById('ds');
+      if (i === DS.sel && r && r.classList.contains('sk-sheet')) { dsOpen(); return true; }   // แตะซ้ำ = เปิดแอป
       if (i !== DS.sel) dsSelect(i); else SFX.play('move');
       skSheet(1); requestAnimationFrame(() => dsRender()); return true;
     }
@@ -3836,7 +3862,7 @@
       try { doc = f.contentDocument; } catch (e) { return; }
       if (!doc || !doc.body || doc.getElementById('sys-back')) return;
       const st = doc.createElement('style');
-      st.textContent = `#sys-back{position:fixed;z-index:2147483000;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));
+      st.textContent = `html{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}#sys-back{position:fixed;z-index:2147483000;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));
         width:40px;height:40px;border-radius:14px;border:0;padding:0;margin:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
         background:rgba(28,28,30,.86);color:#FFD600;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
         box-shadow:0 8px 18px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);-webkit-tap-highlight-color:transparent;
