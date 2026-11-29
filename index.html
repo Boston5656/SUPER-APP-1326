@@ -1718,6 +1718,183 @@
     @media (prefers-reduced-motion: reduce) { .ds *, .ds { animation: none !important; transition: none !important; } }
   </style>
 
+  <!-- 🎨 สกินหน้าแรก: 3DS Render · มือถือ/แท็บเล็ต · เกมพกพา 8-bit · เรโทร · โหมดจอ -->
+  <style id="skin-style">
+    .ds.sk-img, .ds.sk-phone { display: block; padding: 0; background: #0B0B0D; }
+    .sk-stage { position: absolute; left: 50%; top: 50%; width: 390px; height: 844px; transform: translate(-50%, -50%) scale(var(--ss, 1)); transform-origin: 50% 50%; }
+    .sk-shell { position: absolute; left: 0; top: 0; width: 390px; height: 844px; pointer-events: none; z-index: 5; -webkit-user-drag: none; }
+    .sk-img .ds-scr { position: absolute; padding: 0 !important; margin: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; border-radius: 21px; }
+    .sk-img .ds-scr::before, .sk-img .ds-light, .sk-img .ds-shade, .sk-img .ds-glass::after { display: none !important; }
+    .sk-img .ds-scr::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 10;
+      background: linear-gradient(125deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.012) 30%, rgba(255,255,255,0) 31%); }
+    .sk-img .ds-glass { border-radius: inherit !important; box-shadow: none !important; }
+    .sk-img .ds-pg, .sk-img .ds-ctl, .sk-img .ds-ab { position: static !important; display: block !important; padding: 0 !important; margin: 0; width: auto !important; height: auto !important; }
+    .sk-img .ds-btn { position: absolute !important; z-index: 6; background: none !important; box-shadow: none !important; color: transparent !important; transform: none !important; border-radius: 50%; right: auto !important; bottom: auto !important; }
+    .sk-img .ds-btn b, .sk-img .ds-btn small, .sk-img .ds-dpad .pad { opacity: 0 !important; }
+    .sk-img .ds-dpad { position: absolute !important; z-index: 6; display: grid; grid-template-columns: repeat(3, var(--u)); grid-template-rows: repeat(3, var(--u)); }
+    .sk-img .ds-dpad .ds-btn { position: relative !important; border-radius: 8px; }
+    .sk-img .ds-ab .a.ping { animation: skPing 1s steps(2) infinite; }
+    @keyframes skPing { 50% { outline: 3px solid #FFD600; outline-offset: 2px; } }
+    .sk-pr { position: absolute; z-index: 5; pointer-events: none; display: none; background-image: var(--skp); background-size: 390px 844px; background-repeat: no-repeat; }
+    .sk-pr.on { display: block; }
+    .sk-hit { position: absolute; z-index: 6; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+
+    /* 3DS (ภาพ Render) */
+    .sk-ds3 .ds-top { left: 17px; top: 17px; width: 356px; height: 384px; }
+    .sk-ds3 .ds-bot { left: 41px; top: 425px; width: 308px; height: 224px; }
+    .sk-ds3 .ds-pg .ds-btn[data-k="L"] { left: 62px; top: 668px; width: 126px; height: 32px; border-radius: 16px; }
+    .sk-ds3 .ds-pg .ds-btn[data-k="R"] { left: 202px; top: 668px; width: 126px; height: 32px; border-radius: 16px; }
+    .sk-ds3 .ds-dpad { left: 24px; top: 712px; --u: 42px; }
+    .sk-ds3 .ds-ab .a { left: 288px; top: 712px; width: 80px !important; height: 80px !important; }
+    .sk-ds3 .ds-ab .b { left: 194px; top: 752px; width: 80px !important; height: 80px !important; }
+
+    /* เกมพกพา 8-bit / เรโทร: จอ LCD จอเดียว 3×3 */
+    .sk-lcd .ds-top, .sk-lcd .ds-pg, .sk-lcd .ds-bhd { display: none !important; }
+    .sk-pk .ds-bot { left: 36px; top: 38px; width: 318px; height: 414px; border-radius: 6px; }
+    .sk-gb .ds-bot { left: 64px; top: 66px; width: 262px; height: 326px; border-radius: 4px; }
+    .sk-pk .ds-dpad { left: 27px; top: 544px; --u: 48px; }
+    .sk-pk .ds-ab .a { left: 298px; top: 554px; width: 72px !important; height: 72px !important; }
+    .sk-pk .ds-ab .b { left: 222px; top: 612px; width: 72px !important; height: 72px !important; }
+    .sk-gb .ds-dpad { left: 26px; top: 548px; --u: 43px; }
+    .sk-gb .ds-ab .a { left: 292px; top: 552px; width: 68px !important; height: 68px !important; }
+    .sk-gb .ds-ab .b { left: 218px; top: 590px; width: 68px !important; height: 68px !important; }
+    .sk-lcd .ds-scr::after { background: linear-gradient(125deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.03) 30%, rgba(255,255,255,0) 31%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+    .sk-lcd .ds-glass { --l0: #C4CF9E; --l1: #8E9A6A; --l3: #1F2414; background: var(--l0) !important; color: var(--l3) !important; padding: 10px 10px 8px; gap: 6px; -webkit-mask-image: none; mask-image: none; }
+    .sk-lcd .ds-glass::before { display: none !important; }
+    .sk-lcd .ds-deep { container-type: normal; }
+    .ds.sk-lcd .ds-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-template-rows: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; padding: 0 !important; overflow: hidden; }
+    .ds.sk-lcd .ds-app { border-radius: 0; gap: 4px; padding: 2px; justify-content: center; box-shadow: inset 0 0 0 2px var(--l1); }
+    .ds.sk-lcd .ds-app .ai { width: 32px; height: 32px; border-radius: 0; background: none !important; box-shadow: none !important; transform: none !important; color: var(--l3); }
+    .ds.sk-lcd .ds-app .ai svg { width: 30px; height: 30px; shape-rendering: crispEdges; }
+    .ds.sk-lcd .ds-app .ai svg [stroke] { stroke: currentColor; } .ds.sk-lcd .ds-app .ai svg [fill]:not([fill="none"]) { fill: currentColor; }
+    .ds.sk-lcd .ds-app .an { font: 700 10px/1.05 'IBM Plex Sans Thai', sans-serif; color: var(--l3) !important; text-transform: none; letter-spacing: 0; }
+    .sk-gb .ds-app .an { font-size: 9px !important; } .sk-gb .ds-app .ai, .sk-gb .ds-app .ai svg { width: 26px !important; height: 26px !important; }
+    .ds.sk-lcd .ds-app.sel { background: var(--l3); box-shadow: 0 0 0 2px var(--l3); }
+    .ds.sk-lcd .ds-app.sel .ai { color: var(--l0); } .ds.sk-lcd .ds-app.sel .an { color: var(--l0) !important; }
+    .ds.sk-lcd .ds-app.sel::after, .ds.sk-lcd .ds-app .app-badge:not(.on) { display: none; }
+    .sk-lcd .ds-apg { padding: 4px 0 0; } .sk-lcd .ds-apg i { background: var(--l1); border-radius: 0; } .sk-lcd .ds-apg i.on { background: var(--l3); width: 12px; }
+    .sk-lcd .ds-boot { background: var(--l0) !important; } .sk-lcd .ds-boot .px { color: var(--l3) !important; text-shadow: none !important; }
+    .sk-lcd .ds-seg { border-color: var(--l3) !important; } .sk-lcd .ds-seg i { background: var(--l1) !important; } .sk-lcd .ds-seg i.on { background: var(--l3) !important; }
+    .sk-lh, .sk-lf { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-shrink: 0; font: 8px/1.2 'Press Start 2P', monospace; color: var(--l3); }
+    .sk-lf { font-size: 7px; } .sk-lf .n { font: 700 11px/1 'IBM Plex Sans Thai', sans-serif; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+    .sk-bl { animation: skBl .8s steps(1) infinite; } @keyframes skBl { 50% { opacity: 0; } }
+    .sk-g8 { position: absolute; inset: 0; pointer-events: none; z-index: 9; background: repeating-linear-gradient(0deg, rgba(0,0,0,.045) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.035) 0 1px, transparent 1px 3px); }
+    .sk-load { position: absolute; inset: 0; z-index: 12; background: var(--l0); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 10px; font-family: 'Press Start 2P', monospace; }
+    .sk-load.on { display: flex; }
+    .sk-load .ic svg { width: 56px; height: 56px; } .sk-load .ic svg [stroke] { stroke: var(--l3); } .sk-load .ic svg [fill]:not([fill="none"]) { fill: var(--l3); }
+    .sk-load .t { font-size: 10px; line-height: 1.6; } .sk-load b { font: 700 16px 'IBM Plex Sans Thai', sans-serif; }
+    .sk-load .bar { width: 70%; height: 10px; box-shadow: 0 0 0 2px var(--l3); padding: 2px; } .sk-load .bar i { display: block; height: 100%; width: 0; background: var(--l3); animation: skBar .4s steps(6) forwards; }
+    @keyframes skBar { to { width: 100%; } }
+
+    /* 📱 มือถือ */
+    .ds.sk-phone { background: var(--rim, #FFD200); }
+    .sk-rimfx { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0) 65%, rgba(0,0,0,.14) 100%); }
+    .sk-screen { position: absolute; left: 10px; right: 10px; top: max(10px, env(safe-area-inset-top)); bottom: calc(38px + env(safe-area-inset-bottom)); border-radius: 36px; overflow: hidden; color: #fff;
+      background: radial-gradient(90% 55% at 85% 8%, #3a3320 0%, rgba(58,51,32,0) 60%), radial-gradient(80% 50% at 0% 100%, #1d2b4a 0%, rgba(29,43,74,0) 70%), #0d1118;
+      box-shadow: 0 0 0 5px #121316, 0 0 0 6px rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 12px; padding: 10px 14px 8px; }
+    .sk-logo { position: absolute; left: 0; right: 0; bottom: calc(9px + env(safe-area-inset-bottom)); text-align: center; pointer-events: none; font: italic 700 15px Arial, sans-serif; letter-spacing: .5px;
+      color: var(--ink, rgba(0,0,0,.34)); text-shadow: 0 1px 0 rgba(255,255,255,.35), 0 -1px 0 rgba(0,0,0,.22); }
+    .sk-phone .ds-bhd { padding: 4px 2px 0 !important; }
+    .sk-phone .ds-bhd b { font-size: 15px !important; }
+    .sk-phone .ds-sys { background: rgba(255,255,255,.1) !important; color: #fff !important; }
+    .sk-wid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; flex-shrink: 0; }
+    .sk-w { border-radius: 22px; padding: 12px 14px; min-width: 0; box-sizing: border-box; }
+    .sk-clk { height: 132px; background: rgba(255,255,255,.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.15); display: flex; flex-direction: column; justify-content: space-between; }
+    .sk-clk .d { font-size: 12px; font-weight: 700; color: #FFD600; } .sk-clk b { font: 600 44px/1 'Space Grotesk', sans-serif; letter-spacing: -1px; } .sk-clk small { font-size: 11px; color: rgba(255,255,255,.65); }
+    .sk-cal { height: 132px; background: #fff; color: #1c1c1e; padding: 10px 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+    .sk-cal .h { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 800; color: #d11a2a; } .sk-cal .h span { font-size: 10px; color: #8e8e93; font-weight: 600; }
+    .sk-cal .g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; text-align: center; font: 600 8.5px/1.5 'Space Grotesk', 'IBM Plex Sans Thai', sans-serif; }
+    .sk-cal .g .w { color: #8e8e93; } .sk-cal .g .s { color: #d11a2a; } .sk-cal .g .t { background: #d11a2a; color: #fff; border-radius: 50%; }
+    .sk-att { grid-column: 1 / -1; background: linear-gradient(160deg, #FFE14D, #FFD000); color: #1c1c1e; padding: 12px 14px; cursor: pointer; box-shadow: 0 10px 30px rgba(255,208,0,.16); }
+    .sk-att .h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .sk-att .h b { font: 700 13px 'Space Grotesk', sans-serif; letter-spacing: .5px; } .sk-att .h span { font-size: 11px; font-weight: 700; color: rgba(0,0,0,.6); }
+    .sk-att .r { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; padding: 3px 0; }
+    .sk-att .r .n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sk-att .r .m { width: 32%; height: 7px; border-radius: 4px; background: rgba(0,0,0,.14); overflow: hidden; flex-shrink: 0; } .sk-att .r .m i { display: block; height: 100%; background: #1c1c1e; border-radius: 4px; }
+    .sk-att .r .v { width: 76px; text-align: right; font: 700 12px 'Space Grotesk', sans-serif; flex-shrink: 0; } .sk-att .r .v small { color: rgba(0,0,0,.5); font-weight: 600; }
+    .sk-att .e { font-size: 12px; font-weight: 600; color: rgba(0,0,0,.65); padding: 4px 0; }
+    .sk-phone .ds-bot { position: relative; flex: 1; min-height: 0; margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; display: flex; }
+    .sk-phone .ds-bot::before, .sk-phone .ds-light, .sk-phone .ds-shade, .sk-phone .ds-glass::after, .sk-phone .ds-glass::before { display: none !important; }
+    .sk-phone .ds-bot .ds-glass { background: none !important; box-shadow: none !important; border-radius: 0 !important; -webkit-mask-image: none; mask-image: none; }
+    .ds.sk-phone .ds-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: repeat(3, minmax(0, 1fr)) !important; gap: 6px 6px !important; padding: 4px 0 0 !important; align-items: start !important; overflow: hidden; }
+    .ds.sk-phone .ds-app { --ai: 60px; gap: 7px; padding: 4px 0; }
+    .ds.sk-phone .ds-app .ai { width: 60px; height: 60px; border-radius: 17px; }
+    .ds.sk-phone .ds-app .ai svg { width: 52%; height: 52%; }
+    .ds.sk-phone .ds-app .an { font-size: 11.5px !important; font-weight: 700; text-transform: none; letter-spacing: 0; color: #fff !important; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+    .ds.sk-phone .ds-app.sel .ai { transform: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 6px 14px -6px rgba(0,0,0,.6); }
+    .ds.sk-phone .ds-app.sel::after { display: none; }
+    .ds.sk-phone .ds-app:active .ai { transform: scale(.88); transition-duration: .1s; }
+    .sk-phone .ds-pg, .sk-phone .ds-ctl { display: none !important; }
+    .sk-phone .ds-top { position: absolute !important; left: 0; right: 0; bottom: 0; height: min(74%, 580px); z-index: 20; margin: 0 !important; border-radius: 28px 28px 0 0 !important;
+      padding: 8px 10px 10px !important; background: #16171B !important; box-shadow: 0 -10px 40px rgba(0,0,0,.5) !important; flex-direction: column; gap: 8px;
+      transform: translateY(105%) !important; transition: transform .45s cubic-bezier(.2,1.1,.3,1); }
+    .sk-phone .ds-top::before { display: none !important; }
+    .sk-phone.sk-sheet .ds-top { transform: none !important; }
+    .sk-phone .ds-top .ds-glass { border-radius: 20px !important; }
+    .sk-dim { position: absolute; inset: 0; z-index: 19; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .sk-sheet .sk-dim { opacity: 1; pointer-events: auto; }
+    .sk-sbar { display: flex; gap: 8px; flex-shrink: 0; }
+    .sk-sbar button { height: 44px; border: 0; border-radius: 14px; font: 800 14px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; }
+    .sk-sbar .x { width: 86px; background: #2C2C30; color: #E5E5EA; } .sk-sbar .go { flex: 1; background: #FFD600; color: #1C1C1E; }
+    .sk-sbar button:active { transform: scale(.96); }
+
+    /* 💻 แท็บเล็ต (มือถือ + จอแนวนอนกว้าง) */
+    .sk-tab .sk-screen { left: 14px; right: 14px; top: 14px; bottom: 14px; border-radius: 30px; display: grid; grid-template-columns: minmax(340px, 34%) minmax(0, 1fr);
+      grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "hd hd" "wid bot" "top bot"; gap: 16px 28px; padding: 16px 24px 18px; }
+    .sk-tab .sk-logo { display: none; }
+    .sk-tab .ds-bhd { grid-area: hd; } .sk-tab .sk-wid { grid-area: wid; } .sk-tab .ds-bot { grid-area: bot; }
+    .sk-tab .ds-top { grid-area: top; position: relative !important; left: auto; right: auto; bottom: auto; height: auto; transform: none !important; transition: none; border-radius: 24px !important;
+      background: rgba(255,255,255,.06) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08) !important; padding: 6px !important; min-height: 0; }
+    .sk-tab .sk-sbar, .sk-tab .sk-dim { display: none; }
+    .ds.sk-tab .ds-grid { grid-template-rows: repeat(4, minmax(0, 1fr)) !important; row-gap: 14px !important; align-items: center !important; }
+    .ds.sk-tab .ds-app { --ai: clamp(64px, 11vh, 104px); }
+    .ds.sk-tab .ds-app .ai { width: var(--ai); height: var(--ai); border-radius: 26%; }
+    .ds.sk-tab .ds-app .an { font-size: 14px !important; }
+    .ds.sk-tab .ds-app.sel .ai { box-shadow: 0 0 0 3px #0d1118, 0 0 0 5.5px #FFD600, 0 0 24px rgba(255,214,0,.45); }
+
+    /* 🖥️ โหมดจอ */
+    .sk-fx { position: absolute; inset: 0; pointer-events: none; z-index: 30; display: none; border-radius: inherit; }
+    [class*="scr-"] .sk-fx { display: block; }
+    .scr-eink:not(.sk-phone) .ds-glass, .scr-eink .sk-screen { filter: invert(1) hue-rotate(180deg) grayscale(1) contrast(1.08) brightness(.98); }
+    .scr-einkc:not(.sk-phone) .ds-glass, .scr-einkc .sk-screen { filter: invert(1) hue-rotate(180deg) saturate(.62) sepia(.14) contrast(.96); }
+    .scr-eink .sk-fx, .scr-einkc .sk-fx { mix-blend-mode: multiply; opacity: .2;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    .scr-eink .sk-fx, .scr-einkc .sk-fx { filter: invert(1); }
+    .sk-lcd.scr-eink .ds-glass, .sk-lcd.scr-einkc .ds-glass { filter: grayscale(1) contrast(1.1); }
+    .scr-bit:not(.sk-phone) .ds-glass, .scr-bit .sk-screen { filter: url(#skPost) saturate(1.35) contrast(1.12); }
+    .scr-bit .sk-fx { background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(0,0,0,.2) 0 1px, transparent 1px 4px); }
+    .scr-bit .ds-glass *, .scr-bit .sk-screen * { -webkit-font-smoothing: none; font-smooth: never; }
+    .scr-crt:not(.sk-phone) .ds-glass, .scr-crt .sk-screen { filter: contrast(1.12) saturate(1.25) brightness(1.06); }
+    .scr-crt .sk-fx { animation: skFlick .12s steps(2) infinite;
+      background: radial-gradient(120% 100% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.55) 100%), repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(255,0,60,.07) 0 1px, rgba(0,255,120,.05) 1px 2px, rgba(40,90,255,.07) 2px 3px);
+      box-shadow: inset 0 0 40px rgba(120,255,200,.12), inset 0 0 0 2px rgba(0,0,0,.4); }
+    @keyframes skFlick { 50% { opacity: .9; } }
+
+    /* 🎨 หน้าต่างเลือกหน้าตา */
+    #skPick { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; font-family: 'IBM Plex Sans Thai', sans-serif; }
+    #skPick .bg { position: absolute; inset: 0; background: rgba(0,0,0,.55); animation: skFade .25s both; }
+    #skPick .pn { position: relative; width: min(100%, 720px); max-height: 88vh; overflow-y: auto; background: #16171B; color: #F5F5F7; border-radius: 28px 28px 0 0;
+      padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); animation: skUp .42s cubic-bezier(.2,1.1,.3,1) both; overscroll-behavior: contain; }
+    @media (min-width: 760px) { #skPick { align-items: center; } #skPick .pn { border-radius: 28px; } }
+    @keyframes skUp { from { transform: translateY(100%); } } @keyframes skFade { from { opacity: 0; } }
+    #skPick .hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; } #skPick .hd b { font-size: 18px; font-weight: 800; }
+    #skPick .hd button { width: 36px; height: 36px; border: 0; border-radius: 12px; background: #2C2C30; color: #E5E5EA; font-size: 15px; cursor: pointer; }
+    #skPick .sec { margin: 14px 2px 8px; font-size: 13px; font-weight: 800; color: #AEAEB2; } #skPick .sec small { font-weight: 600; color: #6E6E73; margin-left: 6px; }
+    #skPick .row { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; } #skPick .row::-webkit-scrollbar { display: none; }
+    #skPick .cd { flex: 0 0 auto; width: 84px; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    #skPick .cd .th { width: 72px; height: 152px; border-radius: 14px; overflow: hidden; background: #0B0B0D; box-shadow: 0 0 0 1px rgba(255,255,255,.08); position: relative; transition: box-shadow .2s, transform .3s cubic-bezier(.34,1.56,.64,1); }
+    #skPick .cd .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #skPick .cd span { font-size: 11px; font-weight: 700; text-align: center; line-height: 1.2; color: #C7C7CC; }
+    #skPick .cd.on .th { box-shadow: 0 0 0 2.5px #16171B, 0 0 0 5px #FFD600; } #skPick .cd.on span { color: #FFD600; }
+    #skPick .cd:active .th { transform: scale(.94); }
+    #skPick .md { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    #skPick .md button { height: 44px; border: 0; border-radius: 12px; background: #232327; color: #E5E5EA; font: 700 12px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; line-height: 1.15; }
+    #skPick .md button.on { background: #FFD600; color: #1C1C1E; }
+    #skPick .old { margin-top: 16px; width: 100%; height: 46px; border: 0; border-radius: 14px; background: #232327; color: #AEAEB2; font: 700 13px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; }
+  </style>
+
+
   <style id="frame-style">
     #frame-shell { position: fixed; inset: 0; z-index: 45; background: #FFD600; animation: frameIn .45s var(--ios-ease) both; }
     #frame-shell.closing { animation: frameOut .3s var(--ios-ease) both; }
@@ -2153,7 +2330,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.11.23-02';
+    const APP_VER = '2026.11.29-02';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -2726,7 +2903,7 @@
       let saved = 0; try { saved = Number(sessionStorage.getItem('hub3ds_sel')) || 0; } catch (e) {}
       DS.sel = Math.min(saved, DS.apps.length - 1); DS.page = 0; DS.built = key;
       const admin = String(currentUser.empId) === '15628';
-      root.innerHTML = `
+      root.innerHTML = skWrap(`
         <section class="ds-scr ds-top" id="dsTop"><div class="ds-glass"><div class="ds-deep" id="dsDeepT">
           <div class="ds-hd" id="dsHd"></div>
           <div class="ds-body" id="dsBody"></div>
@@ -2738,6 +2915,7 @@
         <section class="ds-scr ds-bot" id="dsBot"><div class="ds-glass">
           <div class="ds-bhd"><b id="dsHi"></b>
             ${admin ? '<button class="ds-sys" onclick="openAnnounce()" aria-label="ประกาศ">📢</button><button class="ds-sys" onclick="openAccounts()" aria-label="ผู้ใช้">👥</button>' : ''}
+            <button class="ds-sys" onclick="skPick()" aria-label="เลือกหน้าตา">🎨</button>
             <button class="ds-sys" id="dsMute" onclick="dsMute()" aria-label="เสียง"></button>
             <button class="ds-sys" id="dsTiltB" onclick="dsTiltToggle()" aria-label="จอ 3D (Gyro)"></button>
             <button class="ds-sys" onclick="dsSetOn(false)" aria-label="หน้าเมนูแบบเดิม">▦</button>
@@ -2749,8 +2927,9 @@
         <div class="ds-ctl">
           <div class="ds-dpad" id="dsPad">${DS_PAD}<button class="ds-btn ds-hit u" data-k="U" aria-label="ขึ้น"></button><button class="ds-btn ds-hit l" data-k="Lf" aria-label="ซ้าย"></button><button class="ds-btn ds-hit r" data-k="Rt" aria-label="ขวา"></button><button class="ds-btn ds-hit d" data-k="D" aria-label="ลง"></button></div>
           <div class="ds-ab"><button class="ds-btn a px" data-k="A" id="dsA" aria-label="A ไปที่ Order"><b>A</b></button><button class="ds-btn b px" data-k="B" aria-label="B เปิดแอป"><b>B</b></button></div>
-        </div>`;
+        </div>`);
       document.getElementById('dsHi').textContent = 'สวัสดี ' + String(currentUser.name || '').split(' · ')[0];
+      skAfterBuild(root);
       dsMuteIcon(); dsTiltIcon();
       dsGrid();
       dsWire(root);
@@ -2777,7 +2956,7 @@
     const DS_TRI = r => `<svg viewBox="0 0 10 10" style="transform:rotate(${r}deg)"><path d="M5 1.2 9.2 8.4H.8z"/></svg>`;
     const DS_BADGE = {};
     const DS_WIDE = () => window.matchMedia && matchMedia('(min-width: 1000px) and (orientation: landscape)').matches;   // 🖥️ คอม / จอใหญ่แนวนอน
-    const dsPer = () => DS_WIDE() ? 12 : 4;   // มือถือหน้าละ 4 แอป · คอม 12 แอป (3 แถว × 4)
+    const dsPer = () => SK_PER() || (DS_WIDE() ? 12 : 4);   // มือถือหน้าละ 4 แอป · คอม 12 แอป (3 แถว × 4)
     function dsGrid(dir) {
       DS.per = dsPer();
       const g = document.getElementById('dsGrid'); if (!g) return;
@@ -2791,6 +2970,7 @@
       g.querySelectorAll('.ds-app').forEach(el => el.addEventListener('click', () => {
         if (Date.now() - (DS.swiped || 0) < 400) return;
         const i = Number(el.dataset.i);
+        if (skTap(i)) return;
         if (i === DS.sel) dsOpen(); else dsSelect(i);
       }));
     }
@@ -2865,7 +3045,7 @@
     function dsOpen() {
       if (DS.alert) { dsAlertView(); return; }
       const a = DS.apps[DS.sel]; if (!a) return;
-      SFX.play('open'); haptic(10);
+      SFX.play('open'); haptic(10); skOnOpen(a);
       const el = document.querySelector(`#dsGrid .ds-app[data-i="${DS.sel}"]`);
       if (el) { el.classList.remove('jelly'); void el.offsetWidth; el.classList.add('jelly'); setTimeout(() => el.classList.remove('jelly'), 600); }
       setTimeout(() => openApp(a.id), 380);
@@ -2878,8 +3058,9 @@
       if (i === DS.sel) dsRender(false, 1); else dsSelect(i, true);
     }
     function dsKey(k) {
+      skFlash(k);
       if (k === 'L') dsPageGo(-1); else if (k === 'R') dsPageGo(1);
-      else if (k === 'A') dsA(); else if (k === 'B') dsOpen();
+      else if (k === 'A') (SK_LCD() ? dsOpen() : dsA()); else if (k === 'B') dsOpen();
       else dsMove(k);
     }
     function dsMute() { try { localStorage.setItem('hub3ds_mute', DS_MUTE() ? '0' : '1'); } catch (e) {} dsMuteIcon(); SFX.play('a'); }
@@ -3006,6 +3187,7 @@
       const d = DS.data, upd = d && d.at ? 'อัปเดต ' + d.at : (DS.loading ? 'กำลังโหลด…' : '');
       ft.innerHTML = `<span class="px">B</span> เปิดแอป${pages.length > 1 ? ' · <span class="px">L/R</span> หน้าอื่น' : ''}${upd ? ' · ' + upd : ''}`;
       dots.innerHTML = pages.length > 1 ? pages.map((_, i) => `<i class="${i === DS.page ? 'on' : ''}"></i>`).join('') : '';
+      skAfterRender();
     }
     function dsAlertHTML(o) {
       const line = [o.brand, o.model, o.color, o.cap].filter(Boolean).join(' ');
@@ -3020,7 +3202,7 @@
     function dsZoom() {
       const t = document.getElementById('dsTop'); if (!t) return 1;
       let z = 1;
-      if (DS_WIDE()) { const r = t.getBoundingClientRect(); z = Math.max(1, Math.min(2.4, r.width / 620, r.height / 400)); }
+      if (DS_WIDE() && SK.k === 'classic') { const r = t.getBoundingClientRect(); z = Math.max(1, Math.min(2.4, r.width / 620, r.height / 400)); }
       z = Math.round(z * 100) / 100;
       ['dsHd', 'dsBody'].forEach(id => { const e = document.getElementById(id); if (e) e.style.zoom = z === 1 ? '' : z; });
       const ft = (document.getElementById('dsFt') || {}).parentNode; if (ft && ft.style) ft.style.zoom = z === 1 ? '' : z;
@@ -3028,7 +3210,7 @@
     }
     const dsH = () => {
       const b = document.getElementById('dsBody'); if (!b) return 300;
-      return (b.getBoundingClientRect().height / (DS.z || 1)) - 16 || 300;
+      return (b.getBoundingClientRect().height / ((DS.z || 1) * (skIsImg() ? (DS.ssc || 1) : 1))) - 16 || 300;
     };
     const dsFit = (rowH, reserve, min) => Math.max(min || 1, Math.floor((dsH() - (reserve || 0)) / rowH));
     window.addEventListener('resize', () => { clearTimeout(DS.rz); DS.rz = setTimeout(() => { if (!dsActive()) return; if (DS.per !== dsPer()) { DS.per = dsPer(); dsGrid(); } dsRender(); }, 150); });
@@ -3265,6 +3447,211 @@
     function dsReset() {
       DS.built = ''; DS.data = null; DS.at = 0; DS.seen = null; DS.alert = null; clearTimeout(DS.t);
       const r = document.getElementById('ds'); if (r) r.remove(); document.body.classList.remove('ds-on');
+      clearInterval(SK.ti); skClosePick();
+    }
+
+    // =========================================================
+    // 🎨 สกินหน้าแรก — กด 🎨 เลือกหน้าตา: 3DS คลาสสิก / 3DS Render 3 สี / มือถือ 5 สี (แนวนอนจอกว้าง = แท็บเล็ต)
+    //   / เกมพกพา 8-bit 5 สี / เรโทร 3 สี · โหมดจอ: ปกติ · E-ink ขาวดำ · E-ink สี · 8-bit · CRT
+    //   ภาพสกินอยู่โฟลเดอร์ skins/ (ไฟล์ .webp) · จำค่าในเครื่อง (localStorage: hubSkin)
+    // =========================================================
+    const SK_IMG = { ds3: ['yellow', 'blue', 'red'], pk: ['navy', 'black', 'white', 'mint', 'yellow'], gb: ['grey', 'cream', 'yellow'] };
+    const SK_RIM = { yellow: '#FFD200', black: '#1E1F22', red: '#C9252C', navy: '#1F2F6B', grey: '#8A8C92' };
+    const SK_NAME = { yellow: 'เหลือง', blue: 'น้ำเงิน', red: 'แดง', navy: 'น้ำเงินเข้ม', black: 'ดำ', white: 'ขาว', mint: 'มิ้นต์', grey: 'เทา', cream: 'ครีม' };
+    const SK_MODES = [['normal', 'ปกติ'], ['eink', 'E-ink<br>ขาวดำ'], ['einkc', 'E-ink<br>สี'], ['bit', '8-bit'], ['crt', 'CRT']];
+    const SK = { k: 'classic', c: '', m: 'normal' };
+    try { Object.assign(SK, JSON.parse(localStorage.getItem('hubSkin') || '{}')); } catch (e) {}
+    (function () {
+      const ok = SK.k === 'classic' || SK.k === 'phone' || SK_IMG[SK.k];
+      if (!ok) { SK.k = 'classic'; SK.c = ''; }
+      if (SK_IMG[SK.k] && !SK_IMG[SK.k].includes(SK.c)) SK.c = SK_IMG[SK.k][0];
+      if (SK.k === 'phone' && !SK_RIM[SK.c]) SK.c = 'yellow';
+      if (!SK_MODES.some(m => m[0] === SK.m)) SK.m = 'normal';
+    })();
+    const skSave = () => { try { localStorage.setItem('hubSkin', JSON.stringify(SK)); } catch (e) {} };
+    const skIsImg = () => !!SK_IMG[SK.k];
+    const SK_LCD = () => SK.k === 'pk' || SK.k === 'gb';
+    const SK_TAB = () => SK.k === 'phone' && !!(window.matchMedia && matchMedia('(orientation: landscape) and (min-width: 700px)').matches);
+    const SK_PER = () => SK_LCD() ? 9 : SK.k === 'phone' ? (SK_TAB() ? 16 : 12) : SK.k === 'ds3' ? 4 : 0;
+    // จุดปุ่มบนภาพสกิน (พิกัดจอ 390×844) → กดปุ่มไหน ภาพยุบเฉพาะปุ่มนั้น (ตัดจากภาพปุ่มยุบมาแปะทับ)
+    const SK_REG = {
+      ds3: { L: [56, 662, 138, 46], R: [196, 662, 138, 46], U: [62, 704, 50, 50], D: [62, 796, 50, 48], Lf: [18, 750, 48, 50], Rt: [108, 750, 50, 50], A: [284, 708, 90, 90], B: [190, 748, 90, 90] },
+      pk: { U: [71, 538, 56, 54], D: [71, 640, 56, 54], Lf: [21, 590, 54, 56], Rt: [123, 590, 54, 56], A: [292, 548, 86, 86], B: [216, 606, 86, 86], S1: [122, 744, 40, 44], S2: [177, 744, 40, 44], S3: [232, 744, 40, 44] },
+      gb: { U: [67, 542, 46, 50], D: [67, 633, 46, 49], Lf: [20, 589, 49, 46], Rt: [111, 589, 49, 46], A: [290, 548, 76, 78], B: [212, 584, 78, 80], S1: [136, 698, 46, 40], S2: [199, 698, 48, 40] }
+    };
+    const skSrc = (k, c, p) => 'skins/' + k + '_' + c + (p ? '_p' : '') + '.webp';
+    function skCls() {
+      return ' sk-' + SK.k + (skIsImg() ? ' sk-img' : '') + (SK_LCD() ? ' sk-lcd' : '') + (SK_TAB() ? ' sk-tab' : '') + (SK.m !== 'normal' ? ' scr-' + SK.m : '');
+    }
+    function skWrap(html) {
+      if (skIsImg()) {
+        const hit = SK.k === 'pk'
+          ? '<button class="sk-hit" data-r="S1" style="left:122px;top:748px;width:36px;height:36px" onclick="skPick()" aria-label="SELECT เลือกหน้าตา"></button><button class="sk-hit" data-r="S2" style="left:177px;top:748px;width:36px;height:36px" onclick="skPick()" aria-label="HOME เลือกหน้าตา"></button><button class="sk-hit" data-r="S3" style="left:232px;top:748px;width:36px;height:36px" onclick="dsOpen()" aria-label="START เปิดแอป"></button>'
+          : SK.k === 'gb' ? '<button class="sk-hit" data-r="S1" style="left:136px;top:704px;width:46px;height:28px;border-radius:14px" onclick="skPick()" aria-label="SELECT เลือกหน้าตา"></button><button class="sk-hit" data-r="S2" style="left:200px;top:704px;width:46px;height:28px;border-radius:14px" onclick="dsOpen()" aria-label="START เปิดแอป"></button>' : '';
+        const pr = Object.entries(SK_REG[SK.k]).map(([k, r]) => `<i class="sk-pr" data-pr="${k}" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;background-position:-${r[0]}px -${r[1]}px"></i>`).join('');
+        return `<div class="sk-stage" id="skStage" style="--skp:url('${skSrc(SK.k, SK.c, 1)}')">${html}<img class="sk-shell" id="skShell" src="${skSrc(SK.k, SK.c)}" alt="" draggable="false">${pr}${hit}</div>`;
+      }
+      if (SK.k === 'phone') return `<i class="sk-rimfx"></i><div class="sk-screen" id="skScr">
+          <div class="sk-wid" id="skWid">
+            <div class="sk-w sk-clk"><span class="d" id="skDay"></span><b id="skClk"></b><small id="skDate"></small></div>
+            <div class="sk-w sk-cal" id="skCal"></div>
+            <div class="sk-w sk-att" id="skAtt" onclick="skAttTap()"></div>
+          </div>${html}<i class="sk-dim" onclick="skSheet(0)"></i></div><div class="sk-logo">SUPER APP</div>`;
+      return html;
+    }
+    function skAfterBuild(root) {
+      if (!document.getElementById('skDefs')) {
+        const d = document.createElement('div'); d.id = 'skDefs'; d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+        d.innerHTML = '<svg width="0" height="0" aria-hidden="true"><filter id="skPost" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .33 .66 1"/><feFuncG type="discrete" tableValues="0 .33 .66 1"/><feFuncB type="discrete" tableValues="0 .5 1"/></feComponentTransfer></filter></svg>';
+        document.body.appendChild(d);
+      }
+      root.className = 'ds' + skCls();
+      if (SK.k === 'phone') {
+        root.style.setProperty('--rim', SK_RIM[SK.c]);
+        root.style.setProperty('--ink', SK.c === 'yellow' ? 'rgba(0,0,0,.34)' : 'rgba(255,255,255,.32)');
+      } else { root.style.removeProperty('--rim'); root.style.removeProperty('--ink'); }
+      const fx = () => { const i = document.createElement('i'); i.className = 'sk-fx'; return i; };
+      if (SK.k === 'phone') {
+        const scr = document.getElementById('skScr'), bhd = root.querySelector('.ds-bhd'), top = document.getElementById('dsTop');
+        if (scr && bhd) scr.insertBefore(bhd, scr.firstChild);
+        if (top) top.insertAdjacentHTML('beforeend', '<div class="sk-sbar"><button class="x" onclick="skSheet(0)">✕ ปิด</button><button class="go" onclick="dsOpen()">เปิดแอป ▶</button></div>');
+        if (scr) scr.appendChild(fx());
+      } else root.querySelectorAll('.ds-glass').forEach(g => g.appendChild(fx()));
+      if (SK_LCD()) {
+        const g = root.querySelector('#dsBot .ds-glass');
+        if (g) {
+          g.insertAdjacentHTML('afterbegin', '<div class="sk-lh"><span>SELECT APP</span><span id="skLcdClk"></span></div>');
+          g.insertAdjacentHTML('beforeend', '<div class="sk-lf"><span class="n"><span class="sk-bl">▶</span> <span id="skLcdSel"></span></span><span>Ⓐ OPEN</span></div><i class="sk-g8"></i><div class="sk-load" id="skLoad"></div>');
+        }
+      }
+      if (skIsImg()) {
+        skScale();
+        const pre = new Image(); pre.src = skSrc(SK.k, SK.c, 1);
+        const st = document.getElementById('skStage');
+        if (st) st.addEventListener('pointerdown', e => { const b = e.target.closest('.ds-btn[data-k], .sk-hit[data-r]'); if (b) { clearTimeout(SK.ft); SK.held = 1; skPress(b.dataset.k || b.dataset.r); } });
+      }
+      clearInterval(SK.ti); SK.ti = setInterval(skClock, 15000); skClock();
+    }
+    // กดค้าง = ปุ่มนั้นยุบค้าง · ปล่อย = เด้งกลับ · กดจากคีย์บอร์ด / จอยเกม = ยุบแว้บเดียว
+    function skPress(k) {
+      document.querySelectorAll('.sk-pr.on').forEach(e => e.classList.remove('on'));
+      if (k) { const e = document.querySelector(`.sk-pr[data-pr="${k}"]`); if (e) e.classList.add('on'); }
+    }
+    function skFlash(k) {
+      if (!skIsImg() || SK.held) return;
+      skPress(k); clearTimeout(SK.ft); SK.ft = setTimeout(() => skPress(0), 140);
+    }
+    ['pointerup', 'pointercancel', 'blur'].forEach(ev => window.addEventListener(ev, () => { SK.held = 0; if (skIsImg()) skPress(0); }));
+    function skScale() {
+      const r = document.getElementById('ds'); if (!r) return;
+      const s = Math.min(window.innerWidth / 390, window.innerHeight / 844);
+      r.style.setProperty('--ss', s); DS.ssc = s;
+    }
+    window.addEventListener('resize', () => {
+      const r = document.getElementById('ds'); if (!r || !DS.on) return;
+      if (skIsImg()) skScale();
+      if (SK.k === 'phone') { const t = SK_TAB(); if (t !== r.classList.contains('sk-tab')) { r.classList.toggle('sk-tab', t); r.classList.remove('sk-sheet'); } }
+    });
+
+    // ---------- นาฬิกา / ปฏิทิน ----------
+    const SK_DAY = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+    const SK_MON = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    function skClock() {
+      const d = new Date(), p = n => String(n).padStart(2, '0'), hm = p(d.getHours()) + ':' + p(d.getMinutes());
+      const set = (id, v, html) => { const e = document.getElementById(id); if (e) e[html ? 'innerHTML' : 'textContent'] = v; };
+      set('skLcdClk', hm); set('skClk', hm); set('skDay', 'วัน' + SK_DAY[d.getDay()]);
+      set('skDate', d.getDate() + ' ' + SK_MON[d.getMonth()] + ' ' + (d.getFullYear() + 543));
+      const cal = document.getElementById('skCal'), key = d.toDateString();
+      if (cal && cal.dataset.k !== key) {
+        cal.dataset.k = key;
+        const y = d.getFullYear(), m = d.getMonth(), first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate();
+        let g = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map((t, i) => `<span class="${i ? 'w' : 's'}">${t}</span>`).join('') + '<span></span>'.repeat(first);
+        for (let i = 1; i <= n; i++) g += `<span class="${i === d.getDate() ? 't' : (first + i - 1) % 7 === 0 ? 's' : ''}">${i}</span>`;
+        cal.innerHTML = `<div class="h">${SK_MON[m]}<span>${y + 543}</span></div><div class="g">${g}</div>`;
+      }
+    }
+
+    // ---------- หลังวาดจอ: Widget ATT / จอ LCD ----------
+    function skAfterRender() {
+      if (!DS.on || SK.k === 'classic') return;
+      if (SK_LCD()) {
+        const a = DS.apps[DS.sel], s = document.getElementById('skLcdSel'); if (s && a) s.textContent = a.name;
+        const L = document.getElementById('skLoad');
+        if (L && !L.dataset.busy) {
+          if (DS.alert) { L.innerHTML = `<div class="t">NEW ORDER!<span class="sk-bl">!</span></div><b>${dsEsc(DS.alert.no || 'Order ใหม่')}</b><div class="t" style="font-size:8px">Ⓐ OPEN</div>`; L.classList.add('on'); }
+          else L.classList.remove('on');
+        }
+      }
+      const w = document.getElementById('skAtt'); if (!w) return;
+      const d = DS.data, x = d && d.dash;
+      let h;
+      if (!d) h = '<div class="e">กำลังโหลด…</div>';
+      else if (!x || x.error || d.err) h = '<div class="e">ยังโหลดข้อมูลไม่ได้</div>';
+      else if (x.missionErr) h = `<div class="e">${dsEsc(x.missionErr)}</div>`;
+      else {
+        const ms = x.missions || [], tot = ms.length + (x.pass || 0);
+        h = ms.length ? ms.slice(0, SK_TAB() ? 5 : 3).map(m => `<div class="r"><span class="n">${dsEsc(m.name)}</span><span class="m"><i style="width:${Math.min(100, m.t ? m.att / m.t * 100 : 0)}%"></i></span><span class="v">${dsPct(m.att)} <small>/ ${dsPct(m.t)}</small></span></div>`).join('')
+          : '<div class="e">🎉 ผ่านครบทุกงานแล้ว</div>';
+        w.innerHTML = `<div class="h"><b>ATT RATE · ยังไม่ผ่าน</b><span>ผ่าน ${x.pass || 0}/${tot}</span></div>` + h;
+        return;
+      }
+      w.innerHTML = '<div class="h"><b>ATT RATE</b><span></span></div>' + h;
+    }
+    function skAttTap() {
+      const i = DS.apps.findIndex(a => a.id === 1); if (i < 0) return;
+      if (i !== DS.sel) dsSelect(i); skSheet(1);
+    }
+    function skSheet(on) {
+      const r = document.getElementById('ds'); if (!r || SK.k !== 'phone') return;
+      r.classList.toggle('sk-sheet', !!on && !SK_TAB());
+    }
+    // แตะไอคอน (มือถือ): แตะ = เปิด Dash ย่อ (แผ่นเลื่อนขึ้น) · ปุ่ม "เปิดแอป" = เข้าแอป
+    function skTap(i) {
+      if (SK.k !== 'phone' || SK_TAB()) return false;
+      if (i !== DS.sel) dsSelect(i); else SFX.play('move');
+      skSheet(1); return true;
+    }
+    function skOnOpen(a) {
+      skSheet(0);
+      const L = document.getElementById('skLoad'); if (!L || !SK_LCD() || !a) return;
+      L.dataset.busy = '1';
+      L.innerHTML = `<div class="ic">${a.icon}</div><div class="t">NOW LOADING<span class="sk-bl">...</span></div><b>${dsEsc(a.name)}</b><div class="bar"><i></i></div>`;
+      L.classList.add('on');
+      setTimeout(() => { L.classList.remove('on'); delete L.dataset.busy; }, 1600);
+    }
+
+    // ---------- 🎨 หน้าต่างเลือกหน้าตา ----------
+    function skPick() {
+      skClosePick(); SFX.play('a');
+      const thImg = (k, c) => `<img src="${skSrc(k, c)}" alt="" loading="lazy">`;
+      const thClassic = '<div style="position:absolute;inset:0;background:linear-gradient(180deg,#FFE21A,#FFCC12)"><i style="position:absolute;left:6px;right:6px;top:6px;height:62px;border-radius:7px;background:#0C0C0E;box-shadow:0 0 0 3px #fff"></i><i style="position:absolute;left:13px;right:13px;top:78px;height:38px;border-radius:7px;background:#0C0C0E;box-shadow:0 0 0 3px #fff"></i><i style="position:absolute;left:8px;top:126px;width:18px;height:18px;border-radius:4px;background:#1C1C1E"></i><i style="position:absolute;right:9px;top:126px;width:16px;height:16px;border-radius:50%;background:#1C1C1E"></i></div>';
+      const thPhone = c => `<div style="position:absolute;inset:0;background:${SK_RIM[c]}"><i style="position:absolute;left:4px;right:4px;top:4px;bottom:16px;border-radius:11px;background:#0d1118"></i><i style="position:absolute;left:9px;top:10px;width:24px;height:22px;border-radius:6px;background:rgba(255,255,255,.18)"></i><i style="position:absolute;right:9px;top:10px;width:24px;height:22px;border-radius:6px;background:#fff"></i><i style="position:absolute;left:9px;right:9px;top:36px;height:18px;border-radius:6px;background:#FFD600"></i>${Array.from({ length: 12 }, (_, i) => `<i style="position:absolute;left:${10 + (i % 4) * 13}px;top:${62 + Math.floor(i / 4) * 16}px;width:9px;height:9px;border-radius:3px;background:#FFD600"></i>`).join('')}</div>`;
+      const card = (k, c, n, th) => `<button class="cd${SK.k === k && (SK.c || '') === (c || '') ? ' on' : ''}" onclick="skSet('${k}','${c}')"><div class="th">${th}</div><span>${n}</span></button>`;
+      const groups = [
+        ['🎮 3DS', '', card('classic', '', 'คลาสสิก', thClassic) + SK_IMG.ds3.map(c => card('ds3', c, SK_NAME[c] + (c === 'blue' ? ' · ปุ่มขาว' : ' · ปุ่มดำ'), thImg('ds3', c))).join('')],
+        ['📱 มือถือ', 'จอแนวนอนกว้าง (คอม) = แบบแท็บเล็ต', Object.keys(SK_RIM).map(c => card('phone', c, SK_NAME[c], thPhone(c))).join('')],
+        ['👾 เกมพกพา 8-bit', '', SK_IMG.pk.map(c => card('pk', c, SK_NAME[c], thImg('pk', c))).join('')],
+        ['🕹️ เรโทร', '', SK_IMG.gb.map(c => card('gb', c, SK_NAME[c], thImg('gb', c))).join('')]
+      ];
+      const el = document.createElement('div'); el.id = 'skPick';
+      el.innerHTML = `<div class="bg" onclick="skClosePick()"></div><div class="pn" role="dialog" aria-label="เลือกหน้าตาแอป">
+        <div class="hd"><b>🎨 เลือกหน้าตาแอป</b><button onclick="skClosePick()" aria-label="ปิด">✕</button></div>
+        ${groups.map(g => `<div class="sec">${g[0]}${g[1] ? `<small>${g[1]}</small>` : ''}</div><div class="row">${g[2]}</div>`).join('')}
+        <div class="sec">🖥️ โหมดจอ</div><div class="md" id="skModes">${SK_MODES.map(m => `<button class="${SK.m === m[0] ? 'on' : ''}" onclick="skMode('${m[0]}')">${m[1]}</button>`).join('')}</div>
+        <button class="old" onclick="skClosePick();dsSetOn(false)">▦ ใช้หน้าเมนูแบบเดิม</button></div>`;
+      document.body.appendChild(el);
+      const on = el.querySelector('.cd.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+    function skClosePick() { const e = document.getElementById('skPick'); if (e) e.remove(); }
+    function skSet(k, c) {
+      SK.k = k; SK.c = c || ''; skSave(); skClosePick(); SFX.play('open'); haptic(8);
+      DS.built = ''; DS.boot = false; buildAppHub();
+    }
+    function skMode(m) {
+      SK.m = m; skSave(); SFX.play('move');
+      const r = document.getElementById('ds');
+      if (r) { [...r.classList].filter(c => c.indexOf('scr-') === 0).forEach(c => r.classList.remove(c)); if (m !== 'normal') r.classList.add('scr-' + m); }
+      document.querySelectorAll('#skModes button').forEach((b, i) => b.classList.toggle('on', SK_MODES[i][0] === m));
     }
 
     // ===== APP HUB (ไอคอนเด้ง) =====
