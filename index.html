@@ -2167,6 +2167,53 @@
     .sp-ch .cw { flex: 1; min-height: 90px; position: relative; } .sp-ch .cw svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .sp-ch .ax { display: flex; justify-content: space-between; font-size: 10px; color: #8E8E93; margin-top: 4px; }
     .sp-lg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 10px; font-weight: 700; color: #8E8E93; margin-top: 6px; } .sp-lg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+    /* 👤 การ์ดพนักงาน Dashboard (ดำ-เหลือง · ผ่าน/ไม่ผ่าน) */
+    #page-dashboard .staff-card.st3 { gap: 10px; color: #fff; }
+    .st3 .s3-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; padding-left: 8px; }
+    .st3 .s3-n { font-size: 16px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .st3 .s3-n em { font-style: normal; font-size: 10.5px; color: #8E8E93; font-weight: 700; margin-left: 8px; }
+    .st3 .s3-pf { flex-shrink: 0; font-size: 11px; font-weight: 900; padding: 3px 11px; border-radius: 99px; }
+    .st3 .s3-pf.y { background: #FFD600; color: #1C1C1E; } .st3 .s3-pf.n { color: #fff; box-shadow: inset 0 0 0 1.5px #636366; }
+    .st3 .s3-m { display: flex; align-items: flex-end; gap: 14px; min-width: 0; }
+    .st3 .s3-p { font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 42px; line-height: .95; font-weight: 700; color: #fff; white-space: nowrap; }
+    .st3 .s3-p.y { color: #FFD600; } .st3 .s3-p small { font-size: .42em; margin-left: 1px; }
+    .st3 .s3-p span { display: block; font: 700 10.5px 'IBM Plex Sans Thai', sans-serif; color: #8E8E93; margin-top: 5px; letter-spacing: 0; }
+    .st3 .s3-c { flex: 1; min-width: 0; height: 46px; position: relative; } .st3 .s3-c svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .st3 .s3-bar { position: relative; height: 7px; border-radius: 4px; background: rgba(255,255,255,.1); }
+    .st3 .s3-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #FFD600; }
+    .st3 .s3-bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; opacity: .7; }
+    .st3 .s3-s { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .st3 .s3-s span { background: rgba(255,255,255,.06); border-radius: 10px; padding: 6px 9px; font-size: 9.5px; color: #8E8E93; font-weight: 700; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st3 .s3-s b { display: block; font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 14px; color: #fff; overflow: hidden; text-overflow: ellipsis; } .st3 .s3-s b.y { color: #FFD600; }
+    .st3 .s3-k { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 5px; }
+    .st3 .s3-k span { display: flex; flex-direction: column; gap: 1px; padding: 5px 9px; border-radius: 9px; background: #2C2C2E; min-width: 0; }
+    .st3 .s3-k span i { font-style: normal; font-size: 9.5px; font-weight: 800; color: #A1A1A6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .st3 .s3-k span b { font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 13px; color: #fff; flex-shrink: 0; }
+    .st3 .s3-k span.y { background: #FFD600; } .st3 .s3-k span.y i, .st3 .s3-k span.y b { color: #1C1C1E; }
+    .st3 .s3-k span.na { opacity: .45; }
+    .st3 .s3-k.none { display: block; font-size: 11px; color: #8E8E93; text-align: center; padding: 8px; background: rgba(255,255,255,.04); border-radius: 10px; }
+    .st3 .s3-f { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 10.5px; color: #8E8E93; font-weight: 700; padding-left: 4px; }
+    .st3 .s3-f b { color: #FFD600; } .st3 .s3-f .inc-btn { flex-shrink: 0; }
+    /* 🔥 Top 5 (หน้าโคล่า) */
+    .t5 { display: flex; flex-direction: column; gap: 8px; color: #fff; }
+    .t5-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px; }
+    .t5-sum span { background: rgba(0,0,0,.35); border-radius: 14px; padding: 8px 12px; font-size: 10.5px; font-weight: 800; color: #CDB8AE; }
+    .t5-sum b { display: block; font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 20px; color: #FFD600; }
+    .t5-r { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; background: #1C1C1E; border-radius: 16px; padding: 12px 16px; }
+    .t5-r .rk { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #2C2C2E; font: 800 16px var(--f-num, 'Space Grotesk'), sans-serif; color: #fff; }
+    .t5-r.top .rk { background: #FFD600; color: #1C1C1E; }
+    .t5-r .nm { min-width: 0; display: flex; flex-direction: column; gap: 6px; } .t5-r .nm b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t5-r .nm i { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); } .t5-r .nm u { display: block; height: 100%; border-radius: 3px; background: #5A5A5E; } .t5-r.top .nm u { background: #FFD600; }
+    .t5-r .v { text-align: right; } .t5-r .v b { display: block; font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 18px; color: #FFD600; } .t5-r .v small { font-size: 11px; color: #A1A1A6; font-weight: 700; }
+    .t5-empty { color: #A08A80; text-align: center; padding: 40px 0; font-size: 13px; font-weight: 700; }
+    /* 📱 หน้ารายแบรนด์: เทียบแบรนด์กับทั้งร้าน */
+    .bd-cmp { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding-bottom: 4px; }
+    .bd-cmp > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 6px; }
+    .bd-cmp i { font-style: normal; font-size: 9.5px; color: #8E8E93; font-weight: 700; }
+    .bd-cmp span { position: relative; height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); }
+    .bd-cmp u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #5A5A5E; } .bd-cmp u.y { background: #FFD600; }
+    .bd-cmp em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; opacity: .75; }
+    .brand-card.bd-tap { cursor: pointer; }
     @media (max-width: 640px), (orientation: portrait) and (max-width: 900px) { .sp-bg { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(140px, 1fr); } .sp-big .mt { height: min(100%, 760px); } }
   </style>
   <style id="frame-style">
@@ -2604,7 +2651,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.04-07';
+    const APP_VER = '2026.12.04-08';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -4442,26 +4489,6 @@
       document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
       document.addEventListener('keydown', e => { if (!DX_CTX || document.getElementById('top5-modal').classList.contains('hidden')) return; if (e.key === 'ArrowRight') dxGo(1); if (e.key === 'ArrowLeft') dxGo(-1); });
     })()
-    function showTop5(title, items) {
-      let html = '';
-      if(!items || items.length === 0) {
-        html = '<p class="text-xs text-zinc-400 text-center py-6">ยังไม่มีข้อมูลการขายในหมวดนี้</p>';
-      } else {
-        items.forEach((it, i) => {
-          html += `<div class="flex justify-between items-center py-2.5 border-b border-zinc-100 last:border-0 ios-in" style="--d:${120 + i * 45}ms">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-zinc-800 text-white text-[10px] font-bold flex items-center justify-center">${i+1}</span>
-              <span class="font-bold text-xs text-zinc-800 truncate">${it.name}</span>
-            </div>
-            <div class="text-right shrink-0 pl-2">
-              <span class="block text-xs font-black text-green-600">฿${formatBaht(it.revenue)}</span>
-              <span class="block text-[10px] text-zinc-400">${formatBaht(it.unit)} ชิ้น</span>
-            </div>
-          </div>`;
-        });
-      }
-      openModal(title, html);
-    }
 
     // =========================================================
     // 📈 กราฟรายวัน (ในการ์ด) + การ์ดรายละเอียดงานโฟกัส / Category
@@ -4800,31 +4827,6 @@
         return { bucket, label, v, t, cls, n: Number(ar[key]) || 0 };
       });
     }
-    function staffCardHTML(s, idx) {
-      const P = monthPace(), ach = Number(s.achievePer) || 0, fc = Number(s.forecastPer) || 0, hasT = s.target > 0, col = hasT ? fcHex(fc) : '#8E8E93';
-      const gap = s.target - s.achieveBaht, perDay = gap > 0 ? gap / Math.max(1, P.left) : 0;
-      const chip = !hasT ? '<span class="chip none">ไม่มีเป้า</span>' : fc >= 100 ? '<span class="chip pass">✓ ตามเป้า</span>' : '<span class="chip miss">ต้องเร่ง</span>';
-      const att = staffAtt(s);
-      const attHTML = att ? `<div class="st-att">${att.filter(a => ['SIM', 'BRIGHT', 'PVL', 'SANDISK', 'CARE', 'UFUND_P'].includes(a.bucket)).map(a => `<span class="${a.cls}"><small>${a.label}</small><b>${pctTxt(a.v)}%</b></span>`).join('')}</div>`
-        : '<div class="st-att none">ยังไม่มีฐานเครื่อง (iPhone / Smartphone)</div>';
-      return `<div class="box-dark staff-card st2 sl-card tap" onclick="openStaffDetail(${idx})">
-        <div class="sl-head"><span class="sl-name">${s.nickname}<em>${s.id} · ${s.role}</em></span>${chip}</div>
-        <div class="sl-mid">
-          <div class="sl-meta"><span>ยอด <b>${formatBaht(s.achieveBaht)}</b></span><span>Target <b>${hasT ? formatBaht(s.target) : '–'}</b></span></div>
-          <div class="sl-big" style="color:${col}">${pctTxt(ach)}<small>%</small></div>
-        </div>
-        <div class="st-bar"><i style="width:${Math.min(100, ach).toFixed(1)}%;background:${col}"></i><u style="left:${P.pace.toFixed(1)}%" title="ควรถึง ณ วันนี้"></u></div>
-        <div class="st-kp">
-          <span><small>Forecast</small><b style="color:${col}">${pctTxt(fc)}%</b></span>
-          <span><small>${gap > 0 ? 'ขาดอีก' : 'เกินเป้า'}</small><b class="${gap > 0 ? 'fc-red' : 'fc-green'}">${formatBaht(Math.abs(gap))}</b></span>
-          <span><small>ต้องทำ/วัน</small><b>${gap > 0 ? formatBaht(Math.round(perDay)) : '✓'}</b></span>
-          <span><small>MOM</small><b class="${gClass(s.mom)}">${s.mom}</b></span>
-        </div>
-        ${attHTML}
-        <div class="st-ft"><span>${att ? 'ฐาน ' + formatBaht(s.attRate.u) + ' เครื่อง · ' : ''}แตะดูรายละเอียด ›</span>
-          <button class="inc-btn" onclick="event.stopPropagation();showIncentive(${idx})" title="ดู Incentive">IN<sup>+</sup>${s.incentive > 0 ? '<span class="dot"></span>' : ''}</button></div>
-      </div>`;
-    }
     function openStaffDetail(idx) {
       const d = lastDashboardData, s = d && d.staffs[idx]; if (!s) return;
       haptic(8);
@@ -5002,6 +5004,109 @@
       host.insertAdjacentHTML('beforeend', `<div class="sp-big" id="spBig" onclick="if(event.target===this)spClose()"><div class="mt" style="--mtrim:${R.rim};--mtink:${R.ink}">
         <div class="mt-s"><button class="sp-bx" onclick="spClose()" aria-label="ปิด">✕</button><div class="sp-bg"><div class="sp-bl">${left}</div>${chart}</div></div>
         <div class="mt-l">${dsEscH(name)}</div></div></div>`);
+    }
+
+    // ===== 👤 การ์ดพนักงานใน Dashboard (ดำ-เหลือง · ผ่าน/ไม่ผ่าน · งาน KPI ตามที่ตั้งในแอป) =====
+    function stShort(n) { return String(n || '').replace(/ULTRA CARE\+ FOR /i, 'UC+ ').replace(/7CARE\+ FOR /i, '7C+ ').replace(/SMARTPHONE/i, 'SMP').replace(/PERSONAL/i, 'P').replace(/STUDENT/i, 'S').replace(/PRODUCT/i, '').replace(/APPLE WATCH/i, 'WATCH').trim(); }
+    function stSpark(vals, pace, days) {
+      const n = Math.max(1, days || vals.length), mx = Math.max(1, ...vals, pace * 1.15), H = 40, y = v => H - v / mx * (H - 2);
+      return `<svg viewBox="0 0 ${n * 10} ${H}" preserveAspectRatio="none">${vals.map((v, i) => v > 0 ? `<rect x="${i * 10 + 1.5}" y="${y(v)}" width="7" height="${H - y(v)}" rx="1.5" fill="${pace && v >= pace ? '#FFD600' : '#5A5A5E'}"/>` : `<rect x="${i * 10 + 1.5}" y="${H - .8}" width="7" height=".8" fill="#3A3A3C"/>`).join('')}${pace ? `<line x1="0" x2="${n * 10}" y1="${y(pace)}" y2="${y(pace)}" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : ''}</svg>`;
+    }
+    function staffCardHTML(s, idx) {
+      const P = monthPace(), ach = Number(s.achievePer) || 0, fc = Number(s.forecastPer) || 0, hasT = s.target > 0, pass = hasT && fc >= 100;
+      const gap = s.target - s.achieveBaht, perDay = gap > 0 ? gap / Math.max(1, P.left) : 0, X = s.plus, d = lastDashboardData || {};
+      const arw = v => { const t = String(v == null ? '' : v).trim(); return t.startsWith('-') && t !== '-' ? '▼ ' + t.slice(1) : t && t !== '-' ? '▲ ' + t.replace('+', '') : '–'; };
+      let chips = '', kpiTxt = '';
+      if (X) {
+        const K = (d.focus || []).filter(f => f.kpi !== false && Number(f.target) > 0).map(f => {
+          const p = (X.it || {})[f.name] || { c: 0, b: 0 }, per = p.b > 0 ? p.c / p.b * 100 : null;
+          return { n: f.name, per, ok: per != null && per >= Number(f.target) };
+        });
+        const ok = K.filter(k => k.ok).length;
+        kpiTxt = `KPI ผ่าน <b>${ok}/${K.filter(k => k.per != null).length}</b> · เครื่องเปล่า <b>${fmtUnit((X.dev || {}).bare || 0)}/${fmtUnit((X.dev || {}).u || 0)}</b>`;
+        chips = K.map(k => `<span class="${k.per == null ? 'na' : k.ok ? 'y' : ''}" title="${dsEscH(k.n)}"><i>${dsEscH(stShort(k.n))}</i><b>${k.per == null ? '–' : pctTxt(k.per) + '%'}</b></span>`).join('');
+      } else {
+        const att = staffAtt(s);
+        chips = att ? att.filter(a => ['SIM', 'BRIGHT', 'PVL', 'SANDISK', 'CARE', 'UFUND_P'].includes(a.bucket)).map(a => `<span class="${a.t && a.v >= a.t ? 'y' : ''}"><i>${a.label}</i><b>${pctTxt(a.v)}%</b></span>`).join('') : '';
+      }
+      const r = X && X.d && X.d.r ? X.d.r.slice(0, P.day) : [];
+      return `<div class="box-dark staff-card st2 st3 sl-card tap" onclick="openStaffDetail(${idx})">
+        <div class="s3-h"><div class="s3-n">${dsEscH(s.nickname)}<em>${dsEscH(s.id)} · ${dsEscH(s.role)}</em></div>${hasT ? `<span class="s3-pf ${pass ? 'y' : 'n'}">${pass ? 'ผ่าน' : 'ไม่ผ่าน'}</span>` : '<span class="s3-pf n">ไม่มีเป้า</span>'}</div>
+        <div class="s3-m"><div class="s3-p${pass ? ' y' : ''}">${pctTxt(ach)}<small>%</small><span>Achieve · ยอด ${formatBaht(s.achieveBaht)}</span></div>
+          ${r.length ? `<div class="s3-c">${stSpark(r, hasT ? s.target / Math.max(1, P.days) : 0, P.days)}</div>` : ''}</div>
+        <div class="s3-bar"><i style="width:${Math.min(100, ach).toFixed(1)}%"></i><u style="left:${P.pace.toFixed(1)}%" title="ควรถึง ณ วันนี้"></u></div>
+        <div class="s3-s">
+          <span>Forecast<b class="${pass ? 'y' : ''}">${hasT ? pctTxt(fc) + '%' : '–'}</b></span>
+          <span>${gap > 0 ? 'ขาดอีก' : 'เกินเป้า'}<b>${hasT ? formatBaht(Math.abs(gap)) : '–'}</b></span>
+          <span>ต้องทำ/วัน<b>${hasT && gap > 0 ? formatBaht(Math.round(perDay)) : '✓'}</b></span>
+          <span>MOM<b>${arw(s.mom)}</b></span>
+        </div>
+        ${chips ? `<div class="s3-k">${chips}</div>` : '<div class="s3-k none">ยังไม่มีฐานเครื่อง</div>'}
+        <div class="s3-f"><span>${kpiTxt || 'แตะดูรายละเอียด'} ›</span>
+          <button class="inc-btn" onclick="event.stopPropagation();showIncentive(${idx})" title="ดู Incentive">IN<sup>+</sup>${s.incentive > 0 ? '<span class="dot"></span>' : ''}</button></div>
+      </div>`;
+    }
+
+    // ===== 🔥 Top 5 รุ่นขายดี (หน้าโคล่า) =====
+    function showTop5(title, items) {
+      if (!items || !items.length) return openModal(title, '<div class="t5-empty">ยังไม่มีข้อมูลการขายในหมวดนี้</div>');
+      const totR = items.reduce((a, t) => a + (Number(t.revenue) || 0), 0), totU = items.reduce((a, t) => a + (Number(t.unit) || 0), 0), mx = Math.max(1, ...items.map(t => Number(t.revenue) || 0));
+      const html = `<div class="t5"><div class="t5-sum"><span>รวม 5 อันดับ<b>฿${formatBaht(Math.round(totR))}</b></span><span>จำนวน<b>${fmtUnit(totU)} ชิ้น</b></span><span>อันดับ 1 คิดเป็น<b>${totR > 0 ? Math.round((Number(items[0].revenue) || 0) / totR * 100) : 0}%</b></span></div>
+        ${items.map((t, i) => `<div class="t5-r${i === 0 ? ' top' : ''} ios-in" style="--d:${80 + i * 45}ms"><span class="rk">${i + 1}</span>
+          <div class="nm"><b>${dsEscH(t.name)}</b><i><u style="width:${Math.max(2, (Number(t.revenue) || 0) / mx * 100)}%"></u></i></div>
+          <div class="v"><b>฿${formatBaht(Math.round(Number(t.revenue) || 0))}</b><small>${fmtUnit(Number(t.unit) || 0)} ชิ้น</small></div></div>`).join('')}</div>`;
+      openModal(title, html);
+    }
+
+    // ===== 📱 หน้ารายแบรนด์ (แตะการ์ดแบรนด์) — งานโฟกัสของแบรนด์ = แท็บเล็ตตัวเล็ก · Top 5 รุ่น =====
+    const BRD = {};
+    function openBrandDetail(key) {
+      const o = BRD[key]; if (!o) return; haptic(8);
+      const d = lastDashboardData || {}, b = o.b, T = brandTarget(o.deviceType, o.bName), R = spRim(), P = monthPace();
+      const day = Number(o.dt.day) || 1, days = Number(o.dt.daysInMonth) || 30, fcR = b.b / day * days, fcU = b.u / day * days;
+      const tR = T && T.rev > 0 ? T.rev : 0, tU = T && T.unit > 0 ? T.unit : 0, pc = (v, t) => t > 0 ? v / t * 100 : null;
+      const fcp = pc(fcR, tR), pf = x => x == null ? '' : `<span class="pf ${x ? 'y' : 'n'}">${x ? 'ผ่าน' : 'ไม่ผ่าน'}</span>`;
+      const arw = v => { const t = String(v == null ? '' : v).trim(); return t.startsWith('-') && t !== '-' ? '▼ ' + t.slice(1) : t && t !== '-' ? '▲ ' + t.replace('+', '') : '–'; };
+      const want = String(o.bName).toUpperCase();
+      const F = (d.focus || []).map((f, fi) => ({ f, fi })).sort((a, z) => (z.f.kpi !== false) - (a.f.kpi !== false)).map(({ f, fi }) => {
+        const bb = d.fcBrand && d.fcBrand[f.name], rows = (bb && bb.rows) || [];
+        const row = rows.find(x => String(x.brand).toUpperCase() === want) || rows.find(x => String(x.brand).toUpperCase().indexOf(want) !== -1) || rows.find(x => want.indexOf(String(x.brand).toUpperCase()) !== -1) || { count: 0, base: 0 };
+        const t = Number(f.target) || 0, per = row.base > 0 ? row.count / row.base * 100 : null, pass = per != null && t > 0 && per >= t;
+        const ranked = rows.filter(x => x.base > 0).sort((a, z) => z.count / z.base - a.count / a.base), rk = ranked.indexOf(row) + 1;
+        return { f, fi, t, per, pass, c: row.count || 0, base: row.base || 0, need: t > 0 && row.base > 0 ? Math.max(0, Math.ceil(t / 100 * row.base - row.count - 1e-9)) : 0, rk, of: ranked.length, store: Number(f.currentPer) };
+      });
+      const mini = x => {
+        const na = x.per == null, sc = Math.max(x.t * 1.4, x.per || 0, x.store || 0, 10), w = v => Math.min(100, (v || 0) / sc * 100);
+        return `<div class="mt${na ? ' na' : ''}" style="--mtrim:${R.rim};--mtink:${R.ink}" onclick="openFocusDetail(${x.fi})"><div class="mt-s">
+          <div class="mt-h"><span class="mt-m">ชิ้น <b>${fmtUnit(x.c)}</b>/${fmtUnit(x.base)} เครื่อง · Target <b>${x.t ? pctTxt(x.t) + '%' : '–'}</b></span>${x.t && !na ? `<span class="pf ${x.pass ? 'y' : 'n'}">${x.pass ? 'ผ่าน' : 'ไม่ผ่าน'}</span>` : ''}</div>
+          <div class="mt-b"><div class="mt-p${x.pass ? ' y' : ''}">${na ? '–' : pctTxt(x.per)}<small>%</small></div>
+            <div class="bd-cmp"><div><i>แบรนด์</i><span><u class="y" style="width:${w(x.per)}%"></u>${x.t ? `<em style="left:${w(x.t)}%"></em>` : ''}</span></div><div><i>ทั้งร้าน</i><span><u style="width:${w(x.store)}%"></u>${x.t ? `<em style="left:${w(x.t)}%"></em>` : ''}</span></div></div></div>
+          <div class="mt-x">${na ? '<span>ยังไม่มีฐานเครื่อง<b>–</b></span><span>อันดับแบรนด์<b>–</b></span>' : x.pass || !x.t ? `<span>${x.t ? 'ผ่านแล้ว' : 'ไม่มีเป้า'}<b class="y">✓</b></span><span>อันดับแบรนด์<b>${x.rk ? x.rk + '/' + x.of : '–'}</b></span>` : `<span>ขาดอีก<b>${x.need} ชิ้น</b></span><span>อันดับแบรนด์<b>${x.rk ? x.rk + '/' + x.of : '–'}</b></span>`}</div>
+          <div class="mt-r">${x.f.kpi !== false ? '<span class="kp">KPI</span> ' : ''}ร้านเฉลี่ย ${pctTxt(x.store || 0)}% · แตะดูทุกแบรนด์ ›</div>
+        </div><div class="mt-l">${dsEscH(x.f.name)}</div></div>`;
+      };
+      const top = getTop5('brandTopProducts', o.bName, o.deviceType) || [], mx = Math.max(1, ...top.map(t => Number(t.revenue) || 0));
+      const topHTML = top.length ? `<div class="t5" style="padding:4px 2px">${top.map((t, i) => `<div class="t5-r${i === 0 ? ' top' : ''}"><span class="rk">${i + 1}</span><div class="nm"><b>${dsEscH(t.name)}</b><i><u style="width:${Math.max(2, (Number(t.revenue) || 0) / mx * 100)}%"></u></i></div><div class="v"><b>฿${formatBaht(Math.round(Number(t.revenue) || 0))}</b><small>${fmtUnit(Number(t.unit) || 0)} ชิ้น</small></div></div>`).join('')}</div>` : '<div class="sp-empty">ยังไม่มีข้อมูลรุ่นขายดี</div>';
+      SP.P = P;
+      const html = `<div class="sp" id="sp">
+        <div class="sp-top">
+          <div class="sp-sum"><b>฿${formatBaht(Math.round(b.b))}</b><small>${fmtUnit(b.u)} เครื่อง${tR ? ' · เป้า ฿' + formatBaht(Math.round(tR)) + ' / ' + fmtUnit(tU) + ' เครื่อง' : ' · ยังไม่มีเป้า'}</small></div>
+          <div class="sp-seg"><button class="on" onclick="spGo(0)">🎯 งานโฟกัส</button><button onclick="spGo(1)">🔥 Top 5 รุ่น</button></div>
+          <div class="sp-kp">
+            <span>Achieve ฿<b class="w">${tR ? pctTxt(pc(b.b, tR)) + '%' : '–'}</b></span>
+            <span>Forecast ฿ ${fcp == null ? '' : pf(fcp >= 100)}<b>${fcp == null ? '–' : pctTxt(fcp) + '%'}</b></span>
+            <span>Forecast เครื่อง<b class="w">${tU ? pctTxt(pc(fcU, tU)) + '%' : fmtUnit(Math.round(fcU))}</b></span>
+            <span>MOM / YOY<b class="w">${arw(b.momRev)} · ${arw(b.yoyRev)}</b></span>
+          </div>
+        </div>
+        <div class="sp-pages" id="spPages">
+          <section class="sp-pg"><div class="sp-grid">${F.map(mini).join('') || '<div class="sp-empty">ยังไม่มีงานโฟกัส</div>'}</div></section>
+          <section class="sp-pg">${topHTML}</section>
+        </div>
+        <div class="sp-dots"><i class="on"></i><i></i></div>
+      </div>`;
+      openModal('📱 ' + o.displayName, html, 'sp-on');
+      spInit();
     }
 
     // 📸 พอดีจอเดียว: หา zoom ที่ใหญ่ที่สุดที่เนื้อหาทั้งหมดอยู่ในกรอบ (ไม่ต้องเลื่อน) · หมุนจอ/ย่อหน้าต่างแล้วคำนวณใหม่
@@ -6609,7 +6714,7 @@
       const rest = tiles.length % 3;   // แถวสุดท้ายไม่เต็ม → ขยายช่องสุดท้ายให้เต็มแถว
       const tilesHtml = tiles.map((t, i) => {
         const sp = (i === tiles.length - 1 && rest === 1) ? ' sp3' : ((i === tiles.length - 1 && rest === 2) ? ' sp2' : '');
-        return `<div class="att-tile${sp}" onclick="showTop5('${displayName} · ${t.label} — Top 5', getTop5('brandFocusTopProducts','${bName}','${deviceType}','${t.bucket}'))"><span class="lbl">${t.label}</span><span class="val ${t.cls || ''}">${t.val}%</span></div>`;
+        return `<div class="att-tile${sp}" onclick="event.stopPropagation();showTop5('${displayName} · ${t.label} — Top 5', getTop5('brandFocusTopProducts','${bName}','${deviceType}','${t.bucket}'))"><span class="lbl">${t.label}</span><span class="val ${t.cls || ''}">${t.val}%</span></div>`;
       }).join('');
       const att = `<div class="att-box sc-att">
           <div class="flex justify-between items-center mb-2 px-1">
@@ -6622,10 +6727,11 @@
       const note = brandTargetNote(T);
       const tgtTxt = T ? `Target: ฿${formatBaht(Math.round(T.rev))} | ${fmtUnit(T.unit)} เครื่อง` : (brandRankCat(deviceType, bName) ? 'ยังไม่มีเป้า' : 'ไม่มีเป้า');
       const head = `<div class="sc-head flex justify-between border-b border-zinc-600 pb-2 mb-3">
-          <span class="font-bold text-sm text-[var(--bg-yellow)] cursor-pointer" onclick="showTop5('${displayName} — Top 5 รุ่นขายดี', getTop5('brandTopProducts','${bName}','${deviceType}'))">${displayName}</span>
-          <span class="text-[10px] text-zinc-400 pt-1 text-right cursor-pointer" onclick="showBrandTarget('${deviceType}','${bName}','${displayName}')">${tgtTxt}${note ? `<span class="block text-[9px] text-zinc-500">${note} ›</span>` : ''}</span>
+          <span class="font-bold text-sm text-[var(--bg-yellow)] cursor-pointer" onclick="event.stopPropagation();showTop5('${displayName} — Top 5 รุ่นขายดี', getTop5('brandTopProducts','${bName}','${deviceType}'))">${displayName}</span>
+          <span class="text-[10px] text-zinc-400 pt-1 text-right cursor-pointer" onclick="event.stopPropagation();showBrandTarget('${deviceType}','${bName}','${displayName}')">${tgtTxt}${note ? `<span class="block text-[9px] text-zinc-500">${note} ›</span>` : ''}</span>
         </div>`;
-      return `<div class="box-dark staff-card brand-card text-xs relative">${head}${kpi}${att}</div>`;
+      const bk = deviceType + '|' + bName; BRD[bk] = { b, bName, displayName, deviceType, dt };
+      return `<div class="box-dark staff-card brand-card bd-tap text-xs relative" onclick="openBrandDetail('${bk.replace(/'/g, "\\'")}')">${head}${kpi}${att}</div>`;
     }
 
     function openDashboard() {
