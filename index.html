@@ -2389,7 +2389,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.04-01';
+    const APP_VER = '2026.12.04-02';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -6735,8 +6735,8 @@
       <div class="fc-chips">${Object.keys(FC_BASE).map(k => chip((it.base || []).includes(k), FC_BASE[k], `fcToggle('base','${k}')`, B[k] != null ? B[k] : null)).join('')}</div>
       ${fcBrandChips(it, B, chip)}
       <label class="sa-label">นับจาก — เลือกได้หลายอย่าง</label>
-      <div class="fc-chips">${chip(src.bill, '🛍️ สินค้าในบิล', `fcSrc('bill')`, 'บิลเดียวกับเครื่อง')}${chip(src.sep, '🧾 สินค้าแยกบิล', `fcSrc('sep')`, 'บิลที่ไม่มีเครื่อง')}${chip(src.fin, '💳 ไฟแนนซ์ (ผ่อน)', `fcSrc('fin')`, 'นับเครื่องที่ผ่อน')}</div>
-      <p class="fc-note mt-2">👤 พนักงาน + ร้าน: นับตามที่เลือก<br>🏷️ แบรนด์ (PC): ได้เครดิตของในบิลเดียวกับเครื่อง + บิลแยกที่ <b>Comment ระบุ SN / IMEI</b> ของเครื่องที่ขาย<b>วันเดียวกัน</b> เท่านั้น</p>`;
+      <div class="fc-chips">${chip(src.bill, '🛍️ สินค้าในบิล', `fcSrc('bill')`, 'บิลเดียวกับเครื่อง')}${chip(src.sep, '🧾 สินค้าแยกบิล', `fcSrc('sep')`, 'บิลที่ไม่มีเครื่อง')}${chip(src.fin, '💳 นับตัวเครื่องที่ผ่อน', `fcSrc('fin')`, 'งาน U-Fund / SF')}</div>
+      <p class="fc-note mt-2">👤 พนักงาน + ร้าน: นับตามที่เลือก<br>🏷️ แบรนด์ (PC): ได้เครดิตของในบิลเดียวกับเครื่อง + บิลแยกที่ <b>Comment ระบุ SN / IMEI</b> + บิลแยก (เช่น เครื่องเปิดบิลผ่อน U-Fund / SF) ที่<b>พนักงานคนเดียวกัน วันเดียวกัน</b> ขายเครื่องแบรนด์เดียว → ให้แบรนด์นั้นอัตโนมัติ<br>💳 ปุ่มไฟแนนซ์ = นับ<b>ตัวเครื่องที่ผ่อน</b> (ใช้กับงาน U-Fund / SF เท่านั้น) · ของที่ขายคู่บิลผ่อน ใช้ปุ่ม 🧾 สินค้าแยกบิล</p>`;
     if (src.fin) {
       const f = it.fin || (it.fin = { codes: [], lines: [] });
       h += `<label class="sa-label">💳 ไฟแนนซ์</label><div class="fc-chips">${Object.keys(FC_FIN).map(k => chip(f.codes.includes(k), FC_FIN[k], `fcToggleFin('codes','${k}')`)).join('')}</div>
@@ -6933,7 +6933,7 @@
   }
   function fcPrevHTML(r) {
     if (r.error) return `<div class="fc-res">${saEsc(r.error)}</div>`;
-    const sp = r.split, spH = (sp ? (r.hasBill ? `<div class="text-[11px] text-zinc-300 mb-2 leading-relaxed">🛍️ ในบิลเดียวกับเครื่อง <b>${saFmt(sp.B)}</b> · 🧾 บิลแยกมี SN/IMEI <b>${saFmt(sp.S)}</b> · บิลแยกไม่ระบุเครื่อง <b>${saFmt(sp.N)}</b>${sp.skip ? ` · <span style="color:#FF9F0A">ไม่ได้เลือกนับ ${saFmt(sp.skip)}</span>` : ''}<br><span class="text-zinc-500">แบรนด์ได้เครดิต ${saFmt(sp.B + sp.S)} ชิ้น · บิลแยกไม่ระบุเครื่องนับให้พนักงาน + ร้าน</span></div>` : '<div class="text-[11px] text-zinc-500 mb-2">กด 🔄 อัปเดตข้อมูล 1 รอบ เพื่อดูแยก ในบิล / บิลแยก</div>') : '')
+    const sp = r.split, spH = (sp ? (r.hasBill ? `<div class="text-[11px] text-zinc-300 mb-2 leading-relaxed">🛍️ ในบิลเดียวกับเครื่อง <b>${saFmt(sp.B)}</b> · 🧾 บิลแยกมี SN/IMEI <b>${saFmt(sp.S)}</b> · บิลแยกไม่ระบุเครื่อง <b>${saFmt(sp.N)}</b>${sp.skip ? ` · <span style="color:#FF9F0A">ไม่ได้เลือกนับ ${saFmt(sp.skip)}</span>` : ''}<br><span class="text-zinc-500">บิลแยกไม่ระบุเครื่อง: ถ้าพนักงานคนเดียวกันวันนั้นขายเครื่องแบรนด์เดียว → ได้เครดิตแบรนด์นั้นอัตโนมัติ (เห็นผลหลังบันทึก / ซิงค์) · ขายหลายแบรนด์ → นับให้พนักงาน + ร้าน</span></div>` : '<div class="text-[11px] text-zinc-500 mb-2">กด 🔄 อัปเดตข้อมูล 1 รอบ เพื่อดูแยก ในบิล / บิลแยก</div>') : '')
       + (r.fin ? `<div class="text-[11px] text-zinc-300 mb-2">💳 ไฟแนนซ์ <b>${saFmt(r.fin)}</b> เครื่อง</div>` : '')
       + (sp && sp.free ? `<div class="text-[11px] mb-2" style="color:#FF9F0A">💵 ของแถม (ราคา 0 บาท) ${saFmt(sp.free)} ชิ้น${sp.freeOut ? ' · ไม่นับ ' + saFmt(sp.freeOut) : ' · <b>ยังนับรวมอยู่</b> — กด "ไม่นับของแถม 0 บาท" ถ้าไม่ได้ขายจริง'}
           ${(r.freeTop || []).length ? '<br>' + r.freeTop.map(t => saEsc(t.name) + ' <b>' + t.unit + '</b>').join(' · ') : ''}</div>` : '')
