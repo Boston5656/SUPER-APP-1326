@@ -2389,7 +2389,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.11.29-09';
+    const APP_VER = '2026.12.04-01';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -3606,6 +3606,19 @@
       if (on) { b.style.setProperty('--skrim', SK_RIM[SK.c]); b.style.setProperty('--skink', SK.c === 'yellow' ? 'rgba(0,0,0,.34)' : 'rgba(255,255,255,.32)'); }
       if (on && !document.getElementById('skRimLogo')) { const l = document.createElement('div'); l.id = 'skRimLogo'; l.textContent = 'SUPER APP'; l.setAttribute('aria-hidden', 'true'); b.appendChild(l); }
     }
+    // แอปย่อยแบบรายงาน (Check List) ในกรอบเครื่อง: วาดที่ความกว้างเต็มของแอป (880) แล้วย่อให้พอดีจอ
+    //   → มือถือเห็นครบแบบเดียวกับที่แคปทีเดียว · แอปอื่นใช้ขนาดปกติ (พิมพ์/กดง่าย)
+    const SK_FIT_APPS = { 5: 880 };
+    function skFitFrame() {
+      const host = document.getElementById('frame-host'); if (!host) return;
+      const W = host.clientWidth, H = host.clientHeight, dev = document.body.classList.contains('sk-dev-on');
+      host.querySelectorAll('iframe').forEach(f => {
+        const vw = SK_FIT_APPS[f.dataset.app], on = dev && vw && W > 0 && W < vw - 20, s = on ? W / vw : 1;
+        if (on) Object.assign(f.style, { inset: 'auto', left: '0', top: '0', minWidth: '0', width: vw + 'px', height: (H / s) + 'px', transform: 'scale(' + s + ')', transformOrigin: '0 0' });
+        else ['inset', 'left', 'top', 'minWidth', 'width', 'height', 'transform', 'transformOrigin'].forEach(k => { f.style[k] = ''; });
+      });
+    }
+    window.addEventListener('sk-resize', skFitFrame);
     function skPress(k) {
       document.querySelectorAll('.sk-pr.on').forEach(e => e.classList.remove('on'));
       if (k) { const e = document.querySelector(`.sk-pr[data-pr="${k}"]`); if (e) e.classList.add('on'); }
@@ -3631,6 +3644,7 @@
     window.addEventListener('resize', skReflow);
     window.addEventListener('sk-resize', () => {
       const r = document.getElementById('ds'); if (!r || !DS.on) return;
+      if (SK.k === 'phone') skBody();
       if (skIsImg() || SK.k === 'phone') skScale();
       if (SK.k === 'phone') { const t = SK_TAB(); if (t !== r.classList.contains('sk-tab')) { r.classList.toggle('sk-tab', t); r.classList.remove('sk-sheet'); } skBody(); }
       if (DS.per !== dsPer()) { DS.per = dsPer(); dsGrid(); dsRender(); }
@@ -3837,7 +3851,7 @@
       if (!f) {
         f = document.createElement('iframe');
         f.setAttribute('allow', 'camera; microphone; clipboard-write; accelerometer; gyroscope; fullscreen; web-share; geolocation');
-        f.title = 'app-' + id;
+        f.title = 'app-' + id; f.dataset.app = id;
         const ld = document.getElementById('frame-loading');
         ld.classList.add('on');
         f.addEventListener('load', () => ld.classList.remove('on'), { once: true });
@@ -3851,6 +3865,7 @@
       const def = APP_DEFS.find(a => a.id === id);
       shell.classList.remove('hidden', 'closing');
       document.body.classList.add('frame-open');
+      try { skFitFrame(); } catch (e) {}
       if (!(history.state && history.state.sysApp)) history.pushState({ sysApp: id }, '');
       else history.replaceState({ sysApp: id }, '');
       updateActivity();
@@ -4429,7 +4444,7 @@
       const avg = Math.round(cur / day);
       const gap = fc - tgt;
       const LIM = window.matchMedia('(orientation: landscape) and (min-width: 900px)').matches ? 3 : 4;
-      const focus = (data.focus || []).map(f => {
+      const focus = (data.focus || []).filter(f => f.kpi !== false).map(f => {
         const onTrack = f.base > 0 && f.count / f.base * 100 >= f.target;
         const need = onTrack ? 0 : Math.max(0, Math.ceil(f.target / 100 * (f.base / day * days) - f.count));
         return { name: f.name, need, per: Math.ceil(need / left) };
@@ -6153,6 +6168,8 @@
 
         // ----- งานโฟกัส: กล่องละงาน มี เป้า / ทำได้ / ชิ้น / ขาดอีกกี่ชิ้น -----
         let focusHtml = '';
+        const kpiMixed = data.focus.some(x => x.kpi === false);   // ตั้งบางงานเป็น "ไม่ใช่ KPI" แล้ว → ติดป้าย KPI ให้เห็น
+        const kpiTag = x => kpiMixed && x.kpi !== false ? ' <em style="font-style:normal;font-size:9px;padding:1px 5px;border-radius:6px;background:#FFD600;color:#1C1C1E;vertical-align:1px">KPI</em>' : '';
         data.focus.forEach((f, fi) => {
           const cur = Number(f.currentPer) || 0, tgt = Number(f.target) || 0;
           const count = Number(f.count) || 0, base = Number(f.base) || 0;
@@ -6169,7 +6186,7 @@
           const avgPer = fd ? (() => { const c = fd.c.reduce((a, b) => a + b, 0), b = fd.b.reduce((a, b) => a + b, 0); return b > 0 ? c / b * 100 : 0; })() : null;
           const gapPct = hasTarget ? Math.max(0, tgt - cur) : null;
           focusHtml += `<div class="focus-card sl-card tap" onclick="openFocusDetail(${fi})">
-              <div class="sl-head"><span class="sl-name">${f.name}</span>${chip}</div>
+              <div class="sl-head"><span class="sl-name">${f.name}${kpiTag(f)}</span>${chip}</div>
               <div class="sl-mid">
                 <div class="sl-meta"><span>Unit <b>${fmtUnit(count)}</b><i>/ ${fmtUnit(base)}</i></span><span>Target <b>${hasTarget ? pctTxt(tgt) + '%' : '–'}</b></span></div>
                 <div class="sl-big" style="color:${color}">${pctTxt(cur)}<small>%</small></div>
@@ -6260,8 +6277,9 @@
           document.getElementById('pieLegend').innerHTML = legendHtml;
         }
 
-        let focusPassCount = data.focus.filter(f => Number(f.currentPer) >= f.target).length;
-        countUp(document.getElementById('db-att-overall'), focusPassCount, v => `${Math.round(v)}/${data.focus.length}`, 700);
+        const kpiFocus = data.focus.filter(f => f.kpi !== false && Number(f.target) > 0);   // 🏅 นับเฉพาะงาน KPI ที่มีเป้า
+        let focusPassCount = kpiFocus.filter(f => Number(f.currentPer) >= f.target).length;
+        countUp(document.getElementById('db-att-overall'), focusPassCount, v => `${Math.round(v)}/${kpiFocus.length}`, 700);
 
         let ufundSmartphoneCount = Object.keys(data.brandPhone)
           .filter(b => b !== 'APPLE')
@@ -6668,7 +6686,7 @@
     fcItems.forEach((it, i) => {
       const cnt = snap && snap.counts && snap.counts[it.name];
       h += `<div class="sa-pill${it.show ? '' : ' fc-off'}" onclick="fcEdit(${i})">
-        <div class="min-w-0"><span class="block font-bold text-sm truncate">${saEsc(it.name)}${it.show ? '' : ' · ซ่อน'}</span>
+        <div class="min-w-0"><span class="block font-bold text-sm truncate">${saEsc(it.name)}${it.show ? '' : ' · ซ่อน'}${it.kpi === false ? ' · <span style="color:#8E8E93">ไม่ใช่ KPI</span>' : ' · <span style="color:#FFD700">🏅 KPI</span>'}${it.paid ? ' · 💵' : ''}${(it.excl || []).length ? ' · 🚫' + it.excl.length : ''}</span>
         <span class="block text-[10px] text-zinc-400 truncate">ฐาน ${saEsc(fcBaseText(it))}${cnt != null ? ' · ล่าสุด ' + cnt + ' ชิ้น' : ''}</span>
         <span class="block text-[10px] text-zinc-500 truncate">${saEsc(fcRuleText(it))}</span></div>
         <span class="sa-badge">${it.show ? saFmt(it.target) + '%' : '—'}</span></div>`;
@@ -6709,6 +6727,10 @@
           <button class="sa-pos${it.show ? ' active' : ''}" onclick="fcSet('show', true); fcRenderEdit()">โชว์</button>
           <button class="sa-pos${!it.show ? ' active' : ''}" onclick="fcSet('show', false); fcRenderEdit()">ซ่อน</button></div></div>
       </div>
+      <label class="sa-label">🏅 เป็นงาน KPI ไหม — นับในช่อง "งานโฟกัสที่ผ่านเป้า" เฉพาะงาน KPI</label>
+      <div class="grid grid-cols-2 gap-2">
+        <button class="sa-pos${it.kpi !== false ? ' active' : ''}" onclick="fcSet('kpi', true); fcRenderEdit()">🏅 KPI</button>
+        <button class="sa-pos${it.kpi === false ? ' active' : ''}" onclick="fcSet('kpi', false); fcRenderEdit()">ไม่ใช่ KPI (ดูอย่างเดียว)</button></div>
       <label class="sa-label">ฐาน (ตัวหาร) — เลือกได้หลายอย่าง · ตัวเลข = จำนวนเครื่องเดือนนี้</label>
       <div class="fc-chips">${Object.keys(FC_BASE).map(k => chip((it.base || []).includes(k), FC_BASE[k], `fcToggle('base','${k}')`, B[k] != null ? B[k] : null)).join('')}</div>
       ${fcBrandChips(it, B, chip)}
@@ -6732,7 +6754,7 @@
           <select onchange="fcRule(${j},'op',this.value)">${Object.keys(FC_OP).map(k => `<option value="${k}"${k === r.op ? ' selected' : ''}>${FC_OP[k]}</option>`).join('')}</select>
           <button class="fc-x" onclick="fcRuleDel(${j})">✕</button>
           <input value="${saEsc(r.v)}" placeholder="ค่า — แตะเพื่อเลือกจากข้อมูลจริง" list="fcdl-${r.f}" oninput="fcRule(${j},'v',this.value.toUpperCase())"></div>`).join('') +
-        `<button class="fc-mini" onclick="fcRuleAdd()">+ เพิ่มเงื่อนไข</button>` + fcDatalists() + fcProdHTML(it);
+        `<button class="fc-mini" onclick="fcRuleAdd()">+ เพิ่มเงื่อนไข</button>` + fcDatalists() + fcSkipHTML(it) + fcProdHTML(it);
     }
     h += `<button class="sa-btn mt-4" style="background:#2C2C2E;color:#fff" onclick="fcPreview()">🔍 ทดสอบนับกับข้อมูลเดือนนี้</button>
       <div id="fc-res">${fcPrev ? fcPrevHTML(fcPrev) : ''}</div>
@@ -6742,6 +6764,17 @@
         <button class="fc-mini" style="background:#3A1D1F;color:#FF6B60" onclick="fcDelete(this)">ลบงานนี้</button></div>
       <button class="sa-btn sa-btn-yellow mt-3" onclick="fcRenderList()">✓ เสร็จ (กดบันทึกในหน้ารายการ)</button></div></div>`;
     document.getElementById('sa-body').innerHTML = h;
+  }
+  // ---- 💵 ของแถม 0 บาท / 🚫 รหัสที่ไม่นับ ----
+  function fcSkipHTML(it) {
+    return `<div class="fc-sec"><h4>💵 ของแถม / 🚫 รหัสที่ไม่นับ</h4>
+      <p class="fc-note" style="margin:0 0 8px">ข้อมูลขายบางแถวราคา 0 บาท = ของแถม/พ่วงโปรที่ระบบใส่ให้ ไม่ได้ขายจริง</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button class="sa-pos${!it.paid ? ' active' : ''}" onclick="fcSet('paid', false); fcRenderEditKeep()">นับของแถมด้วย</button>
+        <button class="sa-pos${it.paid ? ' active' : ''}" onclick="fcSet('paid', true); fcRenderEditKeep()">ไม่นับของแถม 0 บาท</button></div>
+      <label class="sa-label">รหัสสินค้าที่ไม่นับเข้างานนี้ — คั่นด้วย , เช่น SOCIALCARE001, SOCIALCARE002</label>
+      <input class="sa-input" value="${saEsc((it.excl || []).join(', '))}" placeholder="เว้นว่าง = นับทุกรหัสที่ตรงเงื่อนไข" style="text-transform:uppercase"
+        oninput="fcSet('excl', this.value.toUpperCase().split(/[\s,]+/).filter(Boolean))"></div>`;
   }
   // ---- 🏷️ ฐานเฉพาะบางแบรนด์ ----
   function fcBrandChips(it, B, chip) {
@@ -6778,7 +6811,7 @@
     const L = fcSR.list || [], add = L.filter(x => !have.has(x.c));
     if (!L.length) return '<div class="fc-note">ไม่พบสินค้าในข้อมูลเดือนนี้ — พิมพ์รหัสเองด้านล่างได้</div>';
     return (add.length > 1 ? `<button class="fc-mini" style="width:100%;margin-bottom:6px" onclick="fcProdAddAll()">+ เพิ่มทั้งหมด ${add.length} รายการ</button>` : '')
-      + L.map((x, k) => `<div class="fc-pr res${have.has(x.c) ? ' on' : ''}"><div class="t"><b>${saEsc(x.n)}</b><small>${saEsc(x.c)} · ${saEsc(x.sub || '')}${x.inc ? ' · GUIDE ฿' + x.inc : ''}</small></div><span class="u">${x.unit} ชิ้น</span>
+      + L.map((x, k) => `<div class="fc-pr res${have.has(x.c) ? ' on' : ''}"><div class="t"><b>${saEsc(x.n)}</b><small>${saEsc(x.c)} · ${saEsc(x.sub || '')}${x.inc ? ' · GUIDE ฿' + x.inc : ''}${x.free ? ' · <span style="color:#FF9F0A">ของแถม 0 บาท ' + x.free + '</span>' : ''}</small></div><span class="u">${x.unit} ชิ้น</span>
         ${have.has(x.c) ? '<span class="u" style="color:#FFD700">✓</span>' : `<button class="add" onclick="fcProdAdd(${k})">+</button>`}</div>`).join('')
       + (fcSR.more ? `<div class="fc-note">… อีก ${fcSR.more} รายการ พิมพ์คำค้นให้ละเอียดขึ้น</div>` : '');
   }
@@ -6901,7 +6934,11 @@
   function fcPrevHTML(r) {
     if (r.error) return `<div class="fc-res">${saEsc(r.error)}</div>`;
     const sp = r.split, spH = (sp ? (r.hasBill ? `<div class="text-[11px] text-zinc-300 mb-2 leading-relaxed">🛍️ ในบิลเดียวกับเครื่อง <b>${saFmt(sp.B)}</b> · 🧾 บิลแยกมี SN/IMEI <b>${saFmt(sp.S)}</b> · บิลแยกไม่ระบุเครื่อง <b>${saFmt(sp.N)}</b>${sp.skip ? ` · <span style="color:#FF9F0A">ไม่ได้เลือกนับ ${saFmt(sp.skip)}</span>` : ''}<br><span class="text-zinc-500">แบรนด์ได้เครดิต ${saFmt(sp.B + sp.S)} ชิ้น · บิลแยกไม่ระบุเครื่องนับให้พนักงาน + ร้าน</span></div>` : '<div class="text-[11px] text-zinc-500 mb-2">กด 🔄 อัปเดตข้อมูล 1 รอบ เพื่อดูแยก ในบิล / บิลแยก</div>') : '')
-      + (r.fin ? `<div class="text-[11px] text-zinc-300 mb-2">💳 ไฟแนนซ์ <b>${saFmt(r.fin)}</b> เครื่อง</div>` : '');
+      + (r.fin ? `<div class="text-[11px] text-zinc-300 mb-2">💳 ไฟแนนซ์ <b>${saFmt(r.fin)}</b> เครื่อง</div>` : '')
+      + (sp && sp.free ? `<div class="text-[11px] mb-2" style="color:#FF9F0A">💵 ของแถม (ราคา 0 บาท) ${saFmt(sp.free)} ชิ้น${sp.freeOut ? ' · ไม่นับ ' + saFmt(sp.freeOut) : ' · <b>ยังนับรวมอยู่</b> — กด "ไม่นับของแถม 0 บาท" ถ้าไม่ได้ขายจริง'}
+          ${(r.freeTop || []).length ? '<br>' + r.freeTop.map(t => saEsc(t.name) + ' <b>' + t.unit + '</b>').join(' · ') : ''}</div>` : '')
+      + (sp && sp.excl ? `<div class="text-[11px] text-zinc-400 mb-2">🚫 รหัสที่ตั้งไม่นับ ${saFmt(sp.excl)} ชิ้น</div>` : '')
+      + (r.split && r.hasFree === false ? '<div class="text-[11px] text-zinc-500 mb-2">💵 กด 🔄 อัปเดตข้อมูล 1 รอบ เพื่อแยกของแถม 0 บาท</div>' : '');
     return `<div class="fc-res">นับได้ <b class="big">${saFmt(r.count)} ชิ้น ÷ ฐาน ${saFmt(r.base)} = ${r.per.toFixed(1)}%</b>${spH}
       ${r.top.length ? '<div class="text-[11px] text-zinc-400 mb-1">สินค้าที่นับได้ (' + r.products + ' รายการ)</div>' + r.top.map(t => `<div class="tp"><span>${saEsc(t.name)}</span><b>${t.unit}</b></div>`).join('') : '<div class="text-zinc-400">ไม่พบสินค้าที่ตรงเงื่อนไขในข้อมูลเดือนนี้</div>'}
       ${r.overlap ? `<div class="fc-warn">⚠️ ตรงเงื่อนไขอีก ${r.overlap} ชิ้น แต่ถูกนับเข้า ${r.lostTo.map(x => saEsc(x.name) + ' (' + x.unit + ')').join(', ')} — เลื่อนงานนี้ขึ้น หรือเพิ่มเงื่อนไขให้ละเอียดขึ้น</div>` : ''}

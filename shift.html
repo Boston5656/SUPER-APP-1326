@@ -148,6 +148,30 @@
     .pbtn:active { transform: scale(.92); }
     .pbtn.ghost { background: rgba(255,255,255,.1); color: #fff; }
     .pbtn.red { background: rgba(255,69,58,.18); color: #FF6B60; }
+    /* 👥 จัดการคนในตาราง */
+    #pm { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: flex-end; justify-content: center; }
+    #pm .bg { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+    #pm .pn { position: relative; width: min(100%, 560px); max-height: 90vh; overflow-y: auto; background: #1C1C1E; color: #F2F2F7; border-radius: 26px 26px 0 0;
+      padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); animation: pmUp .4s var(--spring) both; overscroll-behavior: contain; }
+    @media (min-width: 700px) { #pm { align-items: center; } #pm .pn { border-radius: 26px; } }
+    @keyframes pmUp { from { transform: translateY(100%); } }
+    #pm h3 { margin: 0; font-size: 1.05rem; } #pm .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    #pm .x { width: 34px; height: 34px; border-radius: 11px; background: #2C2C2E; color: #E5E5EA; }
+    #pm .note { font-size: .74rem; color: #8E8E93; margin: 2px 0 10px; line-height: 1.45; }
+    #pm .sec { font-size: .78rem; font-weight: 800; color: #AEAEB2; margin: 14px 2px 6px; }
+    #pm .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 9px 10px; border-radius: 14px; background: #2C2C2E; margin-bottom: 6px; }
+    #pm .row b { font-size: .92rem; } #pm .row small { display: block; color: #8E8E93; font-size: .7rem; }
+    #pm .row .tag { font-size: .66rem; font-weight: 800; padding: 2px 7px; border-radius: 8px; background: rgba(255,214,0,.16); color: var(--yellow); margin-left: 6px; }
+    #pm .row .tag.pc { background: rgba(10,132,255,.2); color: #64D2FF; }
+    #pm .ctl { display: flex; gap: 4px; align-items: center; }
+    #pm .ctl button { width: 30px; height: 30px; border-radius: 9px; background: #3A3A3C; color: #fff; font-size: .8rem; }
+    #pm .ctl button.del { background: rgba(255,69,58,.2); color: #FF6B60; }
+    #pm select, #pm input { background: #3A3A3C; color: #fff; border: 0; border-radius: 9px; padding: 6px 8px; font: inherit; font-size: .78rem; max-width: 120px; }
+    #pm .acc { display: flex; flex-wrap: wrap; gap: 6px; }
+    #pm .acc button { border-radius: 100px; padding: 7px 12px; background: rgba(255,214,0,.14); color: var(--yellow); font-weight: 700; font-size: .78rem; }
+    #pm .acc button.pc { background: rgba(10,132,255,.18); color: #64D2FF; }
+    #pm .add { display: grid; grid-template-columns: minmax(0, 1fr) 118px; gap: 6px; } #pm .add input, #pm .add select { max-width: none; min-width: 0; } #pm .add .pbtn { grid-column: 1 / -1; }
+    #pm .save { width: 100%; margin-top: 14px; height: 48px; border-radius: 14px; background: var(--yellow); color: var(--ink); font-weight: 800; font-size: .95rem; }
     .sheet .box.pbox { width: min(620px, 100%); padding: 18px 18px 0; background: #F7F7F9; }
     .pwho { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
     .pwho::-webkit-scrollbar { display: none; }
@@ -932,7 +956,72 @@
       } else if (DATA.source === 'EMPTY') {
         tx = `<b>📝 ${lbl}</b>ยังไม่ได้เปิดให้ลงกะ — รอผู้จัดการเปิด`;
       }
+      if (IS_MGR) { btns += `<button class="pbtn ghost" onclick="pmOpen()">👥 คนในตาราง</button>`; if (!tx) tx = `<b>📝 ${lbl}</b>ตารางจากชีต RUN`; }
       el.innerHTML = tx ? `<div class="pbar"><div class="tx">${tx}</div>${btns}</div>` : '';
+    }
+
+    // ===================== 👥 จัดการคนในตาราง (ผู้จัดการ) =====================
+    //   เพิ่มจากบัญชีที่ลงทะเบียน Login · ลบคนที่ออกแล้ว · เปลี่ยนตำแหน่ง / ชื่อ PC · เรียงลำดับ
+    const PM = { list: [], acc: [], roles: [], brands: [], ym: '' };
+    function pmOpen() {
+      toast('กำลังโหลดรายชื่อ…');
+      google.script.run.withSuccessHandler(r => {
+        PM.ym = r.ym; PM.acc = r.accounts || []; PM.roles = r.roles || []; PM.brands = r.brands || [];
+        PM.list = (r.people || []).map(p => ({ header: p.header, group: p.group, role: p.role || 'STAFF', pcName: p.pcName || '' }));
+        PM.note = r.source === 'RUN' ? 'ตอนนี้เดือนนี้ใช้ตารางจากชีต RUN — กดบันทึกแล้วระบบจะคัดลอกกะเดิมมาไว้ในแอป แล้วใช้รายชื่อนี้แทน' : '';
+        pmRender();
+      }).withFailureHandler(e => toast('โหลดไม่สำเร็จ: ' + e.message, true)).getPeople(DATA.ym);
+    }
+    function pmClose() { const e = document.getElementById('pm'); if (e) e.remove(); }
+    function pmHas(a) {
+      const N = a.nick.toUpperCase();
+      return PM.list.some(p => a.pos === 'PC' ? (p.group === 'PC' && String(p.pcName).toUpperCase() === N) : (p.group !== 'PC' && p.header === N));
+    }
+    function pmRender() {
+      let el = document.getElementById('pm');
+      if (!el) { el = document.createElement('div'); el.id = 'pm'; document.body.appendChild(el); }
+      const y = el.querySelector('.pn') ? el.querySelector('.pn').scrollTop : 0;
+      const free = PM.acc.filter(a => !pmHas(a));
+      const roleSel = (p, i) => `<select onchange="PM.list[${i}].role=this.value">${PM.roles.concat(PM.roles.indexOf(p.role) === -1 ? [p.role] : []).map(r => `<option${r === p.role ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>`;
+      el.innerHTML = `<div class="bg" onclick="pmClose()"></div><div class="pn" role="dialog" aria-label="คนในตาราง">
+        <div class="hd"><h3>👥 คนในตาราง ${esc(ymLabel(PM.ym))}</h3><button class="x" onclick="pmClose()">✕</button></div>
+        <p class="note">เพิ่มคนจากบัญชีที่ลงทะเบียน Login · ลบคนที่ออกแล้ว · PC ใช้ชื่อจากบัญชีที่ลงทะเบียนล่าสุดของแบรนด์ (แก้เองได้)${PM.note ? '<br>⚠️ ' + esc(PM.note) : ''}</p>
+        <div class="sec">ในตาราง (${PM.list.length} คน) — กะที่ลงไว้ของคนเดิมไม่หาย</div>
+        ${PM.list.map((p, i) => `<div class="row"><div><b>${esc(p.group === 'PC' ? (p.pcName || p.header) : p.header)}</b>${p.group === 'PC' ? '<span class="tag pc">PC</span>' : '<span class="tag">' + esc(p.role) + '</span>'}
+            <small>${p.group === 'PC' ? 'แบรนด์ ' + esc(p.header) + ' · ชื่อ PC <input value="' + esc(p.pcName) + '" placeholder="ชื่อ PC" oninput="PM.list[' + i + '].pcName=this.value">' : 'ตำแหน่ง ' + roleSel(p, i)}</small></div>
+          <div class="ctl"><button onclick="pmMove(${i},-1)" ${i ? '' : 'disabled style="opacity:.3"'}>↑</button><button onclick="pmMove(${i},1)" ${i < PM.list.length - 1 ? '' : 'disabled style="opacity:.3"'}>↓</button><button class="del" onclick="pmDel(${i})">✕</button></div></div>`).join('')}
+        <div class="sec">➕ เพิ่มจากบัญชีที่ลงทะเบียน${free.length ? ' (' + free.length + ')' : ''}</div>
+        <div class="acc">${free.length ? free.map((a, k) => `<button class="${a.pos === 'PC' ? 'pc' : ''}" onclick="pmAddAcc(${PM.acc.indexOf(a)})">+ ${esc(a.nick)}${a.pos === 'PC' ? ' · PC ' + esc(a.brand) : ''}</button>`).join('') : '<span class="note">ทุกบัญชีอยู่ในตารางแล้ว</span>'}</div>
+        <div class="sec">➕ เพิ่มเอง (ยังไม่มีบัญชี)</div>
+        <div class="add"><input id="pmName" placeholder="ชื่อ (พนักงาน) หรือ ชื่อ PC"><select id="pmGrp"><option value="STAFF">พนักงาน</option>${PM.brands.map(b => `<option value="${b}">PC ${b}</option>`).join('')}</select><button class="pbtn" onclick="pmAddManual()">เพิ่ม</button></div>
+        <button class="save" onclick="pmSave(this)">💾 บันทึกรายชื่อ</button></div>`;
+      el.querySelector('.pn').scrollTop = y;
+    }
+    function pmMove(i, d) { const j = i + d; if (j < 0 || j >= PM.list.length) return; const t = PM.list[i]; PM.list[i] = PM.list[j]; PM.list[j] = t; pmRender(); }
+    function pmDel(i) { const p = PM.list[i]; if (!confirm('เอา ' + (p.pcName || p.header) + ' ออกจากตาราง ' + ymLabel(PM.ym) + '? (กะที่ลงไว้ของคนนี้ในเดือนนี้จะหายด้วย)')) return; PM.list.splice(i, 1); pmRender(); }
+    function pmPcHeader(brand, name) { return PM.list.some(p => p.header === brand) ? brand + ' : ' + String(name).toUpperCase() : brand; }
+    function pmAddAcc(k) {
+      const a = PM.acc[k]; if (!a) return;
+      if (a.pos === 'PC') {
+        const cur = PM.list.find(p => p.group === 'PC' && p.header === a.brand);
+        if (cur && confirm('แบรนด์ ' + a.brand + ' มี PC ' + (cur.pcName || '-') + ' อยู่แล้ว\nกด OK = เปลี่ยนเป็น ' + a.nick + ' (คนเก่าออก)\nกด ยกเลิก = เพิ่มเป็นอีกคน')) cur.pcName = a.nick;
+        else PM.list.push({ header: pmPcHeader(a.brand, a.nick), group: 'PC', role: '', pcName: a.nick });
+      } else PM.list.push({ header: a.nick.toUpperCase(), group: 'STAFF', role: a.role === 'MANAGER' ? 'ABSM' : 'STAFF', pcName: '' });
+      pmRender();
+    }
+    function pmAddManual() {
+      const n = String(document.getElementById('pmName').value || '').trim(), g = document.getElementById('pmGrp').value;
+      if (!n) return toast('ใส่ชื่อก่อน', true);
+      if (g === 'STAFF') { if (PM.list.some(p => p.header === n.toUpperCase())) return toast('มีชื่อนี้แล้ว', true); PM.list.push({ header: n.toUpperCase(), group: 'STAFF', role: 'STAFF', pcName: '' }); }
+      else PM.list.push({ header: pmPcHeader(g, n), group: 'PC', role: '', pcName: n });
+      pmRender();
+    }
+    function pmSave(btn) {
+      if (!PM.list.length) return toast('ต้องมีอย่างน้อย 1 คน', true);
+      btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+      google.script.run.withSuccessHandler(res => { DATA = res; pmClose(); SUM.cache = {}; renderAll(); toast('👥 อัปเดตคนในตารางแล้ว'); })
+        .withFailureHandler(e => { btn.disabled = false; btn.textContent = '💾 บันทึกรายชื่อ'; toast('บันทึกไม่สำเร็จ: ' + e.message, true); })
+        .savePeople(PM.ym, PM.list);
     }
     function planState(open) {
       if (!open && !confirm(`ล็อกตาราง ${ymLabel(DATA.ym)}? หลังล็อก ทุกคนแก้เองไม่ได้ ต้องแจ้งคำร้องแทน`)) return;
