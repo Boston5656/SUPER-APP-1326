@@ -21,7 +21,7 @@
   <title>SUPER APP 1326</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Press+Start+2P&family=Doto:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-offwhite: #F2F0EF; --bg-yellow: #FFD700; --dark-grey: #1C1C1E; --light-grey: #2C2C2E; --text-main: #1C1C1E;
@@ -2241,6 +2241,93 @@
     .brand-card.bd-tap { cursor: pointer; }
     @media (max-width: 640px), (orientation: portrait) and (max-width: 900px) { .sp-bg { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(140px, 1fr); } .sp-big .mt { height: min(100%, 760px); } }
   </style>
+  <style id="now-style">
+    /* ⚡ แอป NOW — Sci-fi HUD · พื้นโคล่า · ตัวเลข Dot matrix */
+    #page-now { --y: #FFD600; --yd: rgba(255,214,0,.3); --o: #FF9F0A; --m: #A08A80; --dot: 'Doto', 'Share Tech Mono', ui-monospace, monospace; --mono: 'Share Tech Mono', ui-monospace, monospace;
+      position: fixed; inset: 0; z-index: 30; overflow: hidden; color: #F5EDE8; font-family: 'IBM Plex Sans Thai', sans-serif; display: flex; flex-direction: column; gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom));
+      background: linear-gradient(rgba(255,214,0,.035) 1px, transparent 1px) 0 0 / 100% 24px, linear-gradient(90deg, rgba(255,214,0,.035) 1px, transparent 1px) 0 0 / 24px 100%,
+        radial-gradient(70% 50% at 85% 0%, #3d170a 0%, rgba(61,23,10,0) 60%), radial-gradient(60% 45% at 0% 100%, #2a0e05 0%, rgba(42,14,5,0) 70%), #120502; }
+    #page-now.hidden { display: none; }
+    #page-now::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 50; background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px); }
+    body.sk-dev-on #page-now:not(.hidden) { inset: var(--sk-t) var(--sk-x) var(--sk-b); border-radius: var(--sk-r); box-shadow: var(--sk-scr); z-index: 1; }
+    body.sk-dev-on:has(#page-now:not(.hidden)) #skRimFx, body.sk-dev-on:has(#page-now:not(.hidden)) #skRimLogo { display: block; }
+    body.sk-dev-on:has(#page-now:not(.hidden)) { background: #0B0B0D !important; }
+    body.sk-dev-on:not(.sk-dev-tab):has(#page-now:not(.hidden)) { background: var(--skrim) !important; }
+    #page-now .hud { position: relative; min-width: 0; border: 1px solid var(--yd); background: linear-gradient(180deg, rgba(255,214,0,.05), rgba(0,0,0,.3)); padding: 9px 11px;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+    #page-now .hud::before, #page-now .hud::after { content: ''; position: absolute; width: 13px; height: 13px; border: 2px solid var(--y); pointer-events: none; }
+    #page-now .hud::before { top: 3px; left: 3px; border-right: 0; border-bottom: 0; } #page-now .hud::after { bottom: 3px; right: 3px; border-left: 0; border-top: 0; }
+    #page-now .hud.o { border-color: rgba(255,159,10,.55); } #page-now .hud.o::before, #page-now .hud.o::after { border-color: var(--o); }
+    #page-now .hud.dim { border-color: rgba(160,138,128,.25); } #page-now .hud.dim::before, #page-now .hud.dim::after { border-color: #5A463E; }
+    #page-now .hud.off { opacity: .55; }
+    #page-now .lab { font: 400 10px var(--mono); letter-spacing: 1.3px; color: var(--m); text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0; }
+    #page-now .lab b { color: var(--y); font-weight: 400; } #page-now .lab > .th:first-of-type { margin-right: auto; }
+    #page-now .nw-pg { overflow-x: hidden; } #page-now .lab .th { font-family: 'IBM Plex Sans Thai'; letter-spacing: 0; text-transform: none; font-weight: 700; }
+    #page-now .dg { font-family: var(--dot); font-weight: 900; color: var(--y); text-shadow: 0 0 12px rgba(255,214,0,.45); line-height: 1; letter-spacing: 1px; }
+    #page-now .dw { font-family: var(--dot); font-weight: 900; color: #fff; line-height: 1; }
+    #page-now .r { color: #FF8A6B !important; }
+    #page-now .nw-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex-shrink: 0; position: relative; z-index: 2; }
+    #page-now .nw-back { width: 34px; height: 34px; border: 1px solid var(--y); background: transparent; color: var(--y); font: 900 18px var(--mono); cursor: pointer; clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
+    #page-now .nw-brand { font: 900 24px var(--dot); letter-spacing: 3px; color: var(--y); text-shadow: 0 0 14px rgba(255,214,0,.6); }
+    #page-now .nw-brand i { font: 400 11px var(--mono); font-style: normal; color: #fff; letter-spacing: 1px; margin-left: 8px; text-shadow: none; }
+    #page-now .nw-tabs { display: flex; gap: 2px; }
+    #page-now .nw-tabs button { font: 400 11px var(--mono); letter-spacing: 1px; padding: 7px 11px; border: 1px solid rgba(255,214,0,.2); background: transparent; color: var(--m); cursor: pointer; }
+    #page-now .nw-tabs button.on { background: rgba(255,214,0,.12); border-color: var(--y); color: var(--y); box-shadow: 0 0 10px rgba(255,214,0,.2); }
+    #page-now .nw-chips { display: flex; gap: 5px; margin-left: auto; flex-wrap: wrap; }
+    #page-now .chip { font: 400 10px var(--mono); letter-spacing: 1px; padding: 3px 7px; border: 1px solid var(--yd); color: var(--m); white-space: nowrap; } #page-now .chip b { color: var(--y); font-weight: 400; }
+    #page-now .chip.live { background: var(--y); color: #1C1C1E; border-color: var(--y); } #page-now .chip.live::before { content: '● '; }
+    #page-now .nw-pages { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; position: relative; z-index: 1; }
+    #page-now .nw-pages::-webkit-scrollbar { display: none; }
+    #page-now .nw-pg { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 8px; padding: 1px; }
+    #page-now .nw-pg::-webkit-scrollbar { display: none; }
+    #page-now .nw-dots { display: flex; gap: 6px; justify-content: center; flex-shrink: 0; } #page-now .nw-dots i { width: 18px; height: 3px; background: rgba(255,255,255,.2); }
+    #page-now .nw-dots i.on { width: 34px; background: var(--y); box-shadow: 0 0 6px var(--y); }
+    #page-now .nw-tick { font: 400 10.5px var(--mono); color: var(--m); white-space: nowrap; overflow: hidden; border-top: 1px solid var(--yd); padding-top: 5px; flex-shrink: 0; position: relative; z-index: 1; }
+    #page-now .nw-tick span { display: inline-block; padding-left: 100%; animation: nwTick 60s linear infinite; } #page-now .nw-tick b { color: var(--y); font-weight: 400; }
+    @keyframes nwTick { to { transform: translateX(-100%); } }
+    #page-now .pf { font: 400 10px var(--mono); letter-spacing: 1px; padding: 1px 7px; white-space: nowrap; } #page-now .pf.y { background: var(--y); color: #1C1C1E; }
+    #page-now .pf.n { border: 1px solid #FF6B4A; color: #FF8A6B; } #page-now .pf.x { border: 1px solid #6B5248; color: var(--m); }
+    #page-now .bar { height: 6px; background: rgba(255,255,255,.08); position: relative; } #page-now .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--y); box-shadow: 0 0 8px rgba(255,214,0,.55); }
+    #page-now .bar i.o { background: var(--o); box-shadow: none; } #page-now .bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; }
+    #page-now .seg10 { display: flex; gap: 2px; } #page-now .seg10 i { flex: 1; height: 7px; background: rgba(255,255,255,.08); } #page-now .seg10 i.on { background: var(--y); box-shadow: 0 0 5px rgba(255,214,0,.5); }
+    #page-now .kv { display: grid; gap: 5px; } #page-now .kv > div { border-left: 2px solid var(--yd); padding: 1px 7px; min-width: 0; }
+    #page-now .kv small { display: block; font: 400 9.5px var(--mono); letter-spacing: 1px; color: var(--m); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #page-now .kv b { font: 900 17px var(--dot); color: #fff; white-space: nowrap; } #page-now .kv b.y { color: var(--y); }
+    #page-now .ring text { font-family: var(--mono); }
+    #page-now .g2 { display: grid; gap: 8px; } #page-now .fc { display: flex; flex-direction: column; gap: 4px; padding: 7px 9px; }
+    #page-now .chipg { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 3px; }
+    #page-now .chipg span { border: 1px solid rgba(255,159,10,.45); padding: 2px 5px; font: 400 9px var(--mono); color: var(--m); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #page-now .chipg span b { display: block; font: 900 13px var(--dot); color: #fff; } #page-now .chipg span.ok { border-color: var(--y); } #page-now .chipg span.ok b { color: var(--y); }
+    #page-now .chipg span.na { border-color: rgba(160,138,128,.2); color: #5A463E; } #page-now .chipg span.na b { color: #5A463E; }
+    #page-now .strip { display: grid; gap: 2px; } #page-now .strip i { height: 9px; background: #6B5248; }
+    #page-now .strip i.w { background: var(--y); } #page-now .strip i.f { background: transparent; outline: 1px solid #6B5248; outline-offset: -1px; } #page-now .strip i.n { background: rgba(255,255,255,.05); }
+    #page-now .strip i.t { box-shadow: 0 0 0 1px #fff; }
+    #page-now .ls-r { display: grid; grid-template-columns: minmax(70px, 120px) 1fr 58px 50px; gap: 8px; align-items: center; font: 400 11px var(--mono); }
+    #page-now .ls-r .nm { color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #page-now .ls-r .v { text-align: right; color: var(--m); }
+    #page-now table.mx { width: 100%; border-collapse: collapse; font: 400 12px var(--mono); text-align: center; }
+    #page-now table.mx td { padding: 5px 2px; border-top: 1px solid rgba(255,214,0,.1); }
+    #page-now table.mx tr.h td { color: var(--m); font-size: 9px; letter-spacing: 1px; border: 0; }
+    #page-now table.mx td.n { text-align: left; font: 700 12px 'IBM Plex Sans Thai'; color: #fff; white-space: nowrap; padding-left: 6px; }
+    #page-now table.mx td.n small { font: 400 8.5px var(--mono); padding: 0 4px; margin-left: 4px; background: rgba(255,255,255,.06); color: var(--m); }
+    #page-now table.mx td.n small.pc { background: var(--y); color: #1C1C1E; }
+    #page-now .empty { color: var(--m); font: 400 12px var(--mono); padding: 18px; text-align: center; }
+    /* วางกริด: จอกว้าง / จอแคบ */
+    #page-now .p1-top { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
+    #page-now .p1-sales { display: grid; grid-template-columns: minmax(250px, 1fr) minmax(0, 1.2fr) auto; gap: 12px; }
+    #page-now .p1-focus { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+    #page-now .p2-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    #page-now .p4-top { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    #page-now .p4-main { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 8px; flex: 1; min-height: 0; }
+    @media (max-width: 1100px) { #page-now .p1-sales { grid-template-columns: minmax(0, 1fr) auto; } #page-now .p1-sales .p1-chart { grid-column: 1 / -1; order: 3; } #page-now .p1-focus { grid-template-columns: repeat(3, minmax(0, 1fr)); } #page-now .p2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) {
+      #page-now { padding-left: 8px; padding-right: 8px; } #page-now .nw-brand i, #page-now .nw-chips .chip:not(.live):not(.k) { display: none; }
+      #page-now .nw-tabs { order: 5; width: 100%; } #page-now .nw-tabs button { flex: 1; padding: 6px 2px; font-size: 9.5px; }
+      #page-now .p1-top, #page-now .p4-main { grid-template-columns: minmax(0, 1fr); } #page-now .p1-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #page-now .p2-grid { grid-template-columns: minmax(0, 1fr); } #page-now .p4-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #page-now table.mx { font-size: 10.5px; } #page-now .p4-wrap { overflow-x: auto; }
+    }
+  </style>
   <style id="frame-style">
     #frame-shell { position: fixed; inset: 0; z-index: 45; background: #FFD600; animation: frameIn .45s var(--ios-ease) both; }
     #frame-shell.closing { animation: frameOut .3s var(--ios-ease) both; }
@@ -2529,6 +2616,7 @@
   </div>
 
   <!-- 🏆 RANKING -->
+  <div id="page-now" class="hidden"></div>
   <div id="page-rank" class="hidden page-dashboard rk-page">
     <div class="rk-wrap">
       <header class="rk-top">
@@ -2676,7 +2764,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.04-09';
+    const APP_VER = '2026.12.04-10';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -2716,7 +2804,7 @@
       18: "action.html"
     };
 
-    const EVERYONE_APPS = [10, 11, 12, 13, 14, 15, 16, 17, 18];   // แอปที่ทุกคนเห็น: Ranking, รวมภาพ, Market Share, Order
+    const EVERYONE_APPS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19];   // แอปที่ทุกคนเห็น: Ranking, รวมภาพ, Market Share, Order
     const APP_DEFS = [
       { id: 1, name: "Dash สาขา", icon: `<svg viewBox="0 0 24 24"><path d="M3 3v18h18M9 15l3-3 4 4 5-5" stroke="black" stroke-width="2.5" fill="none"/></svg>` },
       { id: 2, name: "Dash พนักงาน", icon: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke="black" stroke-width="2.5" fill="none"/><path d="M4 20c0-4 4-7 8-7s8 3 8 7" stroke="black" stroke-width="2.5" fill="none"/></svg>` },
@@ -2735,6 +2823,7 @@
       { id: 15, name: "ย่อรูป", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" stroke="black" stroke-width="2.3"/><path d="M14 4v6h6M10 20v-6H4" stroke="black" stroke-width="2.3"/><path d="M14 10l6-6M10 14l-6 6" stroke="black" stroke-width="2.3"/></svg>` },
       { id: 16, name: "คำนวณผ่อน", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3" stroke="black" stroke-width="2.3"/><rect x="8" y="5.5" width="8" height="4" rx="1" stroke="black" stroke-width="2"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01" stroke="black" stroke-width="2.6"/></svg>` },
       { id: 17, name: "รูป Display", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" stroke="black" stroke-width="2.3"/><circle cx="12" cy="13.2" r="3.4" stroke="black" stroke-width="2.3"/></svg>` },
+      { id: 19, name: "NOW", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z" stroke="black" stroke-width="2.4"/></svg>` },
       { id: 18, name: "Action Plan", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3" stroke="black" stroke-width="2.3"/><path d="M8 8h8M8 12h5" stroke="black" stroke-width="2.3"/><path d="M8.5 16.5l2 2 4.5-4.5" stroke="black" stroke-width="2.3"/></svg>` }
     ];
 
@@ -2892,6 +2981,7 @@
       currentUser = null;
       document.getElementById('page-dashboard').classList.add('hidden');
       document.getElementById('page-rank').classList.add('hidden');
+      try { closeNow(); } catch (e) {}
       document.getElementById('page-hub').classList.add('hidden');
       document.getElementById('page-login').classList.remove('hidden');
       document.getElementById('loginBox').classList.remove('leaving');
@@ -4239,13 +4329,15 @@
     })();
 
     function openApp(id) {
-      if (id === 10) { openRanking(); return; }   // ทุกคนเปิดได้ · PC เห็นยอดแบบปิดหลักท้าย (XXX) เหมือน Dash PC
+      if (id === 10) { openRanking(); return; }
+      if (id === 19) { openNow(); return; }   // ⚡ NOW   // ทุกคนเปิดได้ · PC เห็นยอดแบบปิดหลักท้าย (XXX) เหมือน Dash PC
       if ([1, 2, 3].includes(id)) openDashboard();
       else if (APP_URLS[id]) openFrameApp(id);
       else alert("ยังไม่ได้ใส่ลิงก์สำหรับแอปนี้ครับ");
     }
 
     function goBack() {
+      try { closeNow(); } catch (e) {}
       document.getElementById('page-dashboard').classList.add('hidden');
       document.getElementById('page-rank').classList.add('hidden');
       document.getElementById('page-hub').classList.remove('hidden');
@@ -5149,6 +5241,246 @@
       </div>`;
       openModal('📱 ' + o.displayName, html, 'sp-on');
       spInit();
+    }
+
+    // =========================================================
+    // ⚡ แอป NOW — เป้าหมาย / งาน "ของวันนี้" · ปรับขึ้น-ลงตามยอดที่ทำได้จริงทุกวัน
+    //   ร้าน:   เป้าวันนี้ = (เป้าเดือน − ยอดก่อนวันนี้) ÷ วันที่เหลือ (รวมวันนี้)
+    //   คน:     เป้าวันนี้ = (เป้าเดือน − ยอดก่อนวันนี้) ÷ วันทำงานที่เหลือตามตารางกะ (วันหยุดไม่มีเป้า)
+    //   งานโฟกัส: ชิ้นวันนี้ = (ชิ้นที่ต้องได้ทั้งเดือน − ชิ้นที่ทำแล้ว) ÷ วันที่เหลือ
+    //   AC วันนี้ = ยอดที่เปิดใน Check List วันนี้ · FC วันนี้ = ตามความเร็วการขาย × ชั่วโมงร้านเปิด
+    //   วงแหวน 3 ท่อน = Q1 วันที่ 1–10 · Q2 11–20 · Q3 21–สิ้นเดือน (ยอดของช่วง ÷ เป้าของช่วง)
+    // =========================================================
+    const NOW = { d: null, pg: 0, t: 0, tk: 0 };
+    const NOW_TABS = ['01 STORE', '02 STAFF', '03 BRAND', '04 WHO SOLD'];
+    const nwN = v => Math.round(Number(v) || 0).toLocaleString('en-US');
+    const nwK = v => { v = Number(v) || 0; const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e6 ? s + (a / 1e6).toFixed(2) + 'M' : a >= 1e4 ? s + (a / 1e3).toFixed(1) + 'K' : s + nwN(a); };
+    const nwP = v => v == null || !isFinite(v) ? '--' : (Math.abs(v) >= 100 ? Math.round(v) : v.toFixed(1)) + '%';
+    const nwNorm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9ก-๙]/g, '');
+    const nwE = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const nwPF = (ok, txt) => ok == null ? `<span class="pf x">${txt || 'N/A'}</span>` : `<span class="pf ${ok ? 'y' : 'n'}">${txt || (ok ? 'PASS' : 'FAIL')}</span>`;
+    function nwHours(dt) { const w = dt.getDay(); return w === 0 || w === 6 ? [10, 22] : w === 5 ? [10.5, 22] : [10.5, 21.5]; }   // จ-พฤ 10:30-21:30 · ศ 10:30-22:00 · ส-อา 10:00-22:00
+    function nwNow() { const s = NOW.d && NOW.d.now; const d = s ? new Date(s) : new Date(); return isNaN(d) ? new Date() : new Date(d.getTime() + (Date.now() - NOW.at)); }
+    function nwQ(D) { return [[1, 10], [11, 20], [21, D]]; }
+    // วงแหวน 3 ท่อน (Q1/Q2/Q3) · seg = [{ p: 0..1+, st: 'done'|'cur'|'next' }]
+    function nwRing(seg, size, big, sub) {
+      const c = size / 2, r = c - 9, gap = 7, arc = (a0, a1) => { const p = a => [c + r * Math.cos((a - 90) * Math.PI / 180), c + r * Math.sin((a - 90) * Math.PI / 180)], [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+      let s = `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+      for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, r1 = r + 5, r2 = r + (i % 5 ? 6.5 : 8.5); s += `<line x1="${c + Math.sin(a) * r1}" y1="${c - Math.cos(a) * r1}" x2="${c + Math.sin(a) * r2}" y2="${c - Math.cos(a) * r2}" stroke="rgba(255,214,0,.3)" stroke-width="1"/>`; }
+      seg.forEach((g, i) => {
+        const a0 = i * 120 + gap / 2, a1 = (i + 1) * 120 - gap / 2, f = Math.max(0, Math.min(1, g.p || 0)), col = g.st === 'next' ? 'rgba(255,214,0,.25)' : g.st === 'done' && g.p < 1 ? '#FF9F0A' : '#FFD600';
+        s += `<path d="${arc(a0, a1)}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>`;
+        if (f > 0.005) s += `<path d="${arc(a0, a0 + (a1 - a0) * f)}" fill="none" stroke="${col}" stroke-width="7" ${g.st === 'cur' ? 'style="filter:drop-shadow(0 0 4px #FFD600)"' : ''}/>`;
+        const m = (a0 + a1) / 2, lx = c + (r - 15) * Math.cos((m - 90) * Math.PI / 180), ly = c + (r - 15) * Math.sin((m - 90) * Math.PI / 180);
+        if (size >= 120) s += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="${Math.max(8, size / 16)}" fill="${g.st === 'cur' ? '#FFD600' : '#8A6A5C'}">Q${i + 1}</text>`;
+      });
+      return s + `<text x="50%" y="49%" text-anchor="middle" fill="#fff" font-size="${size / 6}" style="font-family:var(--dot);font-weight:900">${big}</text><text x="50%" y="63%" text-anchor="middle" fill="#A08A80" font-size="${size / 13}" letter-spacing="1">${sub}</text></svg>`;
+    }
+    function nwBars(vals, D, h, line, okFn) {
+      const W = 300, n = Math.max(1, D), mx = Math.max(1e-9, ...vals.map(v => v || 0), (line || 0) * 1.15); let s = `<svg width="100%" height="${h}" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none">`;
+      for (let i = 0; i < n; i++) { const v = vals[i], x = i * W / n, bw = Math.max(1, W / n - 2); if (v == null) { s += `<rect x="${x}" y="${h - 2}" width="${bw}" height="2" fill="rgba(255,214,0,.13)"/>`; continue; }
+        const y = h - (v / mx) * (h - 3); s += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(1, h - y)}" fill="${okFn ? (okFn(v, i) ? '#FFD600' : '#6B5248') : '#FFD600'}"/>`; }
+      if (line) { const y = h - line / mx * (h - 3); s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#fff" stroke-dasharray="4 3" stroke-width="1" vector-effect="non-scaling-stroke"/>`; }
+      return s + '</svg>';
+    }
+    function nwFocusToday(map, name) { const k = nwNorm(name); let t = 0; Object.keys(map || {}).forEach(x => { const n = nwNorm(x); if (n && (n === k || n.includes(k) || k.includes(n))) t += map[x]; }); return t; }
+
+    function openNow() {
+      document.getElementById('page-hub').classList.add('hidden');
+      const pg = document.getElementById('page-now'); pg.classList.remove('hidden');
+      if (!NOW.d) pg.innerHTML = '<div class="empty" style="margin:auto">⚡ NOW · LOADING…</div>';
+      nowLoad();
+      clearInterval(NOW.t); NOW.t = setInterval(nowLoad, 60000);
+      clearInterval(NOW.tk); NOW.tk = setInterval(() => { if (NOW.d && !pg.classList.contains('hidden')) nowRender(true); }, 30000);
+    }
+    function closeNow() { clearInterval(NOW.t); clearInterval(NOW.tk); document.getElementById('page-now').classList.add('hidden'); }
+    function nowLoad() {
+      google.script.run.withSuccessHandler(d => {
+        if (!d || d.error) { document.getElementById('page-now').innerHTML = `<div class="nw-top"><button class="nw-back" onclick="goBack()">‹</button><div class="nw-brand">NOW</div></div><div class="empty">${nwE((d && d.error) || 'โหลดไม่สำเร็จ')}</div>`; return; }
+        NOW.d = d; NOW.at = Date.now(); nowRender();
+      }).withFailureHandler(e => toastNow('โหลดไม่สำเร็จ: ' + e.message)).getNowData();
+      if (!brandRankData) google.script.run.withSuccessHandler(r => { if (r && !r.error) { brandRankData = r; brandRankState = 'ok'; if (NOW.d) nowRender(true); } }).withFailureHandler(() => {}).getRankingData(currentUser && currentUser.empId);
+    }
+    function toastNow(m) { const p = document.getElementById('page-now'); if (p && !NOW.d) p.innerHTML = `<div class="empty">${nwE(m)}</div>`; }
+
+    // ---------- คำนวณ ----------
+    function nowCalc() {
+      const d = NOW.d, h = d.header || {}, dt = h.date || {}, now = nwNow();
+      const D = Number(dt.daysInMonth) || new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), dataDay = Number(dt.day) || now.getDate(), td = now.getDate(), left = Math.max(1, D - td + 1);
+      const feed = d.feed && d.feed.status === 'success' ? d.feed : { list: [], store: { u: 0, r: 0, f: 0, ft: {} }, brandToday: {}, focusAll: {}, feed: [] };
+      // ยอดร้านรายวัน (บาท) จาก Category รายวัน (ไม่รวม SIM แบบชิ้น/บาทซ้ำ)
+      const daily = []; Object.keys((d.daily || {}).cat || {}).forEach(k => { if (/^SIM CARD/.test(k)) return; (d.daily.cat[k] || []).forEach((v, i) => { daily[i] = (daily[i] || 0) + (Number(v) || 0); }); });
+      const T = Number(h.target) || 0, todayCo = dataDay >= td ? (daily[td - 1] || 0) : 0, prior = (Number(h.currentSales) || 0) - todayCo;
+      const need = Math.max(0, (T - prior) / left), acT = feed.store.r || 0;
+      const [o, c] = nwHours(now), hr = now.getHours() + now.getMinutes() / 60, el = Math.max(0, Math.min(c - o, hr - o)), fc = el >= 0.5 ? acT / el * (c - o) : null;
+      const Q = nwQ(D).map(([a, b]) => { let ach = 0; for (let i = a; i <= b; i++) ach += i < td ? (daily[i - 1] || 0) : i === td ? Math.max(acT, todayCo) : 0;
+        const tg = T * (b - a + 1) / D; return { p: tg ? ach / tg : 0, st: b < td ? 'done' : a <= td ? 'cur' : 'next', ach, tg }; });
+      return { d, h, now, D, dataDay, td, left, feed, daily, T, prior, need, acT, o, c, el, fc, Q, open: hr >= o && hr < c };
+    }
+    function nowEmpOf(C, names, person) {
+      const nm = names.map(nwNorm).filter(Boolean), map = C.d.nameMap || {};
+      return C.feed.list.find(e => { const k = nwNorm(e.emp); if (nm.some(n => n === k || (k.length > 1 && (n.includes(k) || k.includes(n))))) return true;
+        const mapped = map[e.emp]; return person && mapped && person.keys.includes(String(mapped).toUpperCase()); }) || null;
+    }
+    function nowShiftOf(C, names) {
+      const nm = names.map(nwNorm).filter(Boolean), P = (C.d.shift && C.d.shift.people) || [];
+      return P.find(p => p.keys.some(k => nm.includes(nwNorm(k)))) || P.find(p => p.keys.some(k => { const x = nwNorm(k); return x.length > 1 && nm.some(n => n.includes(x) || x.includes(n)); })) || null;
+    }
+
+    // ---------- วาด ----------
+    function nowRender(keep) {
+      const C = nowCalc(), pg = document.getElementById('page-now'); if (!pg || pg.classList.contains('hidden')) return;
+      const sc = pg.querySelector('.nw-pages'), scl = sc ? sc.scrollLeft : 0;
+      const hh = x => { const H = Math.floor(x), M = Math.round((x - H) * 60); return String(H).padStart(2, '0') + ':' + String(M).padStart(2, '0'); };
+      const tick = C.feed.feed.length ? C.feed.feed.map(f => `<b>${nwE(f.t)}</b> ${nwE(f.emp)} · ${nwE(f.brand)} ${nwE(f.model)}${f.focus ? ' + ' + nwE(f.focus) : ' (เปล่า)'}`).join(' &nbsp;·&nbsp; ') : 'ยังไม่มีรายการขายวันนี้ใน Check List';
+      pg.innerHTML = `<div class="nw-top"><button class="nw-back" onclick="goBack()" aria-label="กลับ">‹</button><div class="nw-brand">NOW<i>ID1326 · ${nwE((C.h.date || {}).monthYear || '')}</i></div>
+          <div class="nw-tabs">${NOW_TABS.map((t, i) => `<button class="${i === NOW.pg ? 'on' : ''}" onclick="nowGo(${i})">${t}</button>`).join('')}</div>
+          <div class="nw-chips"><span class="chip live">${C.open ? 'OPEN' : 'CLOSED'}</span><span class="chip k">TIME <b>${hh(C.now.getHours() + C.now.getMinutes() / 60)}</b></span><span class="chip">SHOP <b>${hh(C.o)}–${hh(C.c)}</b></span><span class="chip k">DAY <b>${String(C.td).padStart(2, '0')}/${C.D}</b></span><span class="chip">LEFT <b>${C.left}D</b></span><span class="chip">SYNC <b>D${String(C.dataDay).padStart(2, '0')}</b></span></div></div>
+        <div class="nw-pages" id="nwPages"><section class="nw-pg">${nowP1(C)}</section><section class="nw-pg">${nowP2(C)}</section><section class="nw-pg">${nowP3(C)}</section><section class="nw-pg">${nowP4(C)}</section></div>
+        <div class="nw-tick"><span>▶ LIVE FEED · TODAY &nbsp; ${tick}</span></div>
+        <div class="nw-dots">${NOW_TABS.map((_, i) => `<i class="${i === NOW.pg ? 'on' : ''}"></i>`).join('')}</div>`;
+      const p = document.getElementById('nwPages');
+      p.scrollLeft = keep ? scl : NOW.pg * p.clientWidth;
+      p.addEventListener('scroll', () => { clearTimeout(p._t); p._t = setTimeout(() => { const i = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); if (i !== NOW.pg) { NOW.pg = i; nowMark(); } }, 70); }, { passive: true });
+    }
+    function nowGo(i) { NOW.pg = i; const p = document.getElementById('nwPages'); if (p) p.scrollTo({ left: i * p.clientWidth, behavior: 'smooth' }); nowMark(); haptic(6); }
+    function nowMark() { document.querySelectorAll('#page-now .nw-tabs button').forEach((b, j) => b.classList.toggle('on', j === NOW.pg)); document.querySelectorAll('#page-now .nw-dots i').forEach((b, j) => b.classList.toggle('on', j === NOW.pg)); }
+    window.addEventListener('resize', () => { const p = document.getElementById('nwPages'); if (p) p.scrollLeft = NOW.pg * p.clientWidth; });
+
+    // 01 STORE
+    function nowP1(C) {
+      const acP = C.need ? C.acT / C.need * 100 : null, fcP = C.fc != null && C.need ? C.fc / C.need * 100 : null, cur = C.Q.find(q => q.st === 'cur') || C.Q[0];
+      const F = (C.d.focus || []).map(f => {
+        const t = Number(f.target) || 0, cc = Number(f.count) || 0, b = Number(f.base) || 0, projB = C.dataDay ? b / C.dataDay * C.D : b;
+        const rem = t > 0 ? Math.max(0, Math.ceil(t / 100 * projB - cc - 1e-9)) : 0, per = rem ? Math.ceil(rem / C.left) : 0, done = nwFocusToday(C.feed.store.ft, f.name);
+        const fd = ((C.d.daily || {}).focus || {})[f.name];
+        return { f, t, cc, b, rem, per, done, ok: t > 0 && b > 0 ? done >= per : null, mon: Number(f.currentPer) || 0, kpi: f.kpi !== false, fd: fd ? fd.c : [] };
+      });
+      const fail = F.filter(x => x.ok === false).sort((a, b) => (b.per - b.done) - (a.per - a.done));
+      const days = []; for (let i = 0; i < C.D; i++) days.push(i < C.td - 1 ? (C.daily[i] || 0) : i === C.td - 1 ? C.acT : null);
+      return `<div class="p1-top">
+        <div class="hud p1-sales">
+          <div style="display:flex;flex-direction:column;gap:8px;justify-content:space-between;min-width:0">
+            <div class="lab">TODAY SALES · <span class="th">ยอดวันนี้ (Check List)</span>${nwPF(C.need ? C.acT >= C.need : null)}</div>
+            <div><div class="dg" style="font-size:clamp(34px,5vw,56px)">${nwN(C.acT)}</div><div class="lab" style="margin-top:4px">NEED TODAY · <span class="th">เป้าวันนี้</span><b style="font-size:13px">${nwN(C.need)}</b></div></div>
+            <div><div class="bar"><i style="width:${Math.min(100, acP || 0)}%"></i>${C.open ? `<u style="left:${Math.min(100, C.el / (C.c - C.o) * 100)}%"></u>` : ''}</div><div class="lab" style="margin-top:4px">AC ${nwP(acP)}<span>เส้นขาว = เวลาที่ผ่านไป</span></div></div>
+            <div class="kv" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+              <div><small>AC TODAY</small><b class="${acP >= 100 ? 'y' : ''}">${nwP(acP)}</b></div>
+              <div><small>FC TODAY</small><b class="${fcP >= 100 ? 'y' : 'r'}">${fcP == null ? '--' : nwP(fcP)}</b></div>
+              <div><small>FC ฿</small><b>${C.fc == null ? '--' : nwK(C.fc)}</b></div>
+              <div><small>UNIT TODAY</small><b>${nwN(C.feed.store.u)}</b></div>
+              <div><small>FOCUS PCS</small><b>${nwN(C.feed.store.f)}</b></div>
+              <div><small>SHOP LEFT</small><b>${C.open ? (C.c - C.o - C.el).toFixed(1) + 'H' : '--'}</b></div>
+            </div>
+          </div>
+          <div class="p1-chart" style="display:flex;flex-direction:column;gap:4px;min-width:0"><div class="lab">DAILY · ยอดรายวัน<b>— — NEED ${nwK(C.need)}</b></div>
+            <div style="flex:1;min-height:110px">${nwBars(days, C.D, 150, C.need, v => v >= C.need)}</div><div class="lab"><span>01</span><span>10</span><span>20</span><span>${C.D}</span></div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">${nwRing(C.Q, 150, nwP(cur.p * 100), 'Q' + (C.Q.indexOf(cur) + 1) + ' · ' + nwK(cur.ach))}
+            <div class="lab" style="gap:8px">${C.Q.map((q, i) => `<span style="color:${q.st === 'cur' ? '#FFD600' : ''}">Q${i + 1} ${q.st === 'next' ? '--' : nwP(q.p * 100)}</span>`).join('')}</div></div>
+        </div>
+        <div class="hud o" style="display:flex;flex-direction:column;gap:6px;min-height:0">
+          <div class="lab" style="color:#FF9F0A">⚠ FOCUS · <span class="th">งานโฟกัสที่ยังไม่ผ่านวันนี้</span> ${fail.length}<span>TODAY / NEED</span></div>
+          ${fail.length ? fail.map(x => `<div class="ls-r"><span class="nm">${nwE(x.f.name)}</span><div class="bar" style="height:5px"><i class="o" style="width:${Math.min(100, x.per ? x.done / x.per * 100 : 0)}%"></i></div><span class="v">${x.done}/${x.per} ชิ้น</span><span class="dg" style="font-size:15px;text-align:right">−${Math.max(0, x.per - x.done)}</span></div>`).join('')
+            : '<div class="empty" style="color:#FFD600">✓ ทุกงานโฟกัสถึงเป้าวันนี้แล้ว</div>'}
+        </div></div>
+        <div class="p1-focus">${F.map(x => `<div class="hud fc ${x.ok == null ? 'dim' : x.ok ? '' : 'o'}">
+          <div class="lab"><span style="color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nwE(x.f.name)}${x.kpi ? ' <b>KPI</b>' : ''}</span>${nwPF(x.ok, x.ok == null ? 'N/A' : null)}</div>
+          <div style="display:flex;align-items:flex-end;gap:8px"><div class="${x.ok ? 'dg' : 'dw'}" style="font-size:26px">${x.done}<small style="font-size:12px;color:#A08A80">/${x.per}</small></div><div style="flex:1;height:32px">${nwBars(x.fd.slice(0, C.td), C.D, 32)}</div></div>
+          <div class="seg10">${Array.from({ length: 10 }, (_, j) => `<i class="${x.per && j < Math.round(Math.min(1, x.done / x.per) * 10) ? 'on' : x.ok && !x.per ? 'on' : ''}"></i>`).join('')}</div>
+          <div class="lab"><span>MONTH ${nwP(x.mon)} · TGT ${x.t || '--'}%</span><b>${x.rem ? 'ขาด ' + x.rem : x.t ? '✓' : ''}</b></div></div>`).join('')}</div>`;
+    }
+
+    // 02 STAFF (เฉพาะคนที่ลงตารางกะ)
+    function nowStaffRows(C) {
+      return (C.d.staffs || []).map(s => {
+        const names = [s.nickname, (C.d.codeNick || {})[s.id]].filter(Boolean), P = nowShiftOf(C, names);
+        if (!P) return null;
+        const duty = P.duty, offT = duty[C.td - 1] !== 1, wl = duty.slice(C.td - 1).filter(v => v === 1).length, wDone = duty.slice(0, C.td - 1).filter(v => v === 1).length, wAll = duty.filter(v => v === 1).length;
+        const r = (s.plus && s.plus.d && s.plus.d.r) || [], todayCo = C.dataDay >= C.td ? (r[C.td - 1] || 0) : 0, prior = (Number(s.achieveBaht) || 0) - todayCo;
+        const need = wl ? Math.max(0, (s.target - prior) / wl) : 0, e = nowEmpOf(C, names, P), tr = e ? e.tr : 0;
+        const Q = nwQ(C.D).map(([a, b]) => { const wd = duty.slice(a - 1, b).filter(v => v === 1).length; let ach = 0; for (let i = a; i <= b; i++) ach += i < C.td ? (r[i - 1] || 0) : i === C.td ? Math.max(tr, todayCo) : 0;
+          const tg = wAll ? s.target * wd / wAll : 0; return { p: tg ? ach / tg : 0, st: b < C.td ? 'done' : a <= C.td ? 'cur' : 'next', ach }; });
+        const K = (C.d.focus || []).filter(f => f.kpi !== false && Number(f.target) > 0).map(f => {
+          const p = (s.plus && s.plus.it && s.plus.it[f.name]) || { c: 0, b: 0 }, t = Number(f.target), projB = wDone ? p.b / wDone * wAll : p.b;
+          const rem = p.b > 0 ? Math.max(0, Math.ceil(t / 100 * projB - p.c - 1e-9)) : 0, per = rem && wl ? Math.ceil(rem / wl) : 0, done = e ? nwFocusToday(e.tft, f.name) : 0;
+          return { n: f.name, na: !(p.b > 0), per, done, ok: p.b > 0 ? done >= per : null };
+        });
+        return { s, P, offT, wl, wAll, need, tr, e, Q, K, prior, kpiOk: K.filter(k => k.ok === true).length, kpiN: K.filter(k => !k.na).length };
+      }).filter(Boolean).sort((a, b) => (a.offT - b.offT) || (b.need - a.need));
+    }
+    function nowStrip(duty, td) { return `<div class="strip" style="grid-template-columns:repeat(${duty.length},1fr)">${duty.map((v, i) => `<i class="${v === 1 ? (i < td - 1 ? 'w' : '') : v === 0 ? 'f' : 'n'}${i === td - 1 ? ' t' : ''}" style="${v === 1 && i >= td - 1 ? '' : ''}"></i>`).join('')}</div>`; }
+    function nowP2(C) {
+      const L = nowStaffRows(C);
+      if (!L.length) return '<div class="empty">ยังไม่พบพนักงานในตารางกะเดือนนี้ (ชื่อในตารางกะต้องตรงกับชื่อเล่นใน DATA TARGET STAFF)</div>';
+      return `<div class="lab" style="padding:0 2px">NEED/DAY = (TARGET − ยอดก่อนวันนี้) ÷ วันทำงานที่เหลือตามตารางกะ · วันหยุดไม่มีเป้า<b>${L.filter(x => !x.offT).length} ON DUTY · ${L.filter(x => x.offT).length} OFF</b></div>
+        <div class="p2-grid">${L.map(x => { const s = x.s, ok = x.offT ? null : x.tr >= x.need, cur = x.Q.find(q => q.st === 'cur') || x.Q[0], diff = s.target - s.achieveBaht;
+          return `<div class="hud ${x.offT ? 'dim' : ok ? '' : 'o'}" style="display:flex;flex-direction:column;gap:6px">
+            <div class="lab"><span class="th" style="font-size:14px;color:#fff">${nwE(s.nickname)} <span style="font:400 9.5px var(--mono);color:#A08A80">${nwE(s.role)} · ${nwE(x.P.sh[x.td - 1] || 'OFF')}</span></span>${x.offT ? nwPF(null, 'OFF TODAY') : nwPF(ok)}</div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center">
+              <div style="min-width:0"><div class="lab">NEED / DAY · <span class="th">ต้องขายวันละ</span></div><div class="dg" style="font-size:clamp(28px,3.4vw,40px)">${x.wl ? nwN(x.need) : '--'}</div>
+                <div class="lab" style="margin-top:3px">TODAY ${nwN(x.tr)}<b>${x.offT ? 'วันนี้หยุด' : nwP(x.need ? x.tr / x.need * 100 : null)}</b></div><div class="bar"><i style="width:${x.need ? Math.min(100, x.tr / x.need * 100) : 0}%"></i></div></div>
+              ${nwRing(x.Q, 96, nwP(cur.p * 100), 'Q' + (x.Q.indexOf(cur) + 1))}</div>
+            <div><div class="lab">SHIFT · <span class="th">ทำงานเหลือ ${x.wl} วัน (ทั้งเดือน ${x.wAll})</span><span>■ ทำแล้ว ▫ หยุด ▪ เหลือ</span></div>${nowStrip(x.P.duty, C.td)}</div>
+            <div class="kv" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><small>ACH</small><b>${nwP(Number(s.achievePer))}</b></div><div><small>FCST</small><b class="${Number(s.forecastPer) >= 100 ? 'y' : 'r'}">${nwP(Number(s.forecastPer))}</b></div><div><small>TARGET</small><b>${nwK(s.target)}</b></div><div><small>DIFF</small><b class="${diff > 0 ? 'r' : 'y'}">${diff > 0 ? '−' : '+'}${nwK(Math.abs(diff))}</b></div></div>
+            <div class="lab">FOCUS · TODAY / NEED<b>KPI ${x.kpiOk}/${x.kpiN}</b></div>
+            <div class="chipg">${x.K.map(k => `<span class="${k.na ? 'na' : k.ok ? 'ok' : ''}" title="${nwE(k.n)}">${nwE(stShort ? stShort(k.n) : k.n)}<b>${k.na ? '--' : k.per ? k.done + '/' + k.per : '✓'}</b></span>`).join('')}</div>
+          </div>`; }).join('')}</div>`;
+    }
+
+    // 03 BRAND
+    function nowP3(C) {
+      const out = [];
+      [['phone', C.d.brandPhone, ''], ['tablet', C.d.brandTablet, 'TAB']].forEach(([dt, M, tag]) => Object.keys(M || {}).forEach(bn => { const b = M[bn]; if (!(b && b.b > 0)) return; out.push({ dt, bn, b, tag, T: brandTarget(dt, bn) }); }));
+      if (!out.length) return '<div class="empty">ยังไม่มีข้อมูลแบรนด์</div>';
+      return `<div class="lab" style="padding:0 2px">NEED/DAY = (TARGET − ยอดถึงรอบซิงค์) ÷ วันที่เหลือ · เป้าแบรนด์ = เฉลี่ยจาก Ranking<b>${brandRankState === 'ok' ? 'RANKING OK' : 'RANKING ' + brandRankState.toUpperCase()}</b></div>
+        <div class="p2-grid">${out.sort((a, b) => b.b.b - a.b.b).map(o => {
+          const b = o.b, tR = o.T ? o.T.rev : 0, tU = o.T ? o.T.unit : 0, need = tR ? Math.max(0, (tR - b.b) / C.left) : 0, needU = tU ? Math.max(0, (tU - b.u) / C.left) : 0;
+          const td = !o.tag ? (C.feed.brandToday || {})[o.bn] : null, tr = td ? td.r : 0, ok = tR ? tr >= need : null, ach = tR ? b.b / tR : 0;
+          const Q = nwQ(C.D).map(([a, z], i, arr) => { const c0 = tR * (a - 1) / C.D, tg = tR * (z - a + 1) / C.D; return { p: tg ? Math.max(0, Math.min(1, (b.b - c0) / tg)) : 0, st: z < C.td ? 'done' : a <= C.td ? 'cur' : 'next' }; });
+          const fb = C.d.fcBrand || {}, K = (C.d.focus || []).filter(f => f.kpi !== false && Number(f.target) > 0).map(f => {
+            const rows = (fb[f.name] || {}).rows || [], r = rows.find(x => String(x.brand).toUpperCase() === o.bn) || null, t = Number(f.target);
+            if (!r || !(r.base > 0)) return { n: f.name, na: true };
+            const rem = Math.max(0, Math.ceil(t / 100 * (r.base / C.dataDay * C.D) - r.count - 1e-9)); return { n: f.name, per: rem ? Math.ceil(rem / C.left) : 0, ok: !rem };
+          });
+          const fc = tR ? b.b / C.dataDay * C.D / tR * 100 : null;
+          return `<div class="hud ${ok === false ? 'o' : ''}" style="display:flex;flex-direction:column;gap:6px">
+            <div class="lab"><span style="font:900 16px var(--dot);color:#fff;letter-spacing:1px">${nwE(o.bn === 'APPLE' ? (o.dt === 'tablet' ? 'iPad' : 'iPhone') : o.bn)} ${o.tag ? '<b>TAB</b>' : ''} <span style="font:400 9.5px var(--mono);color:#A08A80">${nwN(b.u)}U</span></span>${tR ? nwPF(o.tag ? null : ok, o.tag ? 'NO LIVE' : null) : nwPF(null, 'NO TGT')}</div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center">
+              <div style="min-width:0"><div class="lab">NEED / DAY · <span class="th">ต้องขายวันละ</span></div><div class="dg" style="font-size:clamp(26px,3.2vw,38px)">${tR ? nwN(need) : '--'}</div>
+                <div class="lab" style="margin-top:3px">${o.tag ? 'TODAY --' : 'TODAY ' + nwN(tr) + ' · ' + (td ? td.u : 0) + 'U'}<b>${tU ? 'วันละ ' + needU.toFixed(1) + ' เครื่อง' : ''}</b></div><div class="bar"><i style="width:${need ? Math.min(100, tr / need * 100) : 0}%"></i></div></div>
+              ${nwRing(Q, 92, nwP(ach * 100), 'MONTH')}</div>
+            <div class="kv" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><small>ACH</small><b>${tR ? nwP(ach * 100) : '--'}</b></div><div><small>FCST</small><b class="${fc >= 100 ? 'y' : 'r'}">${nwP(fc)}</b></div><div><small>TARGET</small><b>${tR ? nwK(tR) : '--'}</b></div><div><small>DIFF</small><b class="${tR - b.b > 0 ? 'r' : 'y'}">${tR ? (tR - b.b > 0 ? '−' : '+') + nwK(Math.abs(tR - b.b)) : '--'}</b></div></div>
+            <div class="lab">FOCUS · NEED/DAY<b>MOM ${nwE(b.momRev || '--')}</b></div>
+            <div class="chipg">${K.map(k => `<span class="${k.na ? 'na' : k.ok ? 'ok' : ''}" title="${nwE(k.n)}">${nwE(stShort ? stShort(k.n) : k.n)}<b>${k.na ? '--' : k.ok ? '✓' : k.per + '/D'}</b></span>`).join('')}</div>
+          </div>`; }).join('')}</div>`;
+    }
+
+    // 04 WHO SOLD (Check List · ชื่อตามล็อกอิน)
+    function nowP4(C) {
+      const L = C.feed.list || [], pc = C.d.pc || {};
+      if (!L.length) return '<div class="empty">ยังไม่มีรายการใน Check List เดือนนี้</div>';
+      const bt = {}; L.forEach(e => Object.keys(e.br).forEach(b => { bt[b] = (bt[b] || 0) + e.br[b].u; }));
+      const B = Object.keys(bt).sort((a, b) => bt[b] - bt[a]).slice(0, 7), FA = C.feed.focusAll || {}, FF = Object.keys(FA).sort((a, b) => FA[b] - FA[a]).slice(0, 8);
+      const own = e => { const k = String(e.emp).trim().toUpperCase(); return Object.prototype.hasOwnProperty.call(pc, k) ? (pc[k] || '?') : ''; };
+      let help = 0, helpR = 0; const log = [];
+      L.forEach(e => { const o = own(e); if (!o || o === '?') return; const ex = Object.keys(e.br).filter(b => !b.includes(o)); if (!ex.length) return;
+        ex.forEach(b => { help += e.br[b].u; helpR += e.br[b].r; }); log.push([e.emp, ex.map(b => b + ' ×' + e.br[b].u).join(' · ')]); });
+      const tf = L.reduce((a, e) => a + e.f, 0), tu = L.reduce((a, e) => a + e.u, 0), bare = L.reduce((a, e) => a + e.bare, 0), top = L[0];
+      const mx = Math.max(1, ...L.map(e => Math.max(...B.map(b => (e.br[b] || {}).u || 0), ...FF.map(f => e.ft[f] || 0))));
+      const cell = (v, h) => `<td style="background:${v ? `rgba(255,214,0,${.08 + v / mx * .55})` : 'transparent'};color:${v ? (v / mx > .5 ? '#1C1C1E' : '#fff') : '#4A3A34'};${h ? 'outline:1.5px solid #FF9F0A;outline-offset:-2px' : ''}">${v || '·'}</td>`;
+      const meNick = String((currentUser && (currentUser.nick || currentUser.name)) || '').toUpperCase();
+      return `<div class="p4-top">${[['PC ASSIST · ช่วยร้านขายแบรนด์อื่น', help, 'เครื่อง · ฿' + nwN(helpR)], ['FOCUS · งานโฟกัสรวม', tf, 'ชิ้น · ' + L.length + ' คน'], ['BARE · เครื่องเปล่า', bare, '/ ' + tu + ' · ' + (tu ? Math.round(bare / tu * 100) : 0) + '%'], ['TOP · ขายมากสุด', top.emp, top.u + ' เครื่อง · ' + top.f + ' ชิ้นงาน']].map(([l, v, s], i) => `<div class="hud ${i === 2 ? 'o' : ''}"><div class="lab">${l}</div><div class="dg" style="font-size:${i === 3 ? 22 : 30}px;margin:4px 0">${nwE(v)}</div><div class="lab">${s}</div></div>`).join('')}</div>
+        <div class="p4-main"><div class="hud p4-wrap" style="min-width:0"><div class="lab">MATRIX · <span class="th">ใครขายแบรนด์ไหน / ทำงานโฟกัสอะไร</span><span>■ เข้ม = มาก · กรอบส้ม = PC ช่วยร้าน</span></div>
+          <table class="mx"><tr class="h"><td style="text-align:left">LOGIN</td><td>UNIT</td>${B.map(b => `<td>${nwE(b)}</td>`).join('')}<td></td>${FF.map(f => `<td>${nwE(stShort ? stShort(f) : f)}</td>`).join('')}<td>BARE</td><td>ATT</td></tr>
+          ${L.map(e => { const o = own(e); return `<tr style="${String(e.emp).toUpperCase() === meNick ? 'box-shadow:inset 3px 0 0 #FFD600' : ''}"><td class="n">${nwE(e.emp)}<small class="${o ? 'pc' : ''}">${o ? 'PC ' + nwE(o) : 'STAFF'}</small></td><td class="dg" style="font-size:14px">${e.u}</td>
+            ${B.map(b => cell((e.br[b] || {}).u || 0, o && o !== '?' && (e.br[b] || {}).u && !b.includes(o))).join('')}<td></td>${FF.map(f => cell(e.ft[f] || 0)).join('')}<td class="r">${e.bare}</td><td class="dg" style="font-size:14px">${e.u ? (e.f / e.u).toFixed(1) : '--'}</td></tr>`; }).join('')}</table>
+          <div class="lab" style="margin-top:12px">DAILY · <span class="th">เครื่องที่ขายรายวัน (เหลือง = มีงานโฟกัส · เทา = เครื่องเปล่า)</span><b>D01 → D${C.D}</b></div>
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:3px 8px;margin-top:5px;align-items:center">${L.map(e => `<span style="font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nwE(e.emp)}</span><div style="display:grid;grid-template-columns:repeat(${C.D},1fr);gap:2px">${Array.from({ length: C.D }, (_, i) => { const u = e.du[i] || 0, bb = e.db[i] || 0;
+            return `<i style="height:14px;display:flex;flex-direction:column-reverse;gap:1px;border:1px solid rgba(255,214,0,${i === C.td - 1 ? .7 : .12})">${Array.from({ length: Math.min(u, 6) }, (_, k) => `<b style="flex:1;background:${k < bb ? '#6B5248' : '#FFD600'}"></b>`).join('')}</i>`; }).join('')}</div>`).join('')}</div></div>
+          <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+            <div class="hud"><div class="lab">BRAND MIX · ทั้งร้าน</div>${B.map(b => `<div class="ls-r" style="grid-template-columns:70px 1fr 28px;margin-top:5px"><span class="nm">${nwE(b)}</span><div class="bar"><i style="width:${bt[b] / bt[B[0]] * 100}%"></i></div><span class="dg" style="font-size:13px;text-align:right">${bt[b]}</span></div>`).join('')}</div>
+            <div class="hud o" style="flex:1"><div class="lab" style="color:#FF9F0A">PC ASSIST LOG · ช่วยร้าน</div>${log.length ? log.map(([n, s]) => `<div style="display:flex;justify-content:space-between;gap:8px;font:400 11px var(--mono);margin-top:6px;border-bottom:1px dashed rgba(255,159,10,.25);padding-bottom:4px"><span style="font-family:'IBM Plex Sans Thai';color:#fff">${nwE(n)}</span><span style="color:#FFD600;text-align:right">${nwE(s)}</span></div>`).join('') : '<div class="empty">ยังไม่มี</div>'}</div>
+          </div></div>`;
     }
 
     // 📸 พอดีจอเดียว: หา zoom ที่ใหญ่ที่สุดที่เนื้อหาทั้งหมดอยู่ในกรอบ (ไม่ต้องเลื่อน) · หมุนจอ/ย่อหน้าต่างแล้วคำนวณใหม่
