@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FFD600">
   <title>ตารางกะงาน 1326</title>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Doto:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     :root {
       --yellow: #FFD600; --ink: #1C1C1E; --ink-2: #2C2C2E; --gray-1: #8E8E93; --gray-2: #AEAEB2; --gray-5: #E5E5EA; --gray-6: #F2F2F7;
@@ -429,6 +429,165 @@
     @media (min-width: 1000px) and (orientation: landscape) { .copy-panel { order: 0; } }
     @media (min-width: 1000px) and (orientation: landscape) { .colL, .colR { display: flex; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    /* ===================== 🥤 ธีมโคล่า + 2 หน้า (ปฏิทิน / กะงาน + LINE) ===================== */
+    body { color: #F5EDE8; background: radial-gradient(70% 50% at 85% 0%, #3d170a 0%, rgba(61,23,10,0) 60%), radial-gradient(60% 45% at 0% 100%, #2a0e05 0%, rgba(42,14,5,0) 70%), #160703 !important; background-attachment: fixed !important;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .wrap { max-width: 1400px !important; display: flex !important; flex-direction: column; gap: 12px; }
+    .topnav { background: rgba(0,0,0,.35); border-color: rgba(255,255,255,.08); }
+    .topnav button { color: #CDB8AE; } .topnav button.on { background: #FFD600; color: #1C1C1E; }
+    .pgtop { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .pgtop .head { text-align: left; margin: 0; flex: 1; min-width: 200px; }
+    .pgtop .head h1 { margin: 6px 0 0; font-size: 1.5rem; color: #fff; }
+    .pgtop .head p { color: #CDB8AE; }
+    .eyebrow { background: rgba(255,214,0,.12); color: #FFD600; } .eyebrow::before { background: #FFD600; box-shadow: 0 0 0 3px rgba(255,214,0,.2); }
+    .pseg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.35); }
+    .pseg button { padding: 9px 16px; border-radius: 10px; background: transparent; color: #CDB8AE; font-weight: 800; font-size: .82rem; }
+    .pseg button.on { background: #FFD600; color: #1C1C1E; }
+    .pgs { display: flex; overflow-x: auto; overflow-y: visible; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; gap: 0; align-items: flex-start; }
+    .pgs::-webkit-scrollbar { display: none; }
+    .pg { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; gap: 12px; padding: 2px; }
+    .sys-navrow { width: 100%; max-width: 620px; }
+    .pgs { transition: height .3s; }
+    body:not(.on-p2) #pg2, body.on-p2 #pg1 { max-height: 70vh; overflow: hidden; }
+    @media (min-width: 700px) { .day2 { min-height: 0; height: clamp(78px, calc((100vh - 360px) / 6), 120px); } }
+    .ss-warn button { background: transparent !important; box-shadow: inset 0 0 0 1.5px #FF9F0A; color: #FFB86B !important; }
+    .pdots { display: flex; gap: 7px; justify-content: center; }
+    .pdots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); transition: width .25s; } .pdots i.on { width: 22px; border-radius: 4px; background: #FFD600; }
+    /* กล่องทรงเดียวกับการ์ดงานโฟกัส: มุมตัด · มีแต่ขอบสี · ข้างในเป็นพื้นโคล่า */
+    .ob { --c: #4A2E24; --cut: 14px; position: relative; padding: 1.5px; background: var(--c);
+      clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+    .ob > .in, .ob.dh-d, .ob.dh-k { background-clip: padding-box; }
+    .ob > .in { height: 100%; background: #1A0905; clip-path: polygon(calc(var(--cut) - 1px) 0, 100% 0, 100% calc(100% - var(--cut) + 1px), calc(100% - var(--cut) + 1px) 100%, 0 100%, 0 calc(var(--cut) - 1px)); }
+    .ob.y { --c: #FFD600; } .ob.o { --c: #FF9F0A; }
+    .panel, .sstrip { background: rgba(26,9,5,.82) !important; border: 1.5px solid #4A2E24 !important; box-shadow: none !important; border-radius: 4px 18px 4px 18px !important; }
+    .card { background: rgba(26,9,5,.82) !important; border: 1.5px solid #4A2E24 !important; box-shadow: none !important; color: #F5EDE8; border-radius: 4px 18px 4px 18px !important; }
+    .ph span { color: #A08A80; }
+    .mnav button { background: #FFD600; color: #1C1C1E; font-weight: 900; } .cal-month { color: #fff; }
+    .chip-btn { background: transparent; color: #FFD600; box-shadow: inset 0 0 0 1.5px #FFD600; }
+    /* ปฏิทิน */
+    .calp .cal-grid { gap: 8px; text-align: left; }
+    .calp .dow { text-align: center; color: #A08A80; font-size: .72rem; } .calp .dow:first-child { color: #FF9F0A; }
+    .day2 { cursor: pointer; min-height: 92px; transition: transform .3s var(--spring); }
+    .day2:active { transform: scale(.95); }
+    .day2 .in { padding: 8px 9px; display: flex; flex-direction: column; gap: 5px; }
+    .day2 .dn { display: flex; justify-content: space-between; align-items: center; font-family: var(--f-num); font-weight: 800; font-size: 1.05rem; color: #fff; }
+    .day2 .dn em { font-style: normal; font-size: .62rem; font-weight: 800; color: #FF9F0A; }
+    .day2.y .dn { color: #FFD600; }
+    .day2 .dr { display: grid; grid-template-columns: 28px 1fr auto; align-items: baseline; gap: 4px; font-size: .66rem; color: #A08A80; font-weight: 800; }
+    .day2 .dr i { font-style: normal; } .day2 .dr b { font-family: var(--f-num); font-size: .92rem; color: #fff; }
+    .day2 .dr span { color: #FF9F8A; white-space: nowrap; } .day2 .dr span.ok { color: #FFD600; }
+    .day2 .dr.none { display: block; color: #6B5248; }
+    .day2.sel { --c: #fff; } .day2.sel .in { background: #2A140C; }
+    .day2.past { opacity: .5; } .day2.past.sel { opacity: 1; }
+    .legend { flex-wrap: wrap; color: #A08A80 !important; gap: 6px 14px; }
+    .legend i { border-radius: 2px !important; background: none !important; width: 10px !important; height: 10px !important; vertical-align: -1px; }
+    .legend .lg-t { box-shadow: inset 0 0 0 1.5px #FFD600; } .legend .lg-s { box-shadow: inset 0 0 0 1.5px #fff; } .legend .lg-l { box-shadow: inset 0 0 0 1.5px #FF9F0A; }
+    .legend .lg-r::before { content: '📝'; font-size: 9px; } .legend b { color: #FFD600; }
+    .sstrip .ss-k small { color: #A08A80; }
+    /* หน้า 2 */
+    .dayhead { display: flex; gap: 8px; align-items: stretch; }
+    .dayhead .ob { padding: 8px 14px; background: #1A0905; box-shadow: inset 0 0 0 1.5px var(--c); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+    .dayhead small { display: block; font-size: .66rem; color: #A08A80; font-weight: 800; } .dayhead b { font-family: var(--f-num); font-size: 1.25rem; color: #fff; } .dayhead .y { color: #FFD600; }
+    .dayhead .dh-d { flex: 1.2; } .dayhead .dh-d.y b { color: #FFD600; } .dayhead .dh-k { flex: 1; }
+    .dh-arr { width: 44px; flex-shrink: 0; border-radius: 12px; background: #FFD600; color: #1C1C1E; font: 900 22px/1 Arial, sans-serif; } .dh-arr:disabled { opacity: .25; }
+    .p2grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+    .p2l { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    @media (min-width: 1000px) { .p2grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .copy-panel { position: sticky; top: 76px; } }
+    .tl-h, .tl-r { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; align-items: center; }
+    .tl-h { margin-bottom: 4px; } .tl-h .tl-t { height: 16px; }
+    .tl-h span { position: absolute; transform: translateX(-50%); font-family: var(--f-num); font-size: .64rem; color: #A08A80; font-weight: 700; }
+    .tl-t { position: relative; height: 26px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px calc(100% / 13)); }
+    .tl-n { font-size: .8rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+    .tl-n small { margin-left: 5px; font-size: .6rem; color: #A08A80; font-weight: 800; }
+    .tl-b { position: absolute; top: 2px; bottom: 2px; border-radius: 6px; background: #FFD600; color: #1C1C1E; font-style: normal; font-family: var(--f-num); font-weight: 800; font-size: .7rem; display: flex; align-items: center; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+    .tl-b.pc { background: #fff; }
+    .tl-x { display: flex; align-items: center; height: 100%; font-size: .74rem; font-weight: 800; color: #FF9F8A; padding-left: 4px; } .tl-x.on { color: #FFD600; }
+    .tl-s { display: flex; justify-content: space-between; margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.07); font-size: .78rem; font-weight: 900; color: #CDB8AE; }
+    .tl-s span { font-size: .7rem; color: #A08A80; } .tl-h + .tl-s { border-top: 0; margin-top: 2px; }
+    .copy-text { background: #0F0604 !important; border-color: #4A2E24 !important; color: #F5EDE8 !important; }
+    .btn-line { width: 100%; margin-top: 10px; height: 44px; border-radius: 12px; background: #06C755; color: #fff; font-weight: 900; font-size: .9rem; }
+    /* รายชื่อคนบนพื้นเข้ม */
+    .card .ph b { color: #FFD600; }
+    .sum button { background: transparent !important; color: #F5EDE8 !important; box-shadow: inset 0 0 0 1.5px #4A2E24; }
+    .sum button.on { box-shadow: inset 0 0 0 1.5px #FFD600 !important; }
+    .sum .s-on b { color: #FFD600 !important; } .sum .s-off b { color: #fff !important; } .sum .s-lv b { color: #FF9F8A !important; }
+    .grp h4 { color: #F5EDE8 !important; } .grp h4 .cnt { background: rgba(255,255,255,.08) !important; color: #CDB8AE !important; }
+    .pp { background: rgba(255,255,255,.04) !important; box-shadow: inset 0 0 0 1px #3A2620; color: #F5EDE8; }
+    .pp.on .av { background: #FFD600 !important; color: #1C1C1E !important; } .pp.pc .av { background: #fff !important; color: #1C1C1E !important; }
+    .rep { background: rgba(255,159,10,.1) !important; } .rep .n { color: #FFB86B !important; }
+    .act { background: rgba(255,255,255,.04) !important; color: #F5EDE8 !important; box-shadow: inset 0 0 0 1.5px #4A2E24 !important; }
+    .act small { color: #A08A80 !important; }
+    @media (max-width: 640px) {
+      .pgtop .head h1 { font-size: 1.2rem; } .pseg { width: 100%; } .pseg button { flex: 1; padding: 8px 6px; }
+      .calp { padding: 10px !important; } .calp .cal-grid { gap: 4px; }
+      .day2 { min-height: 74px; --cut: 9px; } .day2 .in { padding: 4px 5px; gap: 1px; }
+      .day2 .dn { font-size: .82rem; } .day2 .dn em { font-size: .55rem; }
+      .day2 .dr { grid-template-columns: 1fr; gap: 0; font-size: .56rem; } .day2 .dr i { display: none; }
+      .day2 .dr b { font-size: .74rem; } .day2 .dr b::before { content: attr(data-k); }
+      .day2 .dr span { font-size: .56rem; }
+      .dayhead { flex-wrap: wrap; } .dayhead .dh-d { flex: 1 1 calc(100% - 104px); order: 1; } .dh-arr { order: 0; height: 52px; } .dayhead .dh-arr:last-child { order: 2; } .dayhead .dh-k { order: 3; flex: 1 1 40%; }
+      .tl-h, .tl-r { grid-template-columns: 78px minmax(0, 1fr); gap: 4px; } .tl-n small { display: block; margin: 0; }
+    }
+    /* ===================== 🛸 SCI-FI HUD (ทับธีมโคล่า) ===================== */
+    :root { --dot: 'Doto', 'Share Tech Mono', ui-monospace, monospace; --mono: 'Share Tech Mono', ui-monospace, 'DejaVu Sans Mono', monospace; --yd: rgba(255,214,0,.32); }
+    body { background:
+        linear-gradient(rgba(255,214,0,.035) 1px, transparent 1px) 0 0 / 100% 26px,
+        linear-gradient(90deg, rgba(255,214,0,.035) 1px, transparent 1px) 0 0 / 26px 100%,
+        radial-gradient(70% 50% at 85% 0%, #3d170a 0%, rgba(61,23,10,0) 60%), radial-gradient(60% 45% at 0% 100%, #2a0e05 0%, rgba(42,14,5,0) 70%), #120502 !important; }
+    body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 999; background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px); }
+    .eyebrow { font-family: var(--mono); letter-spacing: 2px; border-radius: 0; background: transparent; box-shadow: inset 0 0 0 1px var(--yd); }
+    .pgtop .head h1 { font-family: var(--mono); letter-spacing: 1px; text-transform: uppercase; color: #FFD600; text-shadow: 0 0 14px rgba(255,214,0,.45); }
+    .pgtop .head h1::after { content: ' // SHIFT GRID'; font-size: .55em; color: #A08A80; letter-spacing: 2px; text-shadow: none; }
+    .topnav, .pseg { border-radius: 0 !important; background: rgba(0,0,0,.4) !important; box-shadow: inset 0 0 0 1px var(--yd) !important; }
+    .topnav button, .pseg button { border-radius: 0 !important; font-family: var(--mono); letter-spacing: 1px; }
+    .topnav button.on, .pseg button.on { background: rgba(255,214,0,.14) !important; color: #FFD600 !important; box-shadow: inset 0 0 0 1px #FFD600, 0 0 12px rgba(255,214,0,.25) !important; }
+    /* แผงแบบ HUD: เส้นบาง + มุมเหลือง */
+    .panel, .sstrip, .card { position: relative; border-radius: 0 !important; border: 1px solid var(--yd) !important; background: linear-gradient(180deg, rgba(255,214,0,.045), rgba(0,0,0,.35)) !important;
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+    .panel::before, .sstrip::before, .card::before, .panel::after, .sstrip::after, .card::after { content: ''; position: absolute; width: 16px; height: 16px; border: 2px solid #FFD600; pointer-events: none; }
+    .panel::before, .sstrip::before, .card::before { top: 4px; left: 4px; border-right: 0; border-bottom: 0; }
+    .panel::after, .sstrip::after, .card::after { bottom: 4px; right: 4px; border-left: 0; border-top: 0; }
+    .ph b, .card .ph b { font-family: var(--mono) !important; letter-spacing: 1.5px; text-transform: uppercase; color: #FFD600 !important; }
+    .ph span, .legend { font-family: var(--mono); letter-spacing: .5px; }
+    .cal-month { font-family: var(--mono); letter-spacing: 2px; color: #FFD600 !important; text-shadow: 0 0 10px rgba(255,214,0,.4); }
+    .mnav button, .dh-arr { border-radius: 0 !important; background: transparent !important; color: #FFD600 !important; box-shadow: inset 0 0 0 1px #FFD600; }
+    .chip-btn { border-radius: 0 !important; font-family: var(--mono); letter-spacing: 1px; }
+    .calp .dow { font-family: var(--mono); letter-spacing: 2px; font-size: .7rem; }
+    /* สรุปวันนี้ */
+    .ss-k small { font-family: var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+    .ss-k b { font-family: var(--dot) !important; font-weight: 900; color: #FFD600 !important; text-shadow: 0 0 10px rgba(255,214,0,.5); font-size: 2rem !important; }
+    .ss-warn button { border-radius: 0 !important; font-family: var(--mono); }
+    /* ช่องวัน */
+    .day2 { --c: rgba(255,214,0,.22); --cut: 10px; }
+    .day2 > .in { background: linear-gradient(180deg, rgba(255,214,0,.05), rgba(255,214,0,0) 60%), #0E0402 !important; }
+    .day2.y { --c: #FFD600; } .day2.y > .in { background: linear-gradient(180deg, rgba(255,214,0,.18), rgba(255,214,0,0) 70%), #0E0402 !important; box-shadow: inset 0 0 18px rgba(255,214,0,.18); }
+    .day2.o { --c: #FF9F0A; } .day2.sel { --c: #fff; }
+    .day2 .dn { font-family: var(--dot); font-weight: 900; font-size: 1.35rem; letter-spacing: 1px; line-height: 1; }
+    .day2 .dn em { font-family: var(--mono); }
+    .day2.y .dn { text-shadow: 0 0 10px rgba(255,214,0,.7); }
+    .day2 .dr { font-family: var(--mono); letter-spacing: .5px; }
+    .day2 .dr b { font-family: var(--dot); font-weight: 900; font-size: 1rem; }
+    .day2 .dr span { font-family: var(--mono); }
+    .seg { display: flex; gap: 2px; margin-top: -1px; } .seg i { flex: 1; height: 4px; background: rgba(255,255,255,.08); }
+    .seg i.on { background: #FFD600; box-shadow: 0 0 4px rgba(255,214,0,.6); } .seg.pc i.on { background: #fff; box-shadow: 0 0 4px rgba(255,255,255,.5); }
+    .day2.past { opacity: .42; }
+    .day2.sel > .in { background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 70%), #0E0402 !important; }
+    .legend i { border-radius: 0 !important; }
+    /* หน้า 2 */
+    .dayhead .ob { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 1px var(--yd); }
+    .dayhead .ob.y { box-shadow: inset 0 0 0 1px #FFD600, inset 0 0 16px rgba(255,214,0,.15); }
+    .dayhead small { font-family: var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+    .dayhead b { font-family: var(--dot); font-weight: 900; font-size: 1.6rem; letter-spacing: 1px; } .dayhead b .y { text-shadow: 0 0 10px rgba(255,214,0,.6); }
+    .tl-h span { font-family: var(--mono); }
+    .tl-b { border-radius: 0; font-family: var(--mono); box-shadow: 0 0 10px rgba(255,214,0,.35); clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+    .tl-b.pc { box-shadow: 0 0 8px rgba(255,255,255,.25); }
+    .tl-x { font-family: var(--mono); letter-spacing: 1px; }
+    .tl-s { font-family: var(--mono); letter-spacing: 1.5px; text-transform: uppercase; border-top-style: dashed !important; }
+    .copy-text { border-radius: 0 !important; font-family: var(--mono) !important; box-shadow: inset 0 0 0 1px var(--yd); border: 0 !important; }
+    .btn-copy, .btn-line { border-radius: 0 !important; font-family: var(--mono); letter-spacing: 1px; }
+    .sum button, .pp, .act, .rep { border-radius: 0 !important; }
+    .sum b { font-family: var(--dot) !important; font-weight: 900; }
+    .pdots i { border-radius: 0 !important; height: 3px; width: 18px; } .pdots i.on { width: 34px; box-shadow: 0 0 6px #FFD600; }
   </style>
 </head>
 <body>
@@ -443,60 +602,53 @@
         <button onclick="openSummary()"><i>📊</i><span>สรุป</span></button>
       </nav>
     </div>
-    <div class="head rise">
-      <span class="eyebrow">SHIFT · ID1326</span>
-      <h1>ตารางกะงาน</h1>
-      <p id="sheet-month">&nbsp;</p>
+    <div class="pgtop rise">
+      <div class="head"><span class="eyebrow">SHIFT · ID1326</span><h1>ตารางกะงาน</h1><p id="sheet-month">&nbsp;</p></div>
+      <div class="pseg"><button class="on" onclick="pgGo(0)">📅 ปฏิทิน</button><button onclick="pgGo(1)">🕘 กะงาน + LINE</button></div>
     </div>
-
-    <!-- 📌 สรุปวันนี้ -->
-    <div class="sstrip rise" id="sstrip" style="animation-delay:.03s"></div>
-
-    <div class="colL">
-      <!-- ปฏิทิน -->
-      <div class="panel rise" style="animation-delay:.05s">
-        <div class="ph" style="margin-bottom:12px">
-          <div class="mnav"><button id="mPrev" onclick="goMonth(-1)" aria-label="เดือนก่อน">‹</button><div class="cal-month" id="cal-month">–</div><button id="mNext" onclick="goMonth(1)" aria-label="เดือนถัดไป">›</button></div>
-          <button class="chip-btn" onclick="goToday()">วันนี้</button>
+    <div class="pgs" id="pgs">
+      <!-- หน้า 1: ปฏิทิน -->
+      <section class="pg" id="pg1">
+        <div class="sstrip rise" id="sstrip" style="animation-delay:.03s"></div>
+        <div class="panel calp rise" style="animation-delay:.05s">
+          <div class="ph" style="margin-bottom:10px">
+            <div class="mnav"><button id="mPrev" onclick="goMonth(-1)" aria-label="เดือนก่อน">‹</button><div class="cal-month" id="cal-month">–</div><button id="mNext" onclick="goMonth(1)" aria-label="เดือนถัดไป">›</button></div>
+            <button class="chip-btn" onclick="goToday()">วันนี้</button>
+          </div>
+          <div id="planBar"></div>
+          <div class="cal-grid" id="cal-grid"><div style="grid-column:1/-1;padding:30px 0"><span class="loading" style="color:#aaa"><span class="sp"></span>กำลังโหลด</span></div></div>
+          <div class="legend"><span><i class="lg-t"></i>วันนี้</span><span><i class="lg-s"></i>วันที่เลือก</span><span><i class="lg-l"></i>พนักงานร้านน้อยกว่า <b id="minStaffTxt">3</b> คน</span><span><i class="lg-r"></i>มีคำร้อง</span><span>แตะวัน = ดูกะงานวันนั้น</span></div>
         </div>
-        <div id="planBar"></div>
-        <div class="cal-grid" id="cal-grid"><div style="grid-column:1/-1;padding:30px 0"><span class="loading" style="color:#aaa"><span class="sp"></span>กำลังโหลด</span></div></div>
-        <div class="legend"><span><i></i>มีคำร้องแจ้งลา</span><span><i class="lowi"></i>พนักงานร้านน้อยกว่า 3 คน</span></div>
-      </div>
-
-      <!-- ข้อความส่งงาน -->
-      <div class="panel rise copy-panel" style="animation-delay:.1s">
-        <div class="ph">
-          <b style="color:var(--yellow)">📋 ข้อความส่งงาน</b>
-          <button class="btn-copy" id="copyBtn" onclick="copyText()">คัดลอก</button>
+      </section>
+      <!-- หน้า 2: กะงาน + LINE -->
+      <section class="pg" id="pg2">
+        <div class="dayhead" id="dayhead"></div>
+        <div class="p2grid">
+          <div class="p2l">
+            <div class="panel rise">
+              <div class="ph"><b style="color:var(--yellow)">🕘 ตารางกะ</b><span>เหลือง = พนักงานร้าน · ขาว = PC</span></div>
+              <div id="tline"></div>
+            </div>
+            <div class="card rise" style="animation-delay:.08s">
+              <div class="ph"><b>👥 วันนี้ใครอยู่บ้าง</b><span id="day-label"></span></div>
+              <div class="sum" id="sum"></div>
+              <div id="people"><div style="text-align:center;padding:20px 0"><span class="loading"><span class="sp"></span>กำลังโหลดข้อมูล</span></div></div>
+              <div class="acts">
+                <button class="act act-rep" onclick="openModal()"><span class="act-ic">＋</span><span class="act-tx"><b>แจ้งคำร้อง</b><small>ลา · สาย · สลับกะ · นักขัต</small></span></button>
+                <button class="act act-sum" onclick="openSummary()"><span class="act-ic">📊</span><span class="act-tx"><b>สรุป</b><small>ใครใช้อะไรไปบ้าง</small></span></button>
+              </div>
+            </div>
+          </div>
+          <div class="panel rise copy-panel" style="animation-delay:.1s">
+            <div class="ph"><b style="color:var(--yellow)">💬 ข้อความ LINE</b><button class="btn-copy" id="copyBtn" onclick="copyText()">คัดลอก</button></div>
+            <pre class="copy-text" id="copyText"></pre>
+            <button class="btn-line" onclick="copyText()">คัดลอกข้อความ LINE</button>
+          </div>
         </div>
-        <pre class="copy-text" id="copyText"></pre>
-      </div>
+      </section>
     </div>
-
-    <div class="colR">
-      <!-- ใครมา / หยุด / ลา -->
-      <div class="card rise" style="animation-delay:.08s">
-        <div class="ph">
-          <b>👥 วันนี้ใครอยู่บ้าง</b>
-          <span id="day-label"></span>
-        </div>
-        <div class="sum" id="sum"></div>
-        <div id="people"><div style="text-align:center;padding:20px 0"><span class="loading"><span class="sp"></span>กำลังโหลดข้อมูล</span></div></div>
-        <div class="acts">
-          <button class="act act-rep" onclick="openModal()">
-            <span class="act-ic">＋</span>
-            <span class="act-tx"><b>แจ้งคำร้อง</b><small>ลา · สาย · สลับกะ · นักขัต</small></span>
-          </button>
-          <button class="act act-sum" onclick="openSummary()">
-            <span class="act-ic">📊</span>
-            <span class="act-tx"><b>สรุป</b><small>ใครใช้อะไรไปบ้าง</small></span>
-          </button>
-        </div>
-      </div>
-    </div>
+    <div class="pdots"><i class="on"></i><i></i></div>
   </div>
-
   <!-- ฟอร์มแจ้งคำร้อง -->
   <div class="sheet" id="formModal">
     <div class="bd" onclick="closeModal()"></div>
@@ -645,7 +797,67 @@
     }
     function goToday() { if (!DATA) return; if (!DATA.isCurrent) { VIEW_YM = DATA.curYm; selected = null; loadData(); } else selectDay(DATA.today); }
 
-    function renderAll() { renderCalendar(); renderPlanBar(); renderPeople(); renderCopy(); renderStrip(); }
+    function renderAll() { renderCalendar(); renderPlanBar(); renderPeople(); renderCopy(); renderStrip(); renderDayHead(); renderTimeline(); }
+    // ===== 📄 2 หน้า: ปฏิทิน / กะงาน + LINE (ปัดซ้าย-ขวา หรือกดปุ่ม) =====
+    function pgGo(i, smooth) {
+      const p = document.getElementById('pgs'); if (!p) return;
+      p.scrollTo({ left: i * p.clientWidth, behavior: smooth === false ? 'auto' : 'smooth' }); pgMark(i);
+      if (i === 1) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function pgMark(i) {
+      document.querySelectorAll('.pseg button').forEach((b, j) => b.classList.toggle('on', j === i));
+      document.querySelectorAll('.pdots i').forEach((b, j) => b.classList.toggle('on', j === i));
+      document.body.classList.toggle('on-p2', i === 1);
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const p = document.getElementById('pgs'); if (!p) return;
+      p.addEventListener('scroll', () => { clearTimeout(p._t); p._t = setTimeout(() => pgMark(Math.round(p.scrollLeft / Math.max(1, p.clientWidth))), 60); }, { passive: true });
+      window.addEventListener('resize', () => { const i = document.body.classList.contains('on-p2') ? 1 : 0; pgGo(i, false); });
+    });
+    // แยกนับ พนักงานร้าน / PC ของวันหนึ่ง
+    function dayCounts(d) {
+      const info = DATA.days[d]; if (!info || !info.values.some(Boolean)) return null;
+      const g = dayPeople(d), lvX = g.extra.length;
+      const cnt = (arr, pc) => arr.filter(x => !!x.isPC === pc).length;
+      const sTot = DATA.people.filter((p, i) => p.group !== 'PC' && classify(info.values[i])).length;
+      const pTot = DATA.people.filter((p, i) => p.group === 'PC' && classify(info.values[i])).length;
+      return { sOn: cnt(g.on, false), sOff: cnt(g.off, false) + cnt(g.lv, false), sTot, pOn: cnt(g.on, true), pOff: cnt(g.off, true) + cnt(g.lv, true), pTot, rep: (DATA.reports[d] || []).length, lvX };
+    }
+    function renderDayHead() {
+      const el = document.getElementById('dayhead'); if (!el || !DATA || !selected) return;
+      const c = dayCounts(selected) || { sOn: 0, sOff: 0, sTot: 0, pOn: 0, pOff: 0, pTot: 0 };
+      const dt = new Date(DATA.year, DATA.month - 1, selected), total = new Date(DATA.year, DATA.month, 0).getDate();
+      el.innerHTML = `<button class="dh-arr" onclick="stepDay(-1)" ${selected > 1 ? '' : 'disabled'} aria-label="วันก่อน">‹</button>
+        <div class="ob dh-d ${selected === DATA.today ? 'y' : ''}"><small>${selected === DATA.today ? 'วันนี้ · ' : ''}วัน${TH_DOW[dt.getDay()]}</small><b>${selected} ${TH_MONTHS[DATA.month - 1]}</b></div>
+        <div class="ob dh-k"><small>พนักงานร้าน · มา / หยุด</small><b><span class="y">${c.sOn}</span> / ${c.sOff}</b></div>
+        <div class="ob dh-k"><small>PC BRAND · มา / หยุด</small><b><span class="y">${c.pOn}</span> / ${c.pOff}</b></div>
+        <button class="dh-arr" onclick="stepDay(1)" ${selected < total ? '' : 'disabled'} aria-label="วันถัดไป">›</button>`;
+    }
+    function stepDay(d) { const total = new Date(DATA.year, DATA.month, 0).getDate(), n = selected + d; if (n < 1 || n > total) return; selected = n; filter = ''; try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} renderAll(); }
+    // แถบเวลากะ (10:00–22:00) · รูปแบบช่อง: 10-19 / 10:30-19:30 / 1030-1930
+    function shiftRange(v) {
+      const m = String(v || '').replace(/\s/g, '').match(/(\d{1,2})(?:[:.]?(\d{2}))?-(\d{1,2})(?:[:.]?(\d{2}))?/);
+      if (!m) return null;
+      const a = +m[1] + (+(m[2] || 0)) / 60, b = +m[3] + (+(m[4] || 0)) / 60;
+      return { a, b: b <= a ? b + 12 : b };
+    }
+    function renderTimeline() {
+      const el = document.getElementById('tline'); if (!el || !DATA || !selected) return;
+      const info = DATA.days[selected], H0 = 9.5, H1 = 22.5, W = H1 - H0, pos = h => ((h - H0) / W * 100).toFixed(2) + '%';
+      const g = dayPeople(selected), all = g.on.concat(g.off, g.lv);
+      const hrs = []; for (let h = 10; h <= 22; h++) hrs.push(h);
+      const row = it => {
+        const r = it.kind === 'on' ? shiftRange(it.label) : null;
+        return `<div class="tl-r"><div class="tl-n">${esc(it.name)}${it.isPC ? `<small>${esc(it.sub.replace(/^PC\s*/, ''))}</small>` : ''}</div>
+          <div class="tl-t">${r ? `<i class="tl-b ${it.isPC ? 'pc' : ''}" style="left:${pos(r.a)};width:calc(${pos(r.b)} - ${pos(r.a)})">${esc(it.label)}${it.rep ? ' · ' + esc(it.rep.type) : ''}</i>`
+            : it.kind === 'on' ? `<span class="tl-x on">${esc(it.label)}</span>` : `<span class="tl-x">${esc(it.label)}</span>`}</div></div>`;
+      };
+      const sec = (t, list) => `<div class="tl-s">${t}<span>มา ${list.filter(x => x.kind === 'on').length} · หยุด/ลา ${list.filter(x => x.kind !== 'on').length}</span></div>${list.map(row).join('') || '<div class="empty">ไม่มี</div>'}`;
+      const ord = l => l.filter(x => x.kind === 'on').sort((a, b) => ((shiftRange(a.label) || { a: 99 }).a - (shiftRange(b.label) || { a: 99 }).a)).concat(l.filter(x => x.kind !== 'on'));
+      el.innerHTML = !info || !info.values.some(Boolean) ? '<div class="empty" style="padding:20px 0;text-align:center">ยังไม่มีการลงกะวันนี้</div>'
+        : `<div class="tl-h"><div></div><div class="tl-t">${hrs.map(h => `<span style="left:${pos(h)}">${h}</span>`).join('')}</div></div>
+          ${sec('พนักงานร้าน', ord(all.filter(x => !x.isPC)))}${sec('PC BRAND', ord(all.filter(x => x.isPC)))}`;
+    }
     function renderStrip() {
       const el = document.getElementById('sstrip'); if (!el || !DATA) return;
       el.style.display = DATA.isCurrent && DATA.today ? '' : 'none';
@@ -658,14 +870,15 @@
       for (let d = DATA.today; d <= Math.min(total, DATA.today + 7); d++) { const c = staffOnCount(d); if (c != null && c < MIN_STAFF) lows.push({ d, c }); }
       const repsToday = (DATA.reports[DATA.today] || []).length;
       const dn = d => d === DATA.today ? 'วันนี้' : d === DATA.today + 1 ? 'พรุ่งนี้' : 'วันที่ ' + d;
-      el.innerHTML = `<div class="ss-row" onclick="selectDay(DATA.today)">
+      el.innerHTML = `<div class="ss-row" onclick="openDay(DATA.today)">
           <span class="ss-k"><small>วันนี้มาทำงาน</small><b class="g">${g.on.length}</b><em>ร้าน ${st} · PC ${pc}</em></span>
           <span class="ss-k"><small>หยุด</small><b>${g.off.length}</b></span>
           <span class="ss-k"><small>ลา/อื่นๆ</small><b class="o">${lvCount}</b></span>
           <span class="ss-k"><small>คำร้องวันนี้</small><b>${repsToday}</b></span>
         </div>
-        ${lows.length ? `<div class="ss-warn">${lows.map(x => `<button onclick="selectDay(${x.d})">⚠️ ${dn(x.d)} คนน้อย · ร้าน ${x.c} คน</button>`).join('')}</div>` : '<div class="ss-ok">✅ 7 วันข้างหน้าคนพอทุกวัน</div>'}`;
+        ${lows.length ? `<div class="ss-warn">${lows.map(x => `<button onclick="openDay(${x.d})">⚠️ ${dn(x.d)} คนน้อย · ร้าน ${x.c} คน</button>`).join('')}</div>` : '<div class="ss-ok">✅ 7 วันข้างหน้าคนพอทุกวัน</div>'}`;
     }
+    function openDay(d) { selected = d; filter = ''; try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} renderAll(); pgGo(1); }
     function selectDay(d) { selected = d; filter = ''; try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} renderAll(); }
     const pad = n => String(n).padStart(2, '0');
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -699,7 +912,7 @@
     // ===== ใครมา / หยุด / ลา (รวมคำร้องจากฟอร์ม) =====
     const LEAVE_TYPES = ['ลากิจ', 'ลาป่วย'];                    // แจ้งแล้ว = ย้ายไปกลุ่ม "ลา"
     const OFF_TYPES = ['ใช้นักขัต', 'ลาพักร้อน', 'สลับวันหยุด'];   // แจ้งแล้ว = ย้ายไปกลุ่ม "หยุด"
-    const MIN_STAFF = 3;   // ✏️ พนักงานร้าน (ไม่รวม PC) มาทำงานน้อยกว่านี้ = คนน้อย (ขึ้นสีแดงในปฏิทิน)
+    const MIN_STAFF = 6;   // ✏️ พนักงานร้าน (ไม่รวม PC) มาทำงานน้อยกว่านี้ = คนน้อย (ขึ้นสีแดงในปฏิทิน)
     function staffOnCount(d) { if (!DATA.days[d] || !DATA.days[d].values.some(Boolean)) return null;   // วันที่ยังไม่มีใครลงกะ = ไม่เตือน
       return dayPeople(d).on.filter(x => !x.isPC).length; }   // ใช้วันหยุดนักขัตฤกษ์ = ไม่มาทำงาน → ไปอยู่กลุ่ม "หยุด"
     function matchReport(p, reps) {
@@ -743,13 +956,14 @@
       const total = new Date(DATA.year, DATA.month, 0).getDate();
       let html = ['อา','จ','อ','พ','พฤ','ศ','ส'].map(d => `<div class="dow">${d}</div>`).join('');
       for (let i = 0; i < first; i++) html += '<div></div>';
+      const mt = document.getElementById('minStaffTxt'); if (mt) mt.textContent = MIN_STAFF;
       for (let d = 1; d <= total; d++) {
-        let cls = 'day';
-        if (d === selected) cls += ' selected'; else if (d === DATA.today) cls += ' today';
-        const dot = (DATA.reports[d] || []).length ? '<span class="dot"></span>' : '';
-        const sc = staffOnCount(d);
-        if (sc != null && sc < MIN_STAFF) cls += ' low';
-        html += `<div class="${cls}" onclick="selectDay(${d})">${d}${dot}</div>`;
+        const c = dayCounts(d), low = c && c.sOn < MIN_STAFF, past = DATA.isCurrent && DATA.today && d < DATA.today;
+        let cls = 'ob day2' + (d === DATA.today ? ' y' : low ? ' o' : '') + (d === selected ? ' sel' : '') + (past ? ' past' : '') + (c ? '' : ' none');
+        const row = (k, on, off, n, tot, pc) => `<div class="dr"><i>${k}</i><b data-k="${k} ">${on}</b><span class="${off ? '' : 'ok'}">${off ? 'หยุด ' + off : 'ครบ'}</span></div>`
+          + `<div class="seg${pc ? ' pc' : ''}">${Array.from({ length: tot }, (_, j) => `<i class="${j < n ? 'on' : ''}"></i>`).join('')}</div>`;
+        html += `<div class="${cls}" onclick="openDay(${d})"><div class="in"><div class="dn">${d}${c && c.rep ? '<em>📝' + c.rep + '</em>' : ''}</div>
+          ${c ? row('ร้าน', c.sOn + '/' + c.sTot, c.sOff, c.sOn, c.sTot) + row('PC', c.pOn + '/' + c.pTot, c.pOff, c.pOn, c.pTot, 1) : '<div class="dr none">ยังไม่ลงกะ</div>'}</div></div>`;
       }
       document.getElementById('cal-grid').innerHTML = html;
     }
@@ -814,9 +1028,9 @@
       const text = [
         `⛩️[ DATE : ${pad(selected)} / ${pad(DATA.month)} / ${DATA.year + 543} ]`, SHOP_LINE, '',
         '🟢SHOP STATUS : OPEN', '',
-        'STAFF : ON DUTY TODAY', line, ...s.staffOn.map(x => '• ' + x), '',
-        'PC BRAND SMP : ON DUTY TODAY', line, ...s.pcOn.map(x => '• ' + x), '',
-        'DAY OFF / VACATION / OTHER LEAVE', line, ...s.off.map(o => `• ${o.who} (${o.label})`)
+        `STAFF : ON DUTY TODAY (${s.staffOn.length})`, line, ...s.staffOn.map(x => '• ' + x), '',
+        `PC BRAND SMP : ON DUTY TODAY (${s.pcOn.length})`, line, ...s.pcOn.map(x => '• ' + x), '',
+        `DAY OFF / VACATION / OTHER LEAVE (${s.off.length})`, line, ...s.off.map(o => `• ${o.who} (${o.label})`)
       ].join('\n');
       document.getElementById('copyText').textContent = text;
     }
