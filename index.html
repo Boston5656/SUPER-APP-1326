@@ -1545,6 +1545,21 @@
     .ds-apg { display: flex; justify-content: center; gap: 5px; padding: 2px 0 8px; flex-shrink: 0; }
     .ds-apg i { width: 6px; height: 6px; border-radius: 3px; background: #2C2C30; transition: width .3s var(--spring), background .2s; }
     .ds-apg i.on { width: 16px; background: #FFD600; }
+    .ds-apg { align-items: center; flex-wrap: wrap; }
+    .ds-apg .apd { display: flex; gap: 5px; align-items: center; }
+    .ds-apg i { cursor: pointer; }
+    .ds-apg .apb { min-width: 26px; height: 22px; padding: 0 7px; border: 0; border-radius: 8px; background: #2C2C30; color: #FFD600; font: 900 13px/1 inherit; cursor: pointer; display: grid; place-items: center; }
+    .ds-apg .apb:hover { background: #3A3A40; } .ds-apg .apb:active { transform: scale(.92); }
+    .ds-apg .ape { margin-left: 6px; color: #A1A1A6; font-size: 12px; }
+    .ds-apg .apok { background: #FFD600; color: #111; font-size: 11px; }
+    .ds-apg .apx { color: #A1A1A6; }
+    .ds-apg .aph { font-size: 10px; font-weight: 800; color: #FFD600; letter-spacing: .2px; padding: 0 4px; }
+    .ds-grid.edit .ds-app .ai { animation: dsWig .32s ease-in-out infinite alternate; }
+    .ds-grid.edit .ds-app:nth-child(2n) .ai { animation-delay: -.16s; }
+    .ds-grid.edit .ds-app.pick .ai { animation: none; transform: translateY(-5px) scale(1.14); box-shadow: 0 0 0 2.5px #111, 0 0 0 5px #FFD600, 0 16px 22px -10px rgba(0,0,0,.7); }
+    .ds-grid.edit .ds-app.pick .an { color: #FFD600; }
+    @keyframes dsWig { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
+    .sk-lcd .ds-apg .apb { background: var(--l1); color: var(--l3); border-radius: 0; } .sk-lcd .ds-apg .aph { color: var(--l3); }
     .ds-grid.slide { animation: dsSlide .32s var(--ios-ease) both; }
     @keyframes dsSlide { from { opacity: 0; transform: translateX(var(--sx, 30px)); } to { opacity: 1; transform: none; } }
     @media (orientation: landscape) {
@@ -2766,7 +2781,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.04-17';
+    const APP_VER = '2026.12.04-18';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -3323,7 +3338,16 @@
       18: ['📝', 'Action Plan', 'แผนแก้งานไม่ผ่าน + น้องโชคช่วยวิเคราะห์']
     };
 
-    function dsAppsList() { return APP_DEFS.filter(a => currentUser.apps.includes(a.id) || EVERYONE_APPS.includes(a.id)); }
+    // 🔀 ลำดับแอปที่จัดเอง (เก็บในเครื่องนี้ แยกตามบัญชี)
+    const DS_ORD_KEY = () => 'hub3ds_order|' + ((currentUser && (currentUser.acct || currentUser.empId)) || '');
+    function dsOrdGet() { try { return JSON.parse(localStorage.getItem(DS_ORD_KEY()) || '[]'); } catch (e) { return []; } }
+    function dsOrdSave() { try { localStorage.setItem(DS_ORD_KEY(), JSON.stringify(DS.apps.map(a => a.id))); } catch (e) {} }
+    function dsAppsList() {
+      const list = APP_DEFS.filter(a => currentUser.apps.includes(a.id) || EVERYONE_APPS.includes(a.id));
+      const ord = dsOrdGet(); if (!ord.length) return list;
+      const pos = id => { const k = ord.indexOf(id); return k < 0 ? 1e4 + list.findIndex(x => x.id === id) : k; };   // แอปใหม่ที่ยังไม่เคยจัด → ต่อท้าย
+      return list.slice().sort((a, b) => pos(a.id) - pos(b.id));
+    }
     function dsSetOn(on) {
       DS.on = on; try { localStorage.setItem('hub3ds', on ? '1' : '0'); } catch (e) {}
       DS.built = ''; buildAppHub();
@@ -3400,19 +3424,82 @@
       const g = document.getElementById('dsGrid'); if (!g) return;
       const pg = Math.floor(DS.sel / dsPer()), from = pg * dsPer();
       DS.apg = pg;
-      g.innerHTML = DS.apps.slice(from, from + dsPer()).map((a, k) => { const i = from + k; return `<button class="ds-app${i === DS.sel ? ' sel' : ''}" data-i="${i}" data-app="${a.id}"><span class="ai">${a.icon}</span><b class="app-badge" id="badge-${a.id}"></b><span class="an">${dsEsc(a.name)}</span><small class="app-note" id="note-${a.id}"></small></button>`; }).join('');
+      g.classList.toggle('edit', !!DS.edit);
+      g.innerHTML = DS.apps.slice(from, from + dsPer()).map((a, k) => { const i = from + k; return `<button class="ds-app${i === DS.sel ? ' sel' : ''}${DS.edit && DS.pick === a.id ? ' pick' : ''}" data-i="${i}" data-app="${a.id}"><span class="ai">${a.icon}</span><b class="app-badge" id="badge-${a.id}"></b><span class="an">${dsEsc(a.name)}</span><small class="app-note" id="note-${a.id}"></small></button>`; }).join('');
       Object.keys(DS_BADGE).forEach(id => { const x = DS_BADGE[id], b = document.getElementById('badge-' + id); if (b) { b.textContent = x.txt || ''; b.className = 'app-badge' + (x.txt ? ' on ' + (x.cls || '') : ''); } });
       const np = Math.ceil(DS.apps.length / dsPer()), ap = document.getElementById('dsApg');
-      if (ap) ap.innerHTML = np > 1 ? Array.from({ length: np }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('') : '';
+      if (ap) {
+        const dots = np > 1 ? Array.from({ length: np }, (_, i) => `<i class="${i === pg ? 'on' : ''}" onclick="dsAppPageTo(${i})"></i>`).join('') : '';
+        const arr = np > 1 ? [`<button class="apb" onclick="dsAppPage(-1)" aria-label="หน้าแอปก่อน">‹</button>`, `<button class="apb" onclick="dsAppPage(1)" aria-label="หน้าแอปถัดไป">›</button>`] : ['', ''];
+        ap.classList.toggle('edit', !!DS.edit);
+        ap.innerHTML = DS.edit
+          ? `${arr[0]}<span class="apd">${dots}</span>${arr[1]}<span class="aph">${DS.pick ? 'แตะตำแหน่งใหม่ (ข้ามหน้าได้ด้วย ‹ ›)' : 'แตะแอปที่จะย้าย'}</span><button class="apb apx" onclick="dsOrdReset()" title="กลับลำดับเดิม">↺</button><button class="apb apok" onclick="dsEdit(false)">✓ เสร็จ</button>`
+          : `${arr[0]}<span class="apd">${dots}</span>${arr[1]}${DS.apps.length > 1 ? `<button class="apb ape" onclick="dsEdit(true)" title="จัดตำแหน่งแอป (หรือกดค้างที่ไอคอน)">✎</button>` : ''}`;
+      }
       if (dir) { g.classList.remove('slide'); void g.offsetWidth; g.style.setProperty('--sx', (dir > 0 ? 30 : -30) + 'px'); g.classList.add('slide'); }
+      g.querySelectorAll('.ds-app').forEach(el => {
+        let lp = 0;   // กดค้าง = เข้าโหมดจัดแอป แล้วหยิบตัวนั้นเลย
+        el.addEventListener('pointerdown', () => { clearTimeout(lp); if (!DS.edit) lp = setTimeout(() => { DS.lp = Date.now(); DS.sel = Number(el.dataset.i); dsEdit(true, Number(el.dataset.app)); }, 550); });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => clearTimeout(lp)));
+        el.addEventListener('contextmenu', e => e.preventDefault());
+      });
       g.querySelectorAll('.ds-app').forEach(el => el.addEventListener('click', () => {
-        if (Date.now() - (DS.swiped || 0) < 400) return;
+        if (Date.now() - (DS.swiped || 0) < 400 || Date.now() - (DS.lp || 0) < 700) return;
         const i = Number(el.dataset.i);
+        if (DS.edit) { dsEditTap(i); return; }
         if (skTap(i)) return;
         if (i === DS.sel) dsOpen(); else dsSelect(i);
       }));
     }
     function dsCols() { const g = document.getElementById('dsGrid'); if (!g) return 2; return getComputedStyle(g).gridTemplateColumns.split(' ').length || 2; }
+
+    // ---------- 📄 เลื่อนหน้าแอปทีละหน้า (ลูกศร ‹ › · จุด · ล้อเมาส์ · PageUp/PageDown) ----------
+    function dsAppPageTo(p) {
+      const per = dsPer(), np = Math.ceil(DS.apps.length / per); if (np < 2) return;
+      p = ((p % np) + np) % np; const cur = Math.floor(DS.sel / per); if (p === cur) return;
+      if (DS.edit && DS.pick != null) {   // ถือแอปอยู่ → พาไปหน้าใหม่ด้วย (ไปอยู่ช่องแรกของหน้านั้น)
+        const from = DS.apps.findIndex(a => a.id === DS.pick);
+        dsMoveApp(from, Math.min(p * per, DS.apps.length - 1), p > cur ? 1 : -1); return;
+      }
+      DS.sel = Math.min(p * per, DS.apps.length - 1); DS.page = 0;
+      try { sessionStorage.setItem('hub3ds_sel', DS.sel); } catch (e) {}
+      dsGrid(p > cur ? 1 : -1); SFX.play('move'); haptic(4); dsRender(false, 1);
+    }
+    function dsAppPage(dir) { dsAppPageTo(Math.floor(DS.sel / dsPer()) + dir); }
+
+    // ---------- 🔀 จัดตำแหน่งแอป ----------
+    function dsEdit(on, pickId) {
+      DS.edit = !!on; DS.pick = on && pickId != null ? pickId : null;
+      document.getElementById('ds') && document.getElementById('ds').classList.toggle('ds-editing', DS.edit);
+      SFX.play(on ? 'a' : 'pop'); haptic(on ? 12 : 6); dsGrid();
+    }
+    function dsEditTap(i) {
+      const a = DS.apps[i]; if (!a) return;
+      if (DS.pick == null) { DS.pick = a.id; DS.sel = i; SFX.play('a'); haptic(6); dsGrid(); return; }
+      if (DS.pick === a.id) { DS.pick = null; SFX.play('pop'); dsGrid(); return; }
+      const from = DS.apps.findIndex(x => x.id === DS.pick); DS.pick = null; dsMoveApp(from, i);
+    }
+    function dsMoveApp(from, to, dir) {
+      const n = DS.apps.length; if (from < 0 || to < 0 || to >= n || from === to) { SFX.play('err'); return; }
+      const oldPg = Math.floor(from / dsPer()), [x] = DS.apps.splice(from, 1); DS.apps.splice(to, 0, x);
+      DS.sel = to; dsOrdSave(); try { sessionStorage.setItem('hub3ds_sel', to); } catch (e) {}
+      const np = Math.floor(to / dsPer()); dsGrid(np !== oldPg ? (dir || (np > oldPg ? 1 : -1)) : 0);
+      SFX.play('move'); haptic(4); dsRender(false, 1);
+    }
+    function dsEditKey(k) {   // คีย์บอร์ด / จอย ในโหมดจัดแอป
+      if (k === 'L' || k === 'R') { dsAppPage(k === 'L' ? -1 : 1); return; }
+      if (k === 'A' || k === 'B') { dsEditTap(DS.sel); return; }
+      if (DS.pick == null) { dsMove(k); return; }
+      const c = dsCols(), n = DS.apps.length, f = DS.sel;
+      const t = k === 'Lf' ? f - 1 : k === 'Rt' ? f + 1 : k === 'U' ? f - c : f + c;
+      if (t < 0 || t >= n) { SFX.play('err'); return; }
+      dsMoveApp(f, t);
+    }
+    function dsOrdReset() {
+      try { localStorage.removeItem(DS_ORD_KEY()); } catch (e) {}
+      const id = (DS.apps[DS.sel] || {}).id; DS.apps = dsAppsList(); DS.pick = null;
+      DS.sel = Math.max(0, DS.apps.findIndex(a => a.id === id)); SFX.play('pop'); dsGrid(); dsRender(false, 1);
+    }
 
     // ---------- 8 bit โหลด ----------
     function dsBoot() {
@@ -3481,6 +3568,7 @@
       DS.page = p; SFX.play('page'); haptic(4); dsRender(false, dir);
     }
     function dsOpen() {
+      if (DS.edit) { dsEdit(false); return; }
       if (DS.alert) { dsAlertView(); return; }
       const a = DS.apps[DS.sel]; if (!a) return;
       SFX.play('open'); haptic(10); skOnOpen(a);
@@ -3497,6 +3585,8 @@
     }
     function dsKey(k) {
       skFlash(k);
+      if (DS.edit) { if (/^(U|D|Lf|Rt)$/.test(k)) dsPadFlash(k); dsEditKey(k); return; }
+      if (k === 'PL' || k === 'PR') { dsAppPage(k === 'PL' ? -1 : 1); return; }
       if (k === 'L') dsPageGo(-1); else if (k === 'R') dsPageGo(1);
       else if (k === 'A') (SK_LCD() ? dsOpen() : dsA()); else if (k === 'B') dsOpen();
       else dsMove(k);
@@ -3526,6 +3616,12 @@
           DS.swiped = Date.now(); dsSelect(pg * dsPer());
         }
       });
+      // 🖱️ ล้อเมาส์บนจอล่าง = หน้าแอปถัดไป / ก่อนหน้า
+      let wAt = 0;
+      bot.addEventListener('wheel', e => {
+        const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (Math.abs(d) < 12) return;
+        e.preventDefault(); if (Date.now() - wAt < 450) return; wAt = Date.now(); dsAppPage(d > 0 ? 1 : -1);
+      }, { passive: false });
       // ปัดจอบน = เปลี่ยนหน้า
       const top = root.querySelector('#dsTop'); let sx = null, sy = 0;
       top.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; sx = e.clientX; sy = e.clientY; });
@@ -3537,7 +3633,8 @@
     window.addEventListener('keydown', e => {
       if (!dsActive() || e.metaKey || e.ctrlKey || e.altKey) return;
       if (document.querySelector('.sheet.on, #logout-sheet.on') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
-      const m = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'Lf', ArrowRight: 'Rt', Enter: 'B', ' ': 'B', b: 'B', B: 'B', a: 'A', A: 'A', q: 'L', Q: 'L', '[': 'L', PageUp: 'L', e: 'R', E: 'R', ']': 'R', PageDown: 'R' }[e.key];
+      if (e.key === 'Escape' && DS.edit) { e.preventDefault(); dsEdit(false); return; }
+      const m = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'Lf', ArrowRight: 'Rt', Enter: 'B', ' ': 'B', b: 'B', B: 'B', a: 'A', A: 'A', q: 'L', Q: 'L', '[': 'L', e: 'R', E: 'R', ']': 'R', PageUp: 'PL', PageDown: 'PR', ',': 'PL', '<': 'PL', '.': 'PR', '>': 'PR', Home: 'PL', End: 'PR' }[e.key];
       if (!m) return; e.preventDefault(); dsKey(m);
     });
     // 🎮 จอยเกม (เช่น Legion Go): D-Pad / ก้านซ้าย · A · B · LB / RB
