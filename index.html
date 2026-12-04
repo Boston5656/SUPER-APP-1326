@@ -2312,6 +2312,7 @@
     #page-now table.mx td.n small { font: 400 8.5px var(--mono); padding: 0 4px; margin-left: 4px; background: rgba(255,255,255,.06); color: var(--m); }
     #page-now table.mx td.n small.pc { background: var(--y); color: #1C1C1E; }
     #page-now .nw-sel { min-width: 0; background: #0E0402; color: #FFD600; border: 1px solid var(--yd); font: 400 11px var(--mono); padding: 4px; }
+    #page-now .nw-fit { display: flex; flex-direction: column; gap: 8px; transform-origin: top left; }
     #page-now .empty { color: var(--m); font: 400 12px var(--mono); padding: 18px; text-align: center; }
     /* วางกริด: จอกว้าง / จอแคบ */
     #page-now .p1-top { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
@@ -2765,7 +2766,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.04-13';
+    const APP_VER = '2026.12.04-15';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -4000,6 +4001,28 @@
       });
     }
     window.addEventListener('sk-resize', skFitFrame);
+    // 📐 แอปย่อย (iframe): จอใหญ่แต่เนื้อหาสั้น → ขยายทั้งหน้าให้เต็มความสูงกรอบ (ไม่ย่อ · ไม่ทำบนมือถือ) · คำนวณใหม่เมื่อเนื้อหาเปลี่ยน
+    function frameAutoFit(f) {
+      let d; try { d = f.contentDocument; } catch (e) { return; } if (!d || !d.body || f.dataset.nofit) return;
+      const run = () => {
+        try {
+          const html = d.documentElement, W = f.clientWidth, H = f.clientHeight;
+          html.style.zoom = 1;
+          if (W < 900 || H < 400) return;
+          const bottom = () => { let m = 0; [...d.body.children].forEach(c => { const cs = d.defaultView.getComputedStyle(c); if (cs.position === 'fixed' || cs.display === 'none') return; const r = c.getBoundingClientRect(); if (r.height) m = Math.max(m, r.bottom + (d.defaultView.scrollY || 0)); }); return m; };
+          const h0 = bottom(); if (!h0 || h0 > H * 0.92) return;
+          let a = 1, b = Math.min(2, H / h0 * 1.05);
+          for (let k = 0; k < 8; k++) { const m = (a + b) / 2; html.style.zoom = m; if (bottom() <= H - 6 && html.scrollWidth <= W / m + 2) a = m; else b = m; }
+          html.style.zoom = a > 1.04 ? a : 1;
+        } catch (e) {}
+      };
+      let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => {   // เนื้อหายังพอดีอยู่ (เต็ม 85–100%) → ไม่ต้องคำนวณใหม่ กันจอกระพริบ
+        try { const H = f.clientHeight, z = Number(d.documentElement.style.zoom) || 1; let m = 0; [...d.body.children].forEach(c => { const r = c.getBoundingClientRect(); if (r.height) m = Math.max(m, r.bottom); }); if (z > 1 && m <= H - 4 && m >= H * 0.85) return; } catch (e) {}
+        run(); }, 400); };
+      run(); later();
+      try { new d.defaultView.MutationObserver(later).observe(d.body, { childList: true, subtree: true }); } catch (e) {}
+      try { d.defaultView.addEventListener('resize', later); } catch (e) {}
+    }
     function skPress(k) {
       document.querySelectorAll('.sk-pr.on').forEach(e => e.classList.remove('on'));
       if (k) { const e = document.querySelector(`.sk-pr[data-pr="${k}"]`); if (e) e.classList.add('on'); }
@@ -4237,6 +4260,7 @@
         ld.classList.add('on');
         f.addEventListener('load', () => ld.classList.remove('on'), { once: true });
         f.addEventListener('load', () => injectBack(f));
+        f.addEventListener('load', () => frameAutoFit(f));
         f.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=' + APP_VER + '&b=' + BOOT_T;   // b = เวลาที่เปิดแอปหลัก → แอปย่อยโหลดไฟล์ล่าสุดเสมอ (ไม่ติดแคช GitHub)
         host.appendChild(f);
         frameCache[id] = f;
@@ -4545,16 +4569,33 @@
       const cl = String(cls || '').split(' '), shx = document.querySelector('#top5-modal .modal-sheet');
       shx.classList.toggle('ms-wide', cl.includes('ms-wide')); shx.classList.toggle('ms-focus', cl.includes('ms-focus')); shx.classList.toggle('ms-staff', cl.includes('ms-staff')); shx.classList.toggle('sd-fit', cl.includes('sd-fit')); shx.classList.toggle('sp-on', cl.includes('sp-on'));
       document.getElementById('top5-modal').classList.add('pg');   // 🥤 เปลี่ยนหน้า (เต็มกรอบ) พื้นโคล่า
-      document.getElementById('top5-list').innerHTML = html;
+      const tl = document.getElementById('top5-list'); tl.style.zoom = ''; tl.innerHTML = html;
       const modal = document.getElementById('top5-modal');
       modal.classList.remove('closing');
       modal.classList.remove('hidden');
       const sheet = modal.querySelector('.modal-sheet');
       sheet.getAnimations && sheet.getAnimations().forEach(a => a.cancel());
+      pgFitSoon();
       if (DX_NAV) { DX_NAV = false; dxPager(); return; }
       DX_CTX = DX_NEXT; DX_NEXT = null; dxPager();
       lgOpen(sheet);
     }
+    // 📐 หน้าโคล่า (Market Share / Top 5 / รายละเอียด ฯลฯ): เนื้อหาสั้นกว่าจอ → ขยายให้เต็มกรอบ (ไม่ย่อ · หน้าพนักงาน/แบรนด์จัดเองอยู่แล้ว)
+    function pgFit() {
+      const m = document.getElementById('top5-modal'), sh = m && m.querySelector('.modal-sheet'), L = document.getElementById('top5-list');
+      if (!m || m.classList.contains('hidden') || !sh || !L || sh.classList.contains('sp-on')) { if (L) L.style.zoom = ''; return; }
+      L.style.zoom = 1;
+      const W = sh.clientWidth, sb = sh.getBoundingClientRect().bottom - 14;
+      if (W < 700) return;
+      const ok = z => { L.style.zoom = z; return L.getBoundingClientRect().bottom <= sb && L.scrollWidth * z <= W; };
+      if (!ok(1.06)) { L.style.zoom = 1; return; }
+      let a = 1.06, b = 2.4;
+      if (ok(b)) a = b; else for (let k = 0; k < 9; k++) { const md = (a + b) / 2; if (ok(md)) a = md; else b = md; }
+      L.style.zoom = a;
+      try { if (typeof dxChart !== 'undefined' && dxChart) dxChart.resize(); if (typeof msChart !== 'undefined' && msChart) msChart.resize(); } catch (e) {}
+    }
+    function pgFitSoon() { clearTimeout(pgFitSoon.t); requestAnimationFrame(pgFit); pgFitSoon.t = setTimeout(pgFit, 450); }
+    window.addEventListener('resize', pgFitSoon);
     // ===== 👉 ปัดซ้าย-ขวาในการ์ดรายละเอียด = ดูงาน / แคทถัดไป (ไม่ต้องปิดแล้วเปิดใหม่) =====
     let DX_CTX = null, DX_NEXT = null, DX_NAV = false;
     function dxList(t) { const d = lastDashboardData || {}; return t === 'focus' ? (d.focus || []).map((_, i) => i) : (d.categories || []).map(c => c.name); }
@@ -5342,10 +5383,11 @@
       pg.innerHTML = `<div class="nw-top"><button class="nw-back" onclick="goBack()" aria-label="กลับ">‹</button><div class="nw-brand">NOW<i>ID1326 · ${nwE((C.h.date || {}).monthYear || '')}</i></div>
           <div class="nw-tabs">${NOW_TABS.map((t, i) => `<button class="${i === NOW.pg ? 'on' : ''}" onclick="nowGo(${i})">${t}</button>`).join('')}</div>
           <div class="nw-chips"><span class="chip live">${C.open ? 'OPEN' : 'CLOSED'}</span><span class="chip k">TIME <b>${hh(C.now.getHours() + C.now.getMinutes() / 60)}</b></span><span class="chip k">${{ D: 'WEEKDAY', E: 'WEEKEND', H: 'HOLIDAY' }[C.wKind(C.td)]} <b>×${C.wT}</b></span><span class="chip" title="คิดจาก ${nwE((C.d.weights || {}).nWd || 0)} วันธรรมดา / ${nwE((C.d.weights || {}).nWe || 0)} วันหยุด">ส–อา <b>×${C.Wr}</b>${(C.d.weights || {}).est ? ' (ประมาณ)' : ''}</span><span class="chip k">DAY <b>${String(C.td).padStart(2, '0')}/${C.D}</b></span><span class="chip">LEFT <b>${C.left}D</b></span><span class="chip">SYNC <b>D${String(C.dataDay).padStart(2, '0')}</b></span></div></div>
-        <div class="nw-pages" id="nwPages"><section class="nw-pg">${nowP1(C)}</section><section class="nw-pg">${nowP2(C)}</section><section class="nw-pg">${nowP3(C)}</section><section class="nw-pg">${nowP4(C)}</section></div>
+        <div class="nw-pages" id="nwPages">${[nowP1, nowP2, nowP3, nowP4].map(f => `<section class="nw-pg"><div class="nw-fit">${f(C)}</div></section>`).join('')}</div>
         <div class="nw-tick"><span>▶ LIVE FEED · TODAY &nbsp; ${tick}</span></div>
         <div class="nw-dots">${NOW_TABS.map((_, i) => `<i class="${i === NOW.pg ? 'on' : ''}"></i>`).join('')}</div>`;
       const p = document.getElementById('nwPages');
+      nowFit(); requestAnimationFrame(nowFit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(nowFit);
       p.scrollLeft = keep ? scl : NOW.pg * p.clientWidth;
       p.addEventListener('scroll', () => { clearTimeout(p._t); p._t = setTimeout(() => { const i = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); if (i !== NOW.pg) { NOW.pg = i; nowMark(); } }, 70); }, { passive: true });
     }
@@ -5357,7 +5399,19 @@
     }
     function nowGo(i) { NOW.pg = i; const p = document.getElementById('nwPages'); if (p) p.scrollTo({ left: i * p.clientWidth, behavior: 'smooth' }); nowMark(); haptic(6); }
     function nowMark() { document.querySelectorAll('#page-now .nw-tabs button').forEach((b, j) => b.classList.toggle('on', j === NOW.pg)); document.querySelectorAll('#page-now .nw-dots i').forEach((b, j) => b.classList.toggle('on', j === NOW.pg)); }
-    window.addEventListener('resize', () => { const p = document.getElementById('nwPages'); if (p) p.scrollLeft = NOW.pg * p.clientWidth; });
+    window.addEventListener('resize', () => { const p = document.getElementById('nwPages'); if (p) { nowFit(); p.scrollLeft = NOW.pg * p.clientWidth; } });
+    // 📐 พอดีจอ: ขยาย/ย่อแต่ละหน้าให้เต็มกรอบพอดี (จอใหญ่ = ตัวใหญ่ ไม่ต้องซูมเอง · จอเล็ก = ย่อให้ไม่ต้องเลื่อน ถ้าย่อเกิน 0.72 ให้เลื่อนแทน)
+    function fitZoom(box, inner, lo, hi) {
+      inner.style.zoom = 1;
+      const H = box.clientHeight - 4, W = box.clientWidth; if (H < 60 || W < 60) return 1;
+      const ok = z => { inner.style.zoom = z; const r = inner.getBoundingClientRect(); return r.height <= H + 1 && inner.scrollWidth * z <= W + 2; };
+      let a = lo, b = hi;
+      if (ok(hi)) { a = hi; } else if (!ok(lo)) { inner.style.zoom = lo; return lo; } else { for (let k = 0; k < 10; k++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; } }
+      inner.style.zoom = a; return a;
+    }
+    function nowFit() {
+      document.querySelectorAll('#page-now .nw-pg').forEach(pg => { const f = pg.querySelector('.nw-fit'); if (f) fitZoom(pg, f, window.innerWidth < 760 ? 0.85 : 0.72, 2.2); });
+    }
 
     // 01 STORE
     function nowP1(C) {
