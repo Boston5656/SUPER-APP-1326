@@ -2311,6 +2311,7 @@
     #page-now table.mx td.n { text-align: left; font: 700 12px 'IBM Plex Sans Thai'; color: #fff; white-space: nowrap; padding-left: 6px; }
     #page-now table.mx td.n small { font: 400 8.5px var(--mono); padding: 0 4px; margin-left: 4px; background: rgba(255,255,255,.06); color: var(--m); }
     #page-now table.mx td.n small.pc { background: var(--y); color: #1C1C1E; }
+    #page-now .nw-sel { min-width: 0; background: #0E0402; color: #FFD600; border: 1px solid var(--yd); font: 400 11px var(--mono); padding: 4px; }
     #page-now .empty { color: var(--m); font: 400 12px var(--mono); padding: 18px; text-align: center; }
     /* วางกริด: จอกว้าง / จอแคบ */
     #page-now .p1-top { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
@@ -2764,7 +2765,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.04-10';
+    const APP_VER = '2026.12.04-11';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -5343,6 +5344,12 @@
       p.scrollLeft = keep ? scl : NOW.pg * p.clientWidth;
       p.addEventListener('scroll', () => { clearTimeout(p._t); p._t = setTimeout(() => { const i = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); if (i !== NOW.pg) { NOW.pg = i; nowMark(); } }, 70); }, { passive: true });
     }
+    function nowSaveMap() {
+      const map = Object.assign({}, (NOW.d && NOW.d.nowMap) || {});
+      document.querySelectorAll('#page-now .nw-sel').forEach(el => { const id = el.dataset.id; if (!el.value) return; map[id] = Object.assign({}, map[id] || {}, { [el.dataset.k]: el.value }); });
+      google.script.run.withSuccessHandler(r => { if (r && r.ok) { NOW.d.nowMap = r.map; nowRender(true); setTimeout(nowLoad, 400); } else alert('บันทึกไม่สำเร็จ'); })
+        .withFailureHandler(e => alert('บันทึกไม่สำเร็จ: ' + e.message)).saveNowMap(map);
+    }
     function nowGo(i) { NOW.pg = i; const p = document.getElementById('nwPages'); if (p) p.scrollTo({ left: i * p.clientWidth, behavior: 'smooth' }); nowMark(); haptic(6); }
     function nowMark() { document.querySelectorAll('#page-now .nw-tabs button').forEach((b, j) => b.classList.toggle('on', j === NOW.pg)); document.querySelectorAll('#page-now .nw-dots i').forEach((b, j) => b.classList.toggle('on', j === NOW.pg)); }
     window.addEventListener('resize', () => { const p = document.getElementById('nwPages'); if (p) p.scrollLeft = NOW.pg * p.clientWidth; });
@@ -5393,11 +5400,12 @@
     // 02 STAFF (เฉพาะคนที่ลงตารางกะ)
     function nowStaffRows(C) {
       return (C.d.staffs || []).map(s => {
-        const names = [s.nickname, (C.d.codeNick || {})[s.id]].filter(Boolean), P = nowShiftOf(C, names);
-        if (!P) return null;
+        const mp = (C.d.nowMap || {})[s.id] || {}, names = [s.nickname, (C.d.codeNick || {})[s.id], mp.emp].filter(Boolean);
+        const P = (mp.shift && ((C.d.shift && C.d.shift.people) || []).find(p => String(p.header).toUpperCase() === mp.shift)) || nowShiftOf(C, names);
+        if (!P) return { s, miss: true, e: mp.emp ? C.feed.list.find(x => x.emp === mp.emp) : nowEmpOf(C, names, null) };
         const duty = P.duty, offT = duty[C.td - 1] !== 1, wl = duty.slice(C.td - 1).filter(v => v === 1).length, wDone = duty.slice(0, C.td - 1).filter(v => v === 1).length, wAll = duty.filter(v => v === 1).length;
         const r = (s.plus && s.plus.d && s.plus.d.r) || [], todayCo = C.dataDay >= C.td ? (r[C.td - 1] || 0) : 0, prior = (Number(s.achieveBaht) || 0) - todayCo;
-        const need = wl ? Math.max(0, (s.target - prior) / wl) : 0, e = nowEmpOf(C, names, P), tr = e ? e.tr : 0;
+        const need = wl ? Math.max(0, (s.target - prior) / wl) : 0, e = mp.emp ? (C.feed.list.find(x => x.emp === mp.emp) || null) : nowEmpOf(C, names, P), tr = e ? e.tr : 0;
         const Q = nwQ(C.D).map(([a, b]) => { const wd = duty.slice(a - 1, b).filter(v => v === 1).length; let ach = 0; for (let i = a; i <= b; i++) ach += i < C.td ? (r[i - 1] || 0) : i === C.td ? Math.max(tr, todayCo) : 0;
           const tg = wAll ? s.target * wd / wAll : 0; return { p: tg ? ach / tg : 0, st: b < C.td ? 'done' : a <= C.td ? 'cur' : 'next', ach }; });
         const K = (C.d.focus || []).filter(f => f.kpi !== false && Number(f.target) > 0).map(f => {
@@ -5406,16 +5414,21 @@
           return { n: f.name, na: !(p.b > 0), per, done, ok: p.b > 0 ? done >= per : null };
         });
         return { s, P, offT, wl, wAll, need, tr, e, Q, K, prior, kpiOk: K.filter(k => k.ok === true).length, kpiN: K.filter(k => !k.na).length };
-      }).filter(Boolean).sort((a, b) => (a.offT - b.offT) || (b.need - a.need));
+      }).filter(Boolean).sort((a, b) => (!!a.miss - !!b.miss) || (a.offT - b.offT) || (b.need - a.need));
     }
     function nowStrip(duty, td) { return `<div class="strip" style="grid-template-columns:repeat(${duty.length},1fr)">${duty.map((v, i) => `<i class="${v === 1 ? (i < td - 1 ? 'w' : '') : v === 0 ? 'f' : 'n'}${i === td - 1 ? ' t' : ''}" style="${v === 1 && i >= td - 1 ? '' : ''}"></i>`).join('')}</div>`; }
     function nowP2(C) {
-      const L = nowStaffRows(C);
+      const A = nowStaffRows(C), L = A.filter(x => !x.miss), M = A.filter(x => x.miss), mgr = currentUser && currentUser.role === 'MANAGER';
+      const pairHTML = M.length ? `<div class="hud o" style="display:flex;flex-direction:column;gap:6px"><div class="lab" style="color:#FF9F0A">⚠ UNMATCHED · <span class="th">หาไม่เจอในตารางกะ ${M.length} คน${mgr ? ' — เลือกคอลัมน์ตารางกะ / ชื่อ Check List แล้วกดบันทึก' : ' — ให้ผู้จัดการจับคู่ชื่อในแอปนี้'}</span>${mgr ? '<button class="pf y" style="cursor:pointer;border:0" onclick="nowSaveMap()">SAVE · บันทึก</button>' : ''}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px">${M.map(x => `<div class="ls-r" style="grid-template-columns:110px 1fr 1fr;font-size:11px"><span class="nm">${nwE(x.s.nickname)} <span style="color:#A08A80">${nwE(x.s.id)}</span></span>
+          ${mgr ? `<select data-id="${nwE(x.s.id)}" data-k="shift" class="nw-sel"><option value="">— ตารางกะ —</option>${((C.d.shift && C.d.shift.people) || []).filter(p => p.group !== 'PC').map(p => `<option value="${nwE(p.header)}">${nwE(p.header)}</option>`).join('')}</select>
+            <select data-id="${nwE(x.s.id)}" data-k="emp" class="nw-sel"><option value="">— Check List —</option>${C.feed.list.map(e => `<option value="${nwE(e.emp)}" ${x.e && x.e.emp === e.emp ? 'selected' : ''}>${nwE(e.emp)}</option>`).join('')}</select>` : '<span>--</span><span>--</span>'}</div>`).join('')}</div></div>` : '';
+      if (!L.length) return pairHTML + '<div class="empty">ยังไม่พบพนักงานในตารางกะ — จับคู่ชื่อด้านบนก่อน</div>';
       if (!L.length) return '<div class="empty">ยังไม่พบพนักงานในตารางกะเดือนนี้ (ชื่อในตารางกะต้องตรงกับชื่อเล่นใน DATA TARGET STAFF)</div>';
-      return `<div class="lab" style="padding:0 2px">NEED/DAY = (TARGET − ยอดก่อนวันนี้) ÷ วันทำงานที่เหลือตามตารางกะ · วันหยุดไม่มีเป้า<b>${L.filter(x => !x.offT).length} ON DUTY · ${L.filter(x => x.offT).length} OFF</b></div>
+      return pairHTML + `<div class="lab" style="padding:0 2px">NEED/DAY = (TARGET − ยอดก่อนวันนี้) ÷ วันทำงานที่เหลือตามตารางกะ · วันหยุดไม่มีเป้า<b>${L.filter(x => !x.offT).length} ON DUTY · ${L.filter(x => x.offT).length} OFF</b></div>
         <div class="p2-grid">${L.map(x => { const s = x.s, ok = x.offT ? null : x.tr >= x.need, cur = x.Q.find(q => q.st === 'cur') || x.Q[0], diff = s.target - s.achieveBaht;
           return `<div class="hud ${x.offT ? 'dim' : ok ? '' : 'o'}" style="display:flex;flex-direction:column;gap:6px">
-            <div class="lab"><span class="th" style="font-size:14px;color:#fff">${nwE(s.nickname)} <span style="font:400 9.5px var(--mono);color:#A08A80">${nwE(s.role)} · ${nwE(x.P.sh[x.td - 1] || 'OFF')}</span></span>${x.offT ? nwPF(null, 'OFF TODAY') : nwPF(ok)}</div>
+            <div class="lab"><span class="th" style="font-size:14px;color:#fff">${nwE(s.nickname)} <span style="font:400 9.5px var(--mono);color:#A08A80">${nwE(s.role)} · ${nwE(x.P.sh[C.td - 1] || 'OFF')}</span></span>${x.offT ? nwPF(null, 'OFF TODAY') : nwPF(ok)}</div>
             <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center">
               <div style="min-width:0"><div class="lab">NEED / DAY · <span class="th">ต้องขายวันละ</span></div><div class="dg" style="font-size:clamp(28px,3.4vw,40px)">${x.wl ? nwN(x.need) : '--'}</div>
                 <div class="lab" style="margin-top:3px">TODAY ${nwN(x.tr)}<b>${x.offT ? 'วันนี้หยุด' : nwP(x.need ? x.tr / x.need * 100 : null)}</b></div><div class="bar"><i style="width:${x.need ? Math.min(100, x.tr / x.need * 100) : 0}%"></i></div></div>
