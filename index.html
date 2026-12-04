@@ -1629,17 +1629,105 @@
     .st-ft .inc-btn { flex-shrink: 0; }
     .ms-staff .sd-inc { margin-top: 4px; border: 0; border-radius: 14px; height: 40px; background: #FFD600; color: #1C1C1E; font: 800 13px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; }
     .ms-staff .sd-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 2px 4px; }
-    .ms-staff .sd-h b { font-size: 13px; } .ms-staff .sd-h span { font-size: 10.5px; color: #8E8E93; font-weight: 700; }
+    .ms-staff .sd-h b { font-size: 13px; white-space: nowrap; } .ms-staff .sd-h span { font-size: 10.5px; color: #8E8E93; font-weight: 700; }
+    /* 👤 รายละเอียดพนักงาน: โทนเดียวกับ Dashboard (ดำ-เหลือง) · ผ่าน / ไม่ผ่าน แทนเขียว-แดง */
     .ms-staff .sd-att { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .ms-staff .sd-att > div { background: #F2F2F7; border-radius: 14px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; border-left: 4px solid #C7C7CC; transition: transform .2s; }
+    .ms-staff .sd-att > div { background: #1C1C1E; color: #fff; border-radius: 16px; padding: 11px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; position: relative; overflow: hidden; transition: transform .2s; }
+    .ms-staff .sd-att > div.ok { background: #FFD600; color: #1C1C1E; }
     .ms-staff .sd-att > div:active { transform: scale(.96); }
-    .ms-staff .sd-att small { font-size: 10px; font-weight: 800; color: #8E8E93; letter-spacing: .3px; }
-    .ms-staff .sd-att b { font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 22px; line-height: 1; color: #1C1C1E; }
-    .ms-staff .sd-att i { display: block; height: 5px; border-radius: 3px; background: #E5E5EA; overflow: hidden; } .ms-staff .sd-att i u { display: block; height: 100%; background: #8E8E93; border-radius: 3px; }
-    .ms-staff .sd-att em { font-style: normal; font-size: 10px; color: #8E8E93; font-weight: 700; }
-    .ms-staff .sd-att .ok { border-left-color: #30D158; } .ms-staff .sd-att .ok b { color: #1E9E45; } .ms-staff .sd-att .ok i u { background: #30D158; }
-    .ms-staff .sd-att .mid { border-left-color: #FF9F0A; } .ms-staff .sd-att .mid b { color: #C77700; } .ms-staff .sd-att .mid i u { background: #FF9F0A; }
-    .ms-staff .sd-att .bad { border-left-color: #FF3B30; } .ms-staff .sd-att .bad b { color: #D70015; } .ms-staff .sd-att .bad i u { background: #FF3B30; }
+    .ms-staff .sd-att small { font-size: 10px; font-weight: 800; color: #FFD600; letter-spacing: .3px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding-right: 58px; min-height: 16px; }
+    .ms-staff .sd-att .ok small { color: #1C1C1E; }
+    .ms-staff .sd-att b { font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 24px; line-height: 1; color: inherit; }
+    .ms-staff .sd-att i { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+    .ms-staff .sd-att i u { display: block; height: 100%; background: #FFD600; border-radius: 3px; }
+    .ms-staff .sd-att .ok i { background: rgba(0,0,0,.14); } .ms-staff .sd-att .ok i u { background: #1C1C1E; }
+    .ms-staff .sd-att em { font-style: normal; font-size: 10px; color: #A1A1A6; font-weight: 700; } .ms-staff .sd-att .ok em { color: rgba(0,0,0,.6); }
+    .ms-staff .sd-att .pf { position: absolute; top: 9px; right: 9px; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 100px; letter-spacing: .2px; }
+    .ms-staff .sd-att .ok .pf.y { background: #1C1C1E; color: #FFD600; }
+    .ms-staff .sd-att .kp { font-size: 8.5px; font-weight: 900; padding: 1px 5px; border-radius: 5px; background: #FFD600; color: #1C1C1E; } .ms-staff .sd-att .ok .kp { background: #1C1C1E; color: #FFD600; }
+    .ms-staff .sd-att .rk { font-size: 10px; font-weight: 800; color: #A1A1A6; } .ms-staff .sd-att .ok .rk { color: rgba(0,0,0,.65); }
+    .ms-staff .sd-att .nd { font-size: 11px; font-weight: 800; color: #fff; } .ms-staff .sd-att .nd b { font-size: 11px; color: #FFD600; font-family: inherit; } .ms-staff .sd-att .ok .nd { color: #1C1C1E; }
+    .ms-staff .sd-att .na { opacity: .45; }
+    .ms-staff .sd-sum { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ms-staff .sd-sum span { flex: 1; min-width: 90px; background: #1C1C1E; color: #A1A1A6; border-radius: 14px; padding: 8px 12px; font-size: 10px; font-weight: 800; }
+    .ms-staff .sd-sum span b { display: block; font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 20px; color: #FFD600; line-height: 1.15; }
+    .ms-staff .sd-sum span.y { background: #FFD600; color: #1C1C1E; } .ms-staff .sd-sum span.y b { color: #1C1C1E; }
+    .ms-staff .sd-box { background: #1C1C1E; color: #fff; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .ms-staff .sd-bare { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+    .ms-staff .sd-bare .bg { font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 34px; font-weight: 700; line-height: 1; color: #FFD600; }
+    .ms-staff .sd-bare .bg small { display: block; font: 700 10px 'IBM Plex Sans Thai', sans-serif; color: #A1A1A6; margin-top: 3px; }
+    .ms-staff .sd-miss { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ms-staff .sd-miss span { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 100px; background: #2C2C2E; color: #fff; }
+    .ms-staff .sd-miss span b { color: #FFD600; margin-left: 2px; }
+    .ms-staff .sd-chart svg { display: block; width: 100%; height: 96px; }
+    .ms-staff .sd-lg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 10px; font-weight: 700; color: #A1A1A6; }
+    .ms-staff .sd-lg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+    .ms-staff .sd-note { font-size: 10.5px; color: #A1A1A6; font-weight: 600; }
+    .ms-staff .pf { display: inline-block; font-size: 9.5px; font-weight: 900; padding: 1px 7px; border-radius: 100px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+    .ms-staff .pf.y { background: #FFD600; color: #1C1C1E; } .ms-staff .pf.n { color: #fff; box-shadow: inset 0 0 0 1.5px #636366; }
+    /* แคทด้านขวา: ตัดเขียว-แดง ใช้เหลือง/ดำ */
+    .ms-staff .sd-cat .fc-red, .ms-staff .sd-cat .fc-green { color: #1C1C1E !important; }
+    .ms-staff .sd-cat .cm-chip { color: #1C1C1E !important; background: #F2F2F7 !important; }
+    .ms-staff .sd-cat .cm-chip.y { background: #FFD600 !important; }
+    .ms-staff .sd-cat .cm-bar i { background: #1C1C1E !important; }
+    .ms-staff .sd-cat .cm-bar i.y { background: #FFD600 !important; }
+    /* 📸 หน้าพนักงาน "พอดีจอเดียว" — มือถือ / แท็บเล็ต / คอม · แนวตั้ง / แนวนอน → แคปทีเดียวได้ครบ */
+    #top5-modal .modal-sheet.sd-fit { width: calc(100vw - 16px) !important; max-width: 1680px !important; height: calc(100vh - 32px) !important; height: calc(100dvh - 32px) !important; max-height: none !important;
+      overflow: hidden !important; display: flex; flex-direction: column; padding: 12px 14px !important; border-radius: 24px !important; }
+    #top5-modal .modal-sheet.sd-fit > div:first-child { margin-bottom: 6px !important; padding-bottom: 4px !important; flex: 0 0 auto; }
+    #top5-modal .modal-sheet.sd-fit #top5-list { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }
+    @media (max-width: 640px) {
+      #top5-modal .modal-sheet.sd-fit { width: 100vw !important; height: calc(100vh - 6px) !important; height: calc(100dvh - 6px) !important; border-radius: 22px 22px 0 0 !important; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) !important; }
+      #top5-modal .modal-sheet.sd-fit::before { margin: 0 auto 6px !important; }
+    }
+    #top5-modal .sd-fit .dx { display: grid; gap: 10px; align-items: start; transform-origin: top left; }
+    #top5-modal .sd-fit .dx-main { display: contents; }
+    #top5-modal .sd-fit .sd-a, #top5-modal .sd-fit .sd-b { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    #top5-modal .sd-fit .dx-hero { grid-area: hero; padding: 14px 16px; gap: 8px; }
+    #top5-modal .sd-fit .sd-a { grid-area: a; } #top5-modal .sd-fit .sd-b { grid-area: b; }
+    #top5-modal .sd-fit .sd-right { grid-area: cat; min-height: 0; overflow: visible; gap: 6px; }
+    #top5-modal .sd-fit .dx-big { font-size: 38px; }
+    #top5-modal .sd-fit .dx-kpis { gap: 6px; } #top5-modal .sd-fit .dx-kpis > div { padding: 7px 9px; border-radius: 12px; } #top5-modal .sd-fit .dx-kpis b { font-size: 15px; }
+    #top5-modal .sd-fit .sd-inc { height: 34px; margin-top: 0; }
+    #top5-modal .sd-fit .sd-att { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    #top5-modal .sd-fit .sd-att > div { padding: 9px 10px; gap: 3px; } #top5-modal .sd-fit .sd-att b { font-size: 22px; }
+    #top5-modal .sd-fit .sd-box { padding: 10px; gap: 6px; }
+    #top5-modal .sd-fit .sd-sum { gap: 6px; flex-wrap: nowrap; } #top5-modal .sd-fit .sd-sum span { min-width: 0; padding: 7px 10px; } #top5-modal .sd-fit .sd-sum span b { font-size: 18px; }
+    #top5-modal .sd-fit .sd-chart svg { height: 80px; }
+    #top5-modal .sd-fit .sd-cat { padding: 4px 6px; }
+    #top5-modal .sd-fit .sd-cat { display: grid; grid-template-columns: repeat(var(--cc, 4), minmax(0, 1fr)); column-gap: 14px; }
+    #top5-modal .sd-fit .sd-cat .cm-sum { grid-column: 1 / -1; }
+    #top5-modal .sd-fit .sd-cat .cm-mini { padding: 6px 2px; border-bottom: 1px solid #F2F2F7; }
+    /* แนวนอน: 3 คอลัมน์ [ยอดขาย+แคท] [งานโฟกัส] [เครื่องเปล่า+กราฟ+แบรนด์] */
+    @media (orientation: landscape) {
+      #top5-modal .sd-fit .dx { grid-template-columns: minmax(0, .85fr) minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "hero a b" "cat cat cat"; }
+      #top5-modal .sd-fit .sd-cat { --cc: 4; }
+    }
+    /* แนวตั้ง: ยอดขายบนสุด · งานโฟกัสเต็มแถว · ล่าง 2 คอลัมน์ [เครื่องเปล่า+กราฟ] [แคท] */
+    @media (orientation: portrait) {
+      #top5-modal .sd-fit .dx { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "a" "b" "cat"; }
+      #top5-modal .sd-fit .sd-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; align-items: start; }
+      #top5-modal .sd-fit .sd-b > .b1h { grid-column: 1; grid-row: 1; } #top5-modal .sd-fit .sd-b > .b1 { grid-column: 1; grid-row: 2; align-self: stretch; }
+      #top5-modal .sd-fit .sd-b > .b2h { grid-column: 2; grid-row: 1; } #top5-modal .sd-fit .sd-b > .b2 { grid-column: 2; grid-row: 2; align-self: stretch; }
+      #top5-modal .sd-fit .sd-b > .b3h, #top5-modal .sd-fit .sd-b > .b3 { grid-column: 1 / -1; }
+      #top5-modal .sd-fit .sd-cat { --cc: 3; }
+      #top5-modal .sd-fit .dx-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .mix-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; padding: 12px 14px; border-radius: 16px; background: #1C1C1E; margin-bottom: 8px; color: #fff; }
+    .mix-row b { font-size: 14px; } .mix-row .tg { font-size: 9.5px; font-weight: 800; padding: 1px 7px; border-radius: 6px; margin-left: 5px; background: #2C2C2E; color: #A1A1A6; vertical-align: 1px; }
+    .mix-row .tg.pc { background: #FFD600; color: #1C1C1E; }
+    .mix-row .sub { font-size: 11px; color: #A1A1A6; font-weight: 700; margin-top: 3px; }
+    .mix-row .nums { text-align: right; font-size: 11px; font-weight: 700; color: #A1A1A6; } .mix-row .nums b { display: block; font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 22px; color: #FFD600; }
+    .mix-row .bars { grid-column: 1 / -1; display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; background: #2C2C2E; }
+    .mix-row .chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; }
+    .mix-row .chips span { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 100px; background: #2C2C2E; color: #fff; display: inline-flex; align-items: center; gap: 5px; }
+    .mix-row .chips span i { width: 8px; height: 8px; border-radius: 2px; } .mix-row .chips span b { font-size: 11px; color: #FFD600; }
+    .mix-row .help { grid-column: 1 / -1; font-size: 11.5px; font-weight: 800; color: #1C1C1E; background: #FFD600; border-radius: 10px; padding: 6px 10px; }
+    .mix-hd { display: flex; gap: 6px; margin-bottom: 10px; } .mix-hd button { flex: 1; height: 36px; border-radius: 12px; border: 0; background: #F2F2F7; color: #1C1C1E; font: 800 12px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; }
+    .mix-hd button.on { background: #1C1C1E; color: #FFD600; }
+    .mix-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+    .mix-sum span { background: #FFD600; color: #1C1C1E; border-radius: 14px; padding: 8px 12px; font-size: 10px; font-weight: 800; }
+    .mix-sum span b { display: block; font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 20px; line-height: 1.15; }
     .ms-staff .sd-cat { background: #fff; border-radius: 16px; color: #000; border: 1px solid #F0F0F3; padding: 6px; }
     .ms-staff .sd-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
     @media (min-width: 900px) and (orientation: landscape) { .ms-staff .sd-right { grid-area: rank; min-height: 0; overflow-y: auto; } .ms-staff .dx-main { overflow-y: auto; } .ms-staff .sd-att b { font-size: 26px; } }
@@ -1954,6 +2042,130 @@
   </style>
 
 
+  <style id="sk3d-style">
+    /* 📱💻 กรอบในแอป = กรอบเดียวกับหน้าแรก (เงาไล่แสง · ขอบนูน · มุมเครื่องโค้งบนแท็บเล็ต · ขอบจอมีไฮไลต์) */
+    body.sk-dev-on { --sk-t: max(10px, env(safe-area-inset-top)); --sk-x: max(10px, env(safe-area-inset-left)); --sk-b: calc(38px + env(safe-area-inset-bottom));
+      --sk-r: 36px; --sk-lb: calc(9px + env(safe-area-inset-bottom)); --sk-lf: 15px; --sk-dr: 0px;
+      --sk-scr: 0 0 0 5px #121316, 0 0 0 6px rgba(0,0,0,.4); }
+    body.sk-dev-tab { --sk-t: calc(24px * var(--skts, 1)); --sk-x: max(calc(24px * var(--skts, 1)), env(safe-area-inset-left)); --sk-b: calc(60px * var(--skts, 1) + env(safe-area-inset-bottom));
+      --sk-r: calc(30px * var(--skts, 1)); --sk-lb: calc(18px * var(--skts, 1) + env(safe-area-inset-bottom)); --sk-lf: calc(18px * var(--skts, 1)); --sk-dr: calc(44px * var(--skts, 1));
+      --sk-scr: 0 0 0 6px #121316, 0 0 0 7px rgba(0,0,0,.45), 0 1.5px 0 7px rgba(255,255,255,.3); }
+    #skRimFx { display: none; position: fixed; inset: 0; z-index: 0; pointer-events: none; border-radius: var(--sk-dr);
+      background: linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0) 65%, rgba(0,0,0,.14) 100%), var(--skrim);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), inset 2px 2px 2px rgba(255,255,255,.5), inset -2px -3px 5px rgba(0,0,0,.18); }
+    body.sk-dev-on:has(#page-dashboard:not(.hidden)), body.sk-dev-on:has(#page-rank:not(.hidden)) { background: #0B0B0D !important; }
+    body.sk-dev-on:not(.sk-dev-tab):has(#page-dashboard:not(.hidden)), body.sk-dev-on:not(.sk-dev-tab):has(#page-rank:not(.hidden)) { background: var(--skrim) !important; }
+    body.sk-dev-on:has(#page-dashboard:not(.hidden)) #skRimFx, body.sk-dev-on:has(#page-rank:not(.hidden)) #skRimFx { display: block; }
+    body.sk-dev-on #page-dashboard:not(.hidden), body.sk-dev-on #page-rank:not(.hidden) { box-shadow: var(--sk-scr) !important; }
+    body.sk-dev-on.sk-dev-tab #frame-shell { background: #0B0B0D; }
+    body.sk-dev-on #frame-shell::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: var(--sk-dr);
+      background: linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0) 65%, rgba(0,0,0,.14) 100%), var(--skrim);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), inset 2px 2px 2px rgba(255,255,255,.5), inset -2px -3px 5px rgba(0,0,0,.18); }
+    body.sk-dev-on #frame-host { z-index: 1; }
+    .fs-bezel { display: none; } body.sk-dev-on .fs-bezel { display: block; position: absolute; inset: var(--sk-t) var(--sk-x) var(--sk-b); border-radius: var(--sk-r); box-shadow: var(--sk-scr); pointer-events: none; z-index: 2; }
+    body.sk-dev-on #skRimLogo, body.sk-dev-on #frame-shell::after { z-index: 3; }
+    /* 🥤 แตะดูอะไรจาก Dashboard = เปลี่ยนหน้า (เต็มจอในกรอบ) พื้นโคล่าเข้ม · Dashboard ยังเหลืองเหมือนเดิม */
+    :root { --cola: radial-gradient(70% 50% at 85% 0%, #3d170a 0%, rgba(61,23,10,0) 60%), radial-gradient(60% 45% at 0% 100%, #2a0e05 0%, rgba(42,14,5,0) 70%), #160703; }
+    #top5-modal.pg { background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 !important; display: block !important; }
+    #top5-modal.pg:not(.hidden) { animation: pgIn .32s var(--ios-ease, ease) both; }
+    @keyframes pgIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+    #top5-modal.pg .modal-sheet { position: absolute; inset: 0; max-width: none !important; width: auto !important; max-height: none !important; height: auto !important; margin: 0 !important;
+      border-radius: 0 !important; padding: 12px 16px 16px !important; background: var(--cola) !important; color: #F5EDE8; overflow-y: auto; box-shadow: none !important; animation: none !important; }
+    #top5-modal.pg .modal-sheet::before { display: none !important; }
+    body.sk-dev-on #top5-modal.pg { inset: var(--sk-t) var(--sk-x) var(--sk-b) !important; border-radius: var(--sk-r); overflow: hidden; box-shadow: var(--sk-scr); }
+    body.sk-dev-on #top5-modal.pg .modal-sheet { border-radius: inherit !important; }
+    #top5-modal.pg .modal-sheet > div:first-child { flex-direction: row-reverse; justify-content: flex-end; gap: 10px; border-color: rgba(255,255,255,.08) !important; margin-bottom: 10px !important; padding-bottom: 8px !important; }
+    #top5-modal.pg #top5-title { color: #fff !important; font-size: 16px; font-weight: 800; }
+    #top5-modal.pg .modal-sheet > div:first-child > button { width: 36px !important; height: 36px !important; flex-shrink: 0; background: rgba(255,255,255,.12) !important; color: #fff !important; font-size: 0 !important; display: grid; place-items: center; }
+    #top5-modal.pg .modal-sheet > div:first-child > button::before { content: '‹'; font: 700 26px/1 Arial, sans-serif; margin-top: -3px; }
+    /* เนื้อหาที่เคยวางบนการ์ดขาว → ปรับให้อ่านได้บนพื้นโคล่า */
+    #top5-modal.pg #top5-list .text-zinc-900, #top5-modal.pg #top5-list .text-zinc-800, #top5-modal.pg #top5-list .text-zinc-700 { color: #fff !important; }
+    #top5-modal.pg #top5-list .text-zinc-600, #top5-modal.pg #top5-list .text-zinc-500 { color: #CDB8AE !important; }
+    #top5-modal.pg #top5-list .text-zinc-400 { color: #A08A80 !important; }
+    #top5-modal.pg #top5-list .bg-white, #top5-modal.pg #top5-list .bg-zinc-50, #top5-modal.pg #top5-list .bg-zinc-100 { background: rgba(255,255,255,.07) !important; }
+    #top5-modal.pg .dx-chart, #top5-modal.pg .dx-stats > div, #top5-modal.pg .dx-top { background: #1C1C1E; }
+    #top5-modal.pg .dx-stats b, #top5-modal.pg .dx-top h5 { color: #fff; } #top5-modal.pg .dx-top .r { border-color: rgba(255,255,255,.07); } #top5-modal.pg .dx-top .r span { color: #D1D1D6; }
+    #top5-modal.pg .dx-legend { color: #A1A1A6; }
+    #top5-modal.pg .dx-arr { background: rgba(255,255,255,.14); color: #fff; box-shadow: none; } #top5-modal.pg .dx-dots { background: rgba(255,255,255,.1); } #top5-modal.pg .dx-dots i { background: rgba(255,255,255,.25); } #top5-modal.pg .dx-dots i.on { background: #FFD600; }
+    #top5-modal.pg #top5-list .border-zinc-100, #top5-modal.pg #top5-list .border-zinc-200 { border-color: rgba(255,255,255,.08) !important; }
+
+    /* 👤 หน้าพนักงาน: 2 หน้า (งานโฟกัส / เป้ารายแคท) · แต่ละงาน = แท็บเล็ตสกินตัวเล็ก ชื่องานอยู่บนขอบ */
+    #top5-modal.pg .modal-sheet.sp-on { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 10px !important; }
+    .sp-on #top5-list { flex: 1 1 auto; min-height: 0; display: flex; position: relative; }
+    .sp { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; color: #fff; }
+    .sp-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sp-sum { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
+    .sp-sum b { font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 24px; line-height: 1.05; color: #FFD600; }
+    .sp-sum small { font-size: 11px; font-weight: 700; color: #CDB8AE; }
+    .sp-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.35); }
+    .sp-seg button { border: 0; border-radius: 10px; padding: 7px 14px; background: transparent; color: #CDB8AE; font: 800 12.5px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; white-space: nowrap; }
+    .sp-seg button.on { background: #FFD600; color: #1C1C1E; }
+    .sp-kp { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sp-kp > span, .sp-kp > button { background: rgba(0,0,0,.35); border-radius: 12px; padding: 5px 10px; font-size: 10px; font-weight: 800; color: #CDB8AE; border: 0; text-align: left; }
+    .sp-kp b { display: block; font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: 16px; color: #FFD600; line-height: 1.15; }
+    .sp-kp b.w { color: #fff; }
+    .sp-kp > button { cursor: pointer; background: #FFD600; color: #1C1C1E; font-size: 12px; } .sp-kp > button b { color: #1C1C1E; font-size: 13px; }
+    .sp .pf, .sp-big .pf { white-space: nowrap; display: inline-block; font-size: 9.5px; font-weight: 900; padding: 1px 7px; border-radius: 100px; margin-left: 3px; vertical-align: 1px; }
+    .sp .pf.y, .sp-big .pf.y { background: #FFD600; color: #1C1C1E; } .sp .pf.n, .sp-big .pf.n { color: #fff; box-shadow: inset 0 0 0 1.5px #636366; }
+    .sp-pages { flex: 1 1 auto; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .sp-pages::-webkit-scrollbar { display: none; }
+    .sp-pg { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; overflow-y: auto; scrollbar-width: none; padding: 4px 2px 6px; }
+    .sp-pg::-webkit-scrollbar { display: none; }
+    .sp-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(var(--minh, 190px), 1fr); gap: var(--gap, 16px); min-height: 100%; }
+    .sp-empty { display: grid; place-items: center; min-height: 100%; color: #A08A80; font-size: 13px; font-weight: 700; }
+    .sp.short { gap: 6px; } .sp.short .sp-sum small { display: none; } .sp.short .sp-sum b { font-size: 19px; }
+    .sp.short .sp-kp > span, .sp.short .sp-kp > button { padding: 3px 8px; } .sp.short .sp-kp b { font-size: 13px; } .sp.short .sp-seg button { padding: 5px 10px; }
+    .sp.short .mt-m, .sp.short .mt-r { display: none; } .sp.short .mt-h { position: absolute; top: 9px; right: 9px; } .sp.short .mt-p { font-size: 26px; }
+    .sp-dots { display: flex; gap: 7px; justify-content: center; flex-shrink: 0; }
+    .sp-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); transition: width .25s; } .sp-dots i.on { width: 22px; border-radius: 4px; background: #FFD600; }
+    /* แท็บเล็ตตัวเล็ก (กรอบ/เงา/ขอบนูน แบบเดียวกับสกินหน้าแรก) */
+    .mt { position: relative; min-width: 0; border-radius: 26px; cursor: pointer; transition: transform .2s;
+      background: linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0) 65%, rgba(0,0,0,.14) 100%), var(--mtrim, #FFD200);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), inset 2px 2px 2px rgba(255,255,255,.5), inset -2px -3px 5px rgba(0,0,0,.18), 0 10px 22px rgba(0,0,0,.35); }
+    .mt:active { transform: scale(.97); }
+    .mt-s { position: absolute; left: 9px; right: 9px; top: 9px; bottom: 30px; border-radius: 17px; background: #151518; overflow: hidden; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+      box-shadow: 0 0 0 3px #121316, 0 0 0 4px rgba(0,0,0,.45), 0 1px 0 4px rgba(255,255,255,.25); }
+    .mt-l { position: absolute; left: 0; right: 0; bottom: 7px; padding: 0 16px; text-align: center; font: italic 700 13px Arial, sans-serif; letter-spacing: .6px; color: var(--mtink, rgba(0,0,0,.36));
+      text-shadow: 0 1px 0 rgba(255,255,255,.3), 0 -1px 0 rgba(0,0,0,.25); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+    .mt-h { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0; }
+    .mt-m { font-size: 10.5px; color: #8E8E93; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mt-m b { color: #fff; }
+    .mt-b { flex: 1; min-height: 0; display: flex; align-items: flex-end; gap: 8px; }
+    .mt-p { font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: clamp(24px, 4.2vmin, 40px); line-height: .9; color: #fff; white-space: nowrap; } .mt-p small { font-size: .45em; } .mt-p.y { color: #FFD600; }
+    .mt-c { flex: 1; align-self: stretch; min-width: 0; min-height: 24px; position: relative; }
+    .mt-c svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .mt-x { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .mt-x span { background: #1C1C1E; border-radius: 9px; padding: 4px 8px; font-size: 9.5px; color: #8E8E93; font-weight: 700; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mt-x b { display: block; font-size: 14px; color: #fff; font-family: var(--f-num, 'Space Grotesk'), sans-serif; } .mt-x b.y { color: #FFD600; }
+    .mt-r { font-size: 10px; color: #8E8E93; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mt .kp { font-size: 8.5px; font-weight: 900; padding: 1px 5px; border-radius: 5px; background: #FFD600; color: #1C1C1E; }
+    .mt.na .mt-s > :not(.mt-h) { opacity: .45; }
+    .sp.sm .mt { border-radius: 22px; } .sp.sm .mt-s { left: 7px; right: 7px; top: 7px; bottom: 24px; border-radius: 15px; padding: 8px 9px; gap: 4px; }
+    .sp.sm .mt-l { bottom: 5px; font-size: 11px; } .sp.sm .mt-m, .sp.sm .mt-r { display: none; } .sp.sm .mt-h { position: absolute; top: 8px; right: 8px; }
+    .sp.sm .mt-b { flex-direction: column; align-items: stretch; gap: 4px; } .sp.sm .mt-p { font-size: 26px; }
+    .sp.sm .mt-x span { padding: 3px 6px; font-size: 9px; } .sp.sm .mt-x b { font-size: 12px; }
+    /* แตะ = ขยายเป็นแท็บเล็ตใหญ่ */
+    .sp-big { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(12,4,2,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: spBigIn .25s ease both; }
+    @keyframes spBigIn { from { opacity: 0; } to { opacity: 1; } }
+    .sp-big .mt { width: min(100%, 980px); height: min(100%, 600px); cursor: default; border-radius: 34px; animation: spPop .32s cubic-bezier(.2,.9,.3,1.2) both; }
+    @keyframes spPop { from { transform: scale(.86); opacity: .4; } to { transform: none; opacity: 1; } }
+    .sp-big .mt:active { transform: none; }
+    .sp-big .mt-s { left: 14px; right: 14px; top: 14px; bottom: 44px; border-radius: 22px; padding: 16px 18px; gap: 10px; }
+    .sp-big .mt-l { bottom: 12px; font-size: 17px; }
+    .sp-bx { position: absolute; right: 12px; top: 12px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 14px; cursor: pointer; z-index: 2; }
+    .sp-bg { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 16px; }
+    .sp-bl { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+    .sp-bp { font-family: var(--f-num, 'Space Grotesk'), sans-serif; font-size: clamp(44px, 9vmin, 76px); line-height: .95; color: #fff; } .sp-bp.y { color: #FFD600; } .sp-bp small { font-size: .45em; }
+    .sp-bs { font-size: 12.5px; color: #A1A1A6; font-weight: 700; }
+    .sp-bar { height: 9px; border-radius: 5px; background: rgba(255,255,255,.1); overflow: hidden; } .sp-bar i { display: block; height: 100%; border-radius: 5px; background: #FFD600; }
+    .sp-st { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .sp-st span { background: #1C1C1E; border-radius: 12px; padding: 7px 10px; font-size: 10.5px; color: #8E8E93; font-weight: 700; } .sp-st b { display: block; font-size: 19px; color: #fff; font-family: var(--f-num, 'Space Grotesk'), sans-serif; } .sp-st b.y { color: #FFD600; }
+    .sp-ch { background: #1C1C1E; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+    .sp-ch .hd { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; margin-bottom: 8px; } .sp-ch .hd span { color: #8E8E93; font-size: 10.5px; }
+    .sp-ch .cw { flex: 1; min-height: 90px; position: relative; } .sp-ch .cw svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .sp-ch .ax { display: flex; justify-content: space-between; font-size: 10px; color: #8E8E93; margin-top: 4px; }
+    .sp-lg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 10px; font-weight: 700; color: #8E8E93; margin-top: 6px; } .sp-lg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+    @media (max-width: 640px), (orientation: portrait) and (max-width: 900px) { .sp-bg { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(140px, 1fr); } .sp-big .mt { height: min(100%, 760px); } }
+  </style>
   <style id="frame-style">
     #frame-shell { position: fixed; inset: 0; z-index: 45; background: #FFD600; animation: frameIn .45s var(--ios-ease) both; }
     #frame-shell.closing { animation: frameOut .3s var(--ios-ease) both; }
@@ -2192,7 +2404,7 @@
         </section>
 
         <section class="box-white dash-sec dash-col hpanel" id="staff-section">
-          <h3 class="text-sm font-bold mb-4">👤 ยอดขายรายพนักงาน</h3>
+          <h3 class="text-sm font-bold mb-4 flex items-center justify-between gap-2">👤 ยอดขายรายพนักงาน<button id="mix-btn" class="hidden text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-zinc-900 text-[#FFD600]" onclick="openSellerMix()">🤝 ใครขายอะไร</button></h3>
           <div class="hsrc card-grid grid gap-4 items-start sm:grid-cols-2" id="db-staff"></div>
           <div class="hbody"></div>
         </section>
@@ -2267,7 +2479,7 @@
 
   <!-- 🧩 แอปย่อย (เปิดซ้อนในหน้าเดียว) -->
   <div id="frame-shell" class="hidden">
-    <div id="frame-host"></div>
+    <div id="frame-host"></div><i class="fs-bezel" aria-hidden="true"></i>
     <div id="frame-loading"><span></span></div>
   </div>
 
@@ -2389,7 +2601,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.04-02';
+    const APP_VER = '2026.12.04-06';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -3605,6 +3817,9 @@
       b.classList.toggle('sk-dev-on', on); b.classList.toggle('sk-dev-tab', on && SK_TAB());
       if (on) { b.style.setProperty('--skrim', SK_RIM[SK.c]); b.style.setProperty('--skink', SK.c === 'yellow' ? 'rgba(0,0,0,.34)' : 'rgba(255,255,255,.32)'); }
       if (on && !document.getElementById('skRimLogo')) { const l = document.createElement('div'); l.id = 'skRimLogo'; l.textContent = 'SUPER APP'; l.setAttribute('aria-hidden', 'true'); b.appendChild(l); }
+      if (on && !document.getElementById('skRimFx')) { const f = document.createElement('i'); f.id = 'skRimFx'; f.setAttribute('aria-hidden', 'true'); b.insertBefore(f, b.firstChild); }
+      // ขนาดกรอบแท็บเล็ตในแอป = สูตรเดียวกับหน้าแรก (skScale)
+      const W = innerWidth, H = innerHeight; b.style.setProperty('--skts', Math.max(Math.min(H / 800, W / 1100), Math.min(.62, W / 1100)).toFixed(4));
     }
     // แอปย่อยแบบรายงาน (Check List) ในกรอบเครื่อง: วาดที่ความกว้างเต็มของแอป (880) แล้วย่อให้พอดีจอ
     //   → มือถือเห็นครบแบบเดียวกับที่แคปทีเดียว · แอปอื่นใช้ขนาดปกติ (พิมพ์/กดง่าย)
@@ -4083,7 +4298,7 @@
         </div>
       </div>`;
     }
-    function staffCatHTML(list) {
+    function staffCatHTML(list, pfMode) {
       if (!list || !list.length) return '<p class="cat-row text-[10px] text-zinc-400 text-center py-2">ไม่มีเป้าหมายรายแคทสำหรับพนักงานคนนี้</p>';
       const P = monthPace();
       const withT = list.filter(c => c.target > 0);
@@ -4100,7 +4315,7 @@
         }
         const k = catCalc(c.name, c.target, c.achieve, c.forecastPer);
         h += `<div class="cat-row cm-mini" ${d}>
-          <div class="cm-head"><span class="cm-name">${c.name}</span><span class="cm-chip" style="color:${k.col};background:${k.col}22">Fc ${pctTxt(k.fc)}%</span></div>
+          <div class="cm-head"><span class="cm-name">${c.name}</span>${pfMode ? `<span class="cm-chip${k.fc >= 100 ? ' y' : ''}">${k.fc >= 100 ? 'ผ่าน' : 'ไม่ผ่าน'} · Fc ${pctTxt(k.fc)}%</span>` : `<span class="cm-chip" style="color:${k.col};background:${k.col}22">Fc ${pctTxt(k.fc)}%</span>`}</div>
           <div class="cm-line"><span><b>${catFmt(c.name, c.achieve)}</b> <span class="text-zinc-400">/ ${catFmt(c.name, c.target)}</span></span><b>${pctTxt(k.ach)}%</b></div>
           ${catBar(k)}
           <div class="cm-line sub"><span>คาด <b>${catFmt(c.name, k.fcVal)}</b></span>
@@ -4160,7 +4375,8 @@
     function openModal(title, html, cls) {
       document.getElementById('top5-title').innerText = title;
       const cl = String(cls || '').split(' '), shx = document.querySelector('#top5-modal .modal-sheet');
-      shx.classList.toggle('ms-wide', cl.includes('ms-wide')); shx.classList.toggle('ms-focus', cl.includes('ms-focus')); shx.classList.toggle('ms-staff', cl.includes('ms-staff'));
+      shx.classList.toggle('ms-wide', cl.includes('ms-wide')); shx.classList.toggle('ms-focus', cl.includes('ms-focus')); shx.classList.toggle('ms-staff', cl.includes('ms-staff')); shx.classList.toggle('sd-fit', cl.includes('sd-fit')); shx.classList.toggle('sp-on', cl.includes('sp-on'));
+      document.getElementById('top5-modal').classList.add('pg');   // 🥤 เปลี่ยนหน้า (เต็มกรอบ) พื้นโคล่า
       document.getElementById('top5-list').innerHTML = html;
       const modal = document.getElementById('top5-modal');
       modal.classList.remove('closing');
@@ -4289,6 +4505,11 @@
     function dxDraw(cfg) {
       if (dxChart) { dxChart.destroy(); dxChart = null; }
       const el = document.getElementById('dx-canvas'); if (!el || typeof Chart === 'undefined') return;
+      try {   // 🥤 หน้าโคล่า: ตัวหนังสือ/เส้นกราฟสว่างขึ้นให้อ่านได้บนพื้นเข้ม
+        const sc = (cfg.options && cfg.options.scales) || {};
+        Object.values(sc).forEach(a => { a.ticks = Object.assign({}, a.ticks, { color: '#A1A1A6' }); if (a.title) a.title.color = '#A1A1A6'; if (a.grid && a.grid.display !== false) a.grid.color = 'rgba(255,255,255,.07)'; });
+        ((cfg.data && cfg.data.datasets) || []).forEach(x => { if (x.borderColor === '#1C1C1E') { x.borderColor = '#FFFFFF'; x.backgroundColor = '#FFFFFF'; } });
+      } catch (e) {}
       try { dxChart = new Chart(el, cfg); } catch (e) {}
     }
     function openFocusDetail(i) {
@@ -4596,31 +4817,284 @@
     function openStaffDetail(idx) {
       const d = lastDashboardData, s = d && d.staffs[idx]; if (!s) return;
       haptic(8);
-      const P = monthPace(), ach = Number(s.achievePer) || 0, fc = Number(s.forecastPer) || 0, hasT = s.target > 0, col = hasT ? fcHex(fc) : '#8E8E93';
+      if (s.plus) { openModal('👤 ' + s.nickname, staffPageHTML(s, d, monthPace(), idx), 'sp-on'); spInit(); return; }
+      const P = monthPace(), ach = Number(s.achievePer) || 0, fc = Number(s.forecastPer) || 0, hasT = s.target > 0, col = hasT && fc >= 100 ? '#FFD600' : '#fff';
       const gap = s.target - s.achieveBaht, perDay = gap > 0 ? gap / Math.max(1, P.left) : 0, att = staffAtt(s);
+      const pf = ok => ok ? '<span class="pf y">ผ่าน</span>' : '<span class="pf n">ไม่ผ่าน</span>', arw = v => { const t = String(v == null ? '' : v).trim(); return t.startsWith('-') && t !== '-' ? '▼ ' + t.slice(1) : t && t !== '-' ? '▲ ' + t.replace('+', '') : t; };
       let html = `<div class="dx"><aside class="dx-hero">
           <div class="dx-kick">👤 ${s.id} · ${s.role} · ${(d.header.date || {}).monthYear || ''}</div>
           <div class="dx-big">${formatBaht(s.achieveBaht)}${hasT ? `<small>/ ${formatBaht(s.target)}</small>` : ''}</div>
-          ${hasT ? `<div class="dx-bar"><i style="width:${Math.min(100, ach)}%;background:${col}"></i><u style="left:${P.pace}%"></u></div>
-          <div class="dx-sub">Achieve <b style="color:#fff">${pctTxt(ach)}%</b> · ควรได้ ${P.pace.toFixed(0)}% ณ วันที่ ${P.day}/${P.days} · ${ach >= P.pace ? '<span class="fc-green">นำหน้าเส้นเวลา</span>' : '<span class="fc-red">ตามหลังเส้นเวลา</span>'}</div>` : '<div class="dx-sub">ไม่มีเป้า</div>'}
+          ${hasT ? `<div class="dx-bar"><i style="width:${Math.min(100, ach)}%;background:#FFD600"></i><u style="left:${P.pace}%"></u></div>
+          <div class="dx-sub">Achieve <b style="color:#fff">${pctTxt(ach)}%</b> · ควรได้ ${P.pace.toFixed(0)}% ณ วันที่ ${P.day}/${P.days} · ${ach >= P.pace ? 'นำหน้าเส้นเวลา' : 'ตามหลังเส้นเวลา'} ${pf(ach >= P.pace)}</div>` : '<div class="dx-sub">ไม่มีเป้า</div>'}
           <div class="dx-kpis">
             <div><small>คาดสิ้นเดือน</small><b style="color:${col}">${formatBaht(s.forecastBaht)}</b></div>
-            <div><small>Forecast</small><b style="color:${col}">${pctTxt(fc)}%</b></div>
-            <div><small>${gap > 0 ? 'ขาดอีก' : 'เกินเป้า'}</small><b class="${gap > 0 ? 'fc-red' : 'fc-green'}">${formatBaht(Math.abs(gap))}</b></div>
+            <div><small>Forecast ${hasT ? pf(fc >= 100) : ''}</small><b style="color:${col}">${pctTxt(fc)}%</b></div>
+            <div><small>${gap > 0 ? 'ขาดอีก' : 'เกินเป้า'}</small><b style="color:${gap > 0 ? '#fff' : '#FFD600'}">${formatBaht(Math.abs(gap))}</b></div>
             <div><small>ต้องทำ/วัน (${P.left} วัน)</small><b>${gap > 0 ? formatBaht(Math.round(perDay)) : '✓'}</b></div>
-            <div><small>MOM</small><b class="${gClass(s.mom)}">${s.mom}</b></div>
-            <div><small>YOY</small><b class="${gClass(s.yoy)}">${s.yoy}</b></div>
+            <div><small>MOM</small><b style="color:#fff">${arw(s.mom)}</b></div>
+            <div><small>YOY</small><b style="color:#fff">${arw(s.yoy)}</b></div>
           </div>
           <button class="sd-inc" onclick="showIncentive(${idx})">💰 Incentive ${s.incentive > 0 ? '฿' + formatBaht(s.incentive) : ''} ›</button>
         </aside><section class="dx-main">
-          <div class="sd-h"><b>📶 Att Rate</b><span>${att ? 'ฐานเครื่อง ' + formatBaht(s.attRate.u) + ' เครื่อง (iPhone + Smartphone) · แตะดู Top 5' : ''}</span></div>
+          ${s.plus ? staffPlusHTML(s, d, P) : `<div class="sd-h"><b>📶 Att Rate</b><span>${att ? 'ฐานเครื่อง ' + formatBaht(s.attRate.u) + ' เครื่อง (iPhone + Smartphone) · แตะดู Top 5' : ''}</span></div>
           ${att ? `<div class="sd-att">${att.map(a => `<div class="${a.cls}" onclick="showTop5('${s.nickname} · ${a.label} — Top 5', getTop5('staffFocusTopProducts','${s.id}','${a.bucket}'))">
               <small>${a.label}</small><b>${pctTxt(a.v)}%</b>
               <i><u style="width:${Math.min(100, a.t ? a.v / a.t * 100 : a.v)}%"></u></i>
-              <em>${fmtUnit(a.n)} ชิ้น${a.t ? ' · เป้า ' + pctTxt(a.t) + '%' : ''}</em></div>`).join('')}</div>` : '<div class="text-xs text-zinc-400 py-4 text-center">ยังไม่มีฐานเครื่อง (iPhone / Smartphone)</div>'}
+              <em>${fmtUnit(a.n)} ชิ้น${a.t ? ' · เป้า ' + pctTxt(a.t) + '%' : ''}</em></div>`).join('')}</div>` : '<div class="text-xs text-zinc-400 py-4 text-center">ยังไม่มีฐานเครื่อง (iPhone / Smartphone)</div>'}`}
         </section>
-        <section class="sd-right"><div class="sd-h"><b>🎯 เป้าหมายรายแคท</b></div><div class="sd-cat">${staffCatHTML(s.categories)}</div></section></div>`;
+        <section class="sd-right"><div class="sd-h"><b>🎯 เป้าหมายรายแคท</b></div><div class="sd-cat">${staffCatHTML(s.categories, true)}</div></section></div>`;
       openModal('👤 ' + s.nickname, html, 'ms-wide ms-focus ms-staff');
+    }
+    // 👤 หน้าพนักงาน (แบบใหม่): หน้า 1 งานโฟกัส · หน้า 2 เป้ารายแคท · แต่ละงาน = แท็บเล็ตสกินตัวเล็ก (สีตามสกินที่เลือก)
+    const SP = { s: null, d: null, P: null };
+    function spRim() {
+      const rim = (typeof SK !== 'undefined' && SK.k === 'phone' && SK_RIM[SK.c]) || '#FFD200';
+      return { rim: rim, ink: rim === '#FFD200' ? 'rgba(0,0,0,.36)' : 'rgba(255,255,255,.32)' };
+    }
+    function spBars(vals, okFn, pace, H) {   // กราฟแท่งรายวันทั้งเดือน (SVG) · เหลือง = ผ่าน · เทา = มียอดแต่ไม่ผ่าน · วันที่ยังไม่ถึง = ว่าง
+      const n = Math.max(vals.length, (SP.P && SP.P.days) || vals.length, 1), mx = Math.max(1e-9, ...vals, pace ? pace * 1.15 : 0), W = n * 10, h = H || 60, y = v => h - v / mx * (h - 3);
+      return `<svg viewBox="0 0 ${W} ${h}" preserveAspectRatio="none">${vals.map((v, i) => `<rect x="${i * 10 + 1.5}" y="${y(v)}" width="7" height="${Math.max(v > 0 ? 1.5 : .8, h - y(v))}" rx="1.5" fill="${v > 0 && okFn(v, i) ? '#FFD600' : v > 0 ? '#5A5A5E' : '#2C2C2E'}"><title>วันที่ ${i + 1}: ${fmtUnit(Math.round(v * 100) / 100)}</title></rect>`).join('')}${pace ? `<line x1="0" x2="${W}" y1="${y(pace)}" y2="${y(pace)}" stroke="rgba(255,255,255,.7)" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : ''}</svg>`;
+    }
+    function spFocusItem(f) {
+      const X = SP.s.plus, P = SP.P, p = (X.it || {})[f.name] || { c: 0, b: 0 }, t = Number(f.target) || 0, b = p.b || 0, c = p.c || 0;
+      const per = b > 0 ? c / b * 100 : null, pass = per != null && t > 0 && per >= t;
+      const now = t > 0 && b > 0 ? Math.max(0, Math.ceil(t / 100 * b - c - 1e-9)) : 0;
+      const proj = t > 0 && b > 0 ? Math.max(0, Math.ceil(t / 100 * (b / Math.max(1, P.day) * P.days) - c - 1e-9)) : 0;
+      const fd = ((X.fd || {})[f.name] || []).slice(0, P.day), u = ((X.d || {}).u || []);
+      while (fd.length < P.day) fd.push(0);
+      const ok = (v, i) => t > 0 && (u[i] || 0) > 0 && v >= t / 100 * u[i];
+      return { f, p, t, b, c, per, pass, now, proj, perDay: Math.ceil(proj / Math.max(1, P.left)), fd, ok, kpi: f.kpi !== false, miss: ((X.dev || {}).miss || {})[f.name] || 0 };
+    }
+    function spCatItem(c) {
+      const k = catCalc(c.name, c.target, c.achieve, c.forecastPer), P = SP.P, pass = k.fc >= 100;
+      const cd = (((SP.s.plus || {}).cd || {})[c.name] || []).slice(0, P.day); while (cd.length < P.day) cd.push(0);
+      const pace = c.target / Math.max(1, P.days);
+      return { c, k, pass, cd, pace, ok: v => v >= pace };
+    }
+    function spMini(kind, o, i) {
+      const R = spRim(), chip = x => x == null ? '' : `<span class="pf ${x ? 'y' : 'n'}">${x ? 'ผ่าน' : 'ไม่ผ่าน'}</span>`;
+      if (kind === 'f') {
+        const na = o.per == null;
+        return `<div class="mt${na ? ' na' : ''}" style="--mtrim:${R.rim};--mtink:${R.ink}" onclick="spOpen('f',${i})"><div class="mt-s">
+          <div class="mt-h"><span class="mt-m">Unit <b>${fmtUnit(o.c)}</b>/${fmtUnit(o.b)} · Target <b>${o.t ? pctTxt(o.t) + '%' : '–'}</b></span>${o.t && !na ? chip(o.pass) : ''}</div>
+          <div class="mt-b"><div class="mt-p${o.pass ? ' y' : ''}">${na ? '–' : pctTxt(o.per)}<small>%</small></div><div class="mt-c">${spBars(o.fd, o.ok)}</div></div>
+          <div class="mt-x">${na ? '<span>ยังไม่มีฐานเครื่อง<b>–</b></span><span>อันดับ<b>–</b></span>'
+            : o.pass || !o.t ? `<span>${o.t ? 'ผ่านแล้ว' : 'ไม่มีเป้า'}<b class="y">✓</b></span><span>อันดับ<b>${o.p.rk ? o.p.rk + '/' + o.p.of : '–'}</b></span>`
+            : `<span>ขาดอีก<b>${o.now} ชิ้น</b></span><span>วันละ<b>${o.perDay}</b></span>`}</div>
+          <div class="mt-r">${o.kpi ? '<span class="kp">KPI</span> ' : ''}${o.p.rk ? '🏅 อันดับ ' + o.p.rk + '/' + o.p.of : ''}${o.f.currentPer != null ? ' · ร้าน ' + pctTxt(Number(o.f.currentPer)) + '%' : ''}</div>
+        </div><div class="mt-l">${dsEscH(o.f.name)}</div></div>`;
+      }
+      const k = o.k, nm = o.c.name;
+      return `<div class="mt" style="--mtrim:${R.rim};--mtink:${R.ink}" onclick="spOpen('c',${i})"><div class="mt-s">
+          <div class="mt-h"><span class="mt-m">ยอด <b>${catFmt(nm, o.c.achieve)}</b> / ${catFmt(nm, o.c.target)}</span>${chip(o.pass)}</div>
+          <div class="mt-b"><div class="mt-p${o.pass ? ' y' : ''}">${pctTxt(k.fc)}<small>%</small></div><div class="mt-c">${spBars(o.cd, o.ok, o.pace)}</div></div>
+          <div class="mt-x">${k.gap > 0 ? `<span>ขาดอีก<b>${catFmt(nm, k.gap)}</b></span><span>วันละ<b>${catFmt(nm, k.perDay)}</b></span>` : `<span>ถึงเป้าแล้ว<b class="y">✓</b></span><span>คาดจบ<b>${catFmt(nm, k.fcVal)}</b></span>`}</div>
+          <div class="mt-r">Forecast ${pctTxt(k.fc)}% · Achieve ${pctTxt(k.ach)}%</div>
+        </div><div class="mt-l">${dsEscH(nm)}</div></div>`;
+    }
+    function staffPageHTML(s, d, P, idx) {
+      SP.s = s; SP.d = d; SP.P = P;
+      const F = (d.focus || []).slice().sort((a, b) => (b.kpi !== false) - (a.kpi !== false)).map(spFocusItem);
+      const C = (s.categories || []).filter(c => c.target > 0).map(spCatItem);
+      SP.F = F; SP.C = C;
+      const kp = F.filter(o => o.kpi && o.t > 0 && o.per != null), nPass = kp.filter(o => o.pass).length;
+      const fc = Number(s.forecastPer) || 0, hasT = s.target > 0, pf = ok => `<span class="pf ${ok ? 'y' : 'n'}">${ok ? 'ผ่าน' : 'ไม่ผ่าน'}</span>`;
+      const arw = v => { const t = String(v == null ? '' : v).trim(); return t.startsWith('-') && t !== '-' ? '▼ ' + t.slice(1) : t && t !== '-' ? '▲ ' + t.replace('+', '') : t || '–'; };
+      const dv = (s.plus.dev || {});
+      return `<div class="sp" id="sp">
+        <div class="sp-top">
+          <div class="sp-sum"><b>฿${formatBaht(s.achieveBaht)}</b><small>${hasT ? '/ ฿' + formatBaht(s.target) + ' · Achieve ' + pctTxt(Number(s.achievePer) || 0) + '%' : 'ไม่มีเป้า'} · ${dsEscH(s.role)} ${dsEscH(s.id)}</small></div>
+          <div class="sp-seg"><button class="on" onclick="spGo(0)">🎯 งานโฟกัส</button><button onclick="spGo(1)">📊 เป้ารายแคท</button></div>
+          <div class="sp-kp">
+            <span>Forecast ${hasT ? pf(fc >= 100) : ''}<b>${pctTxt(fc)}%</b></span>
+            <span>KPI ผ่าน<b>${nPass}/${kp.length}</b></span>
+            <span>เครื่องเปล่า<b class="w">${fmtUnit(dv.bare || 0)}/${fmtUnit(dv.u || 0)}</b></span>
+            <span>MOM<b class="w">${arw(s.mom)}</b></span>
+            <button onclick="showIncentive(${idx})">💰 Incentive<b>${s.incentive > 0 ? '฿' + formatBaht(s.incentive) : '›'}</b></button>
+          </div>
+        </div>
+        <div class="sp-pages" id="spPages">
+          <section class="sp-pg"><div class="sp-grid">${F.map((o, i) => spMini('f', o, i)).join('') || '<div class="sp-empty">ยังไม่มีงานโฟกัส</div>'}</div></section>
+          <section class="sp-pg"><div class="sp-grid">${C.map((o, i) => spMini('c', o, i)).join('') || '<div class="sp-empty">ไม่มีเป้ารายแคทสำหรับพนักงานคนนี้</div>'}</div></section>
+        </div>
+        <div class="sp-dots"><i class="on"></i><i></i></div>
+      </div>`;
+    }
+    function spLayout() {
+      const sp = document.getElementById('sp'); if (!sp) return;
+      const w = sp.clientWidth, sm = w < 560;
+      sp.classList.toggle('sm', sm); sp.classList.toggle('short', sp.clientHeight < 440);
+      const h = (document.getElementById('spPages') || sp).clientHeight, floor = h < 300 ? 135 : sm ? 150 : 180;
+      sp.querySelectorAll('.sp-grid').forEach(g => {
+        const n = g.children.length, gap = sm ? 12 : 16;
+        // เลือกจำนวนคอลัมน์ให้กล่องออกมาเป็นแท็บเล็ตแนวนอน (กว้าง:สูง ≈ 1.35) มากที่สุด
+        let cols = 2, best = 1e9;
+        (sm ? [2] : [2, 3, 4]).forEach(c => { const r = Math.max(1, Math.ceil(n / c)), cw = (w - gap * (c - 1)) / c, ch = Math.max(floor, (h - 10 - gap * (r - 1)) / r), sc = Math.abs(Math.log(cw / ch / 1.35)); if (sc < best) { best = sc; cols = c; } });
+        const rows = Math.max(1, Math.ceil(n / cols));
+        const fit = Math.floor((h - 10 - gap * (rows - 1)) / rows);
+        g.style.setProperty('--cols', cols); g.style.setProperty('--gap', gap + 'px');
+        g.style.setProperty('--minh', Math.max(floor, Math.min(fit, sm ? 220 : 320)) + 'px');
+      });
+    }
+    function spGo(i) {
+      const pg = document.getElementById('spPages'); if (!pg) return;
+      pg.scrollTo({ left: i * pg.clientWidth, behavior: 'smooth' }); spMark(i); haptic(6);
+    }
+    function spMark(i) {
+      document.querySelectorAll('#sp .sp-seg button').forEach((b, j) => b.classList.toggle('on', j === i));
+      document.querySelectorAll('#sp .sp-dots i').forEach((b, j) => b.classList.toggle('on', j === i));
+    }
+    function spInit() {
+      const pg = document.getElementById('spPages'); if (!pg) return;
+      spLayout(); requestAnimationFrame(spLayout);
+      pg.addEventListener('scroll', () => { clearTimeout(pg._t); pg._t = setTimeout(() => spMark(Math.round(pg.scrollLeft / Math.max(1, pg.clientWidth))), 60); }, { passive: true });
+    }
+    window.addEventListener('resize', () => { clearTimeout(spLayout.t); spLayout.t = setTimeout(spLayout, 120); });
+    function spClose() { const b = document.getElementById('spBig'); if (b) b.remove(); }
+    function spOpen(kind, i) {
+      const o = (kind === 'f' ? SP.F : SP.C)[i]; if (!o) return; haptic(8); spClose();
+      const R = spRim(), P = SP.P, chip = x => `<span class="pf ${x ? 'y' : 'n'}" style="font-size:11px">${x ? 'ผ่าน' : 'ไม่ผ่าน'}</span>`;
+      let name, left, chart;
+      if (kind === 'f') {
+        const na = o.per == null; name = o.f.name;
+        left = `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${o.t && !na ? chip(o.pass) : ''}${o.kpi ? '<span class="kp" style="font-size:10px;padding:2px 6px;border-radius:6px;background:#FFD600;color:#1C1C1E;font-weight:900">KPI</span>' : ''}<span class="sp-bs">${o.p.rk ? '🏅 อันดับ ' + o.p.rk + '/' + o.p.of + ' ในทีม' : ''}${o.f.currentPer != null ? ' · ร้าน ' + pctTxt(Number(o.f.currentPer)) + '%' : ''}</span></div>
+          <div class="sp-bp${o.pass ? ' y' : ''}">${na ? '–' : pctTxt(o.per)}<small>%</small></div>
+          <div class="sp-bs">${fmtUnit(o.c)} ชิ้น / ${fmtUnit(o.b)} เครื่อง${o.t ? ' · เป้า ' + pctTxt(o.t) + '%' : ''}</div>
+          <div class="sp-bar"><i style="width:${na ? 0 : Math.min(100, o.t ? o.per / o.t * 100 : o.per)}%"></i></div>
+          <div class="sp-st">
+            <span>${o.pass ? 'ผ่านแล้ว' : 'ขาดอีก (ถึงผ่าน)'}<b class="${o.pass ? 'y' : ''}">${na ? '–' : o.pass ? '✓' : o.now + ' ชิ้น'}</b></span>
+            <span>ทั้งเดือน ต้องได้วันละ<b>${na || !o.t ? '–' : o.perDay + ' ชิ้น'}</b></span>
+            <span>เครื่องที่ยังไม่มีงานนี้<b>${o.kpi ? fmtUnit(o.miss) + ' เครื่อง' : '–'}</b></span>
+            <span>เหลืออีก<b>${P.left} วัน</b></span>
+          </div>
+          <div class="sp-bs">${na ? 'ยังไม่มีฐานเครื่องของงานนี้ (ยังไม่ได้ขายเครื่องที่นับเป็นฐาน)' : 'วันที่ผ่าน = ชิ้นงานวันนั้น ≥ ' + pctTxt(o.t) + '% ของเครื่องที่ขายวันนั้น'}</div>`;
+        chart = `<div class="sp-ch"><div class="hd">📈 รายวัน (ชิ้น)<span>ทั้งเดือน ${fmtUnit(o.c)} ชิ้น · ผ่าน ${o.fd.filter((v, j) => v > 0 && o.ok(v, j)).length} วัน</span></div><div class="cw">${spBars(o.fd, o.ok, 0, 100)}</div>
+          <div class="ax"><span>1</span><span>${Math.ceil(P.days / 2)}</span><span>${P.days}</span></div>
+          <div class="sp-lg"><span><i style="background:#FFD600"></i>ผ่าน</span><span><i style="background:#5A5A5E"></i>มียอด ยังไม่ถึง %</span><span><i style="background:#2C2C2E"></i>ไม่มียอด</span></div></div>`;
+      } else {
+        const k = o.k, nm = o.c.name; name = nm;
+        left = `<div style="display:flex;gap:6px;align-items:center">${chip(o.pass)}<span class="sp-bs">Achieve ${pctTxt(k.ach)}% · ควรได้ ${k.P.pace.toFixed(0)}% ณ วันที่ ${P.day}/${P.days}</span></div>
+          <div class="sp-bp${o.pass ? ' y' : ''}">${pctTxt(k.fc)}<small>%</small></div>
+          <div class="sp-bs">Forecast · ยอด ${catFmt(nm, o.c.achieve)} / เป้า ${catFmt(nm, o.c.target)}</div>
+          <div class="sp-bar"><i style="width:${Math.min(100, Math.max(0, k.ach))}%"></i></div>
+          <div class="sp-st">
+            <span>คาดสิ้นเดือน<b class="${o.pass ? 'y' : ''}">${catFmt(nm, k.fcVal)}</b></span>
+            <span>${k.gap > 0 ? 'ขาดอีก' : 'เกินเป้า'}<b>${catFmt(nm, Math.abs(k.gap))}</b></span>
+            <span>ต้องได้วันละ<b>${k.gap > 0 ? catFmt(nm, k.perDay) : '✓'}</b></span>
+            <span>เหลืออีก<b>${P.left} วัน</b></span>
+          </div>`;
+        chart = `<div class="sp-ch"><div class="hd">📈 รายวัน (${nm === 'SIM CARD' ? 'ชิ้น' : 'บาท'})<span>เส้นประ = ต้องได้วันละ ${catFmt(nm, o.pace)}</span></div><div class="cw">${spBars(o.cd, o.ok, o.pace, 100)}</div>
+          <div class="ax"><span>1</span><span>${Math.ceil(P.days / 2)}</span><span>${P.days}</span></div>
+          <div class="sp-lg"><span><i style="background:#FFD600"></i>ถึงเส้น</span><span><i style="background:#5A5A5E"></i>ต่ำกว่าเส้น</span><span><i style="background:#2C2C2E"></i>ไม่มียอด</span></div></div>`;
+      }
+      const host = document.getElementById('top5-list'); if (!host) return;
+      host.insertAdjacentHTML('beforeend', `<div class="sp-big" id="spBig" onclick="if(event.target===this)spClose()"><div class="mt" style="--mtrim:${R.rim};--mtink:${R.ink}">
+        <div class="mt-s"><button class="sp-bx" onclick="spClose()" aria-label="ปิด">✕</button><div class="sp-bg"><div class="sp-bl">${left}</div>${chart}</div></div>
+        <div class="mt-l">${dsEscH(name)}</div></div></div>`);
+    }
+
+    // 📸 พอดีจอเดียว: หา zoom ที่ใหญ่ที่สุดที่เนื้อหาทั้งหมดอยู่ในกรอบ (ไม่ต้องเลื่อน) · หมุนจอ/ย่อหน้าต่างแล้วคำนวณใหม่
+    function sdFit() {
+      const sh = document.querySelector('#top5-modal .modal-sheet'), L = document.getElementById('top5-list');
+      if (!sh || !L || !sh.classList.contains('sd-fit')) return;
+      const dx = L.querySelector('.dx'); if (!dx) return;
+      const run = () => {
+        dx.style.zoom = '';
+        const availH = L.getBoundingClientRect().height - 2; if (availH < 50) return;
+        const H = () => dx.getBoundingClientRect().height;
+        const fits = H() <= availH; let lo = fits ? 1 : 0.3, hi = fits ? 1.6 : 1;
+        for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2; dx.style.zoom = m; if (H() <= availH) lo = m; else hi = m; }
+        dx.style.zoom = lo;
+      };
+      run(); requestAnimationFrame(run);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+    }
+    ['resize', 'orientationchange'].forEach(ev => window.addEventListener(ev, () => { clearTimeout(sdFit.t); sdFit.t = setTimeout(sdFit, 120); }));
+
+    // 👤 รายละเอียดพนักงาน v2: งานโฟกัสตามที่ตั้งในแอป (KPI ก่อน) · อันดับในทีม · เครื่องเปล่า · ยอดรายวัน · ขายแบรนด์ไหน
+    function staffPlusHTML(s, d, P) {
+      const X = s.plus, F = (d.focus || []).slice().sort((a, b) => (b.kpi !== false) - (a.kpi !== false));
+      let nPass = 0, nKpi = 0;
+      const tiles = F.map(f => {
+        const p = (X.it || {})[f.name] || { c: 0, b: 0 }, t = Number(f.target) || 0, b = p.b || 0, c = p.c || 0;
+        const per = b > 0 ? c / b * 100 : null, isK = f.kpi !== false;
+        const projB = b / Math.max(1, P.day) * P.days, need = t > 0 && b > 0 ? Math.max(0, Math.ceil(t / 100 * projB - c - 1e-9)) : 0;
+        const pass = per != null && t > 0 && per >= t, now = t > 0 && b > 0 ? Math.max(1, Math.ceil(t / 100 * b - c - 1e-9)) : 0;
+        if (isK && t > 0 && per != null) { nKpi++; if (pass) nPass++; }
+        const badge = per == null || !t ? '' : `<span class="pf ${pass ? 'y' : 'n'}">${pass ? 'ผ่าน' : 'ไม่ผ่าน'}</span>`;
+        return `<div class="${pass ? 'ok' : ''}${per == null ? ' na' : ''}">${badge}<small>${dsEscH(f.name)}${isK ? '<span class="kp">KPI</span>' : ''}</small>
+          <b>${per == null ? '–' : pctTxt(per) + '%'}</b>
+          <i><u style="width:${per == null ? 0 : Math.min(100, t ? per / t * 100 : per)}%"></u></i>
+          <em>${fmtUnit(c)}/${fmtUnit(b)} เครื่อง${t ? ' · เป้า ' + pctTxt(t) + '%' : ''}</em>
+          ${per == null ? '<em>ยังไม่มีฐานเครื่องของงานนี้</em>' : `${t ? `<span class="nd">${pass ? 'ถึงเป้าแล้ว ✓ รักษาระดับนี้' : `ขาดอีก <b>${now}</b> ชิ้นถึงผ่าน${need ? ` · ทั้งเดือนวันละ <b>${Math.ceil(need / Math.max(1, P.left))}</b>` : ''}`}</span>` : ''}
+          <span class="rk">${p.rk ? '🏅 อันดับ ' + p.rk + '/' + p.of : ''}${f.currentPer != null ? (p.rk ? ' · ' : '') + 'ร้าน ' + pctTxt(Number(f.currentPer)) + '%' : ''}</span>`}</div>`;
+      }).join('');
+      const dv = X.dev || { u: 0, bare: 0, miss: {}, bm: [] };
+      const miss = Object.entries(dv.miss || {}).sort((a, b) => b[1] - a[1]);
+      const r = (X.d && X.d.r) || [], n = r.length, pace = s.target > 0 ? s.target / Math.max(1, P.days) : 0;
+      const mx = Math.max(1, ...r, pace * 1.15), W = Math.max(1, n) * 10, H = 60, yOf = v => H - v / mx * (H - 4);
+      const svg = n ? `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${r.map((v, i) => `<rect x="${i * 10 + 1.5}" y="${yOf(v)}" width="7" height="${H - yOf(v)}" rx="1.5" fill="${pace && v >= pace ? '#FFD600' : v > 0 ? '#636366' : '#2C2C2E'}"><title>วันที่ ${i + 1}: ฿${formatBaht(Math.round(v))}</title></rect>`).join('')}${pace ? `<line x1="0" x2="${W}" y1="${yOf(pace)}" y2="${yOf(pace)}" stroke="#fff" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : ''}</svg>` : '';
+      const days = r.filter(v => v > 0).length, best = r.reduce((m, v, i) => v > r[m] ? i : m, 0), hit = pace ? r.filter(v => v >= pace).length : 0;
+      const brs = Object.entries(X.br || {}).sort((a, b) => b[1] - a[1]);
+      return `<div class="sd-a"><div class="sd-sum">
+          <span class="${nKpi && nPass === nKpi ? 'y' : ''}">งาน KPI ผ่าน<b>${nPass}/${nKpi}</b></span>
+          <span>เครื่องที่ขาย<b>${fmtUnit(dv.u)}</b></span>
+          <span>เครื่องเปล่า<b>${fmtUnit(dv.bare)}</b></span>
+          ${pace ? `<span>วันที่ผ่านเส้น<b>${hit}/${n}</b></span>` : ''}</div>
+        <div class="sd-h"><b>🎯 งานโฟกัส</b><span>นับจากเครื่องที่ ${dsEscH(s.nickname)} ขาย · 🏅 อันดับในทีม · ร้าน = ค่าเฉลี่ยร้าน</span></div>
+        <div class="sd-att">${tiles}</div></div>
+        <div class="sd-b"><div class="sd-h b1h"><b>📦 เครื่องเปล่า / งาน KPI ที่ยังไม่ได้</b><span>ขาย ${fmtUnit(dv.u)} เครื่อง</span></div>
+        <div class="sd-box b1"><div class="sd-bare"><div class="bg">${fmtUnit(dv.bare)}<small>เครื่องเปล่า${dv.u ? ' (' + Math.round(dv.bare / dv.u * 100) + '%)' : ''}</small></div>
+          <div class="sd-miss">${miss.length ? miss.map(([k, v]) => `<span>ไม่มี ${dsEscH(k)} <b>${v}</b></span>`).join('') : '<span>ทุกเครื่องได้งาน KPI ครบ 👍</span>'}</div></div>
+          ${(dv.bm || []).length ? `<div class="sd-note">รุ่นที่ขายเปล่าบ่อย: ${dv.bm.map(([m, v]) => dsEscH(m) + ' ×' + v).join(' · ')}</div>` : ''}
+          <div class="sd-note">เครื่องเปล่า = ไม่มีงานโฟกัสในบิลเดียวกัน / บิลแยกที่ผูกกับเครื่อง และไม่ได้ผ่อน</div></div>
+        <div class="sd-h b2h"><b>📈 ยอดรายวัน</b><span>${pace ? 'ต้องได้วันละ ฿' + formatBaht(Math.round(pace)) : ''}</span></div>
+        <div class="sd-box sd-chart b2">${svg || '<div class="sd-note">ยังไม่มียอดรายวัน</div>'}
+          ${pace ? '<div class="sd-lg"><span><i style="background:#FFD600"></i>ผ่าน</span><span><i style="background:#636366"></i>ไม่ผ่าน</span><span><i style="background:none;border-top:1.5px dashed #fff;height:0;width:12px"></i>เส้นต่อวัน</span></div>' : ''}
+          <div class="sd-note">ขายได้ ${days}/${n} วัน${n ? ' · วันที่ขายดีสุด: วันที่ ' + (best + 1) + ' ฿' + formatBaht(Math.round(r[best] || 0)) : ''}${pace ? ' · ผ่าน ' + hit + ' วัน' : ''}</div></div>
+        ${brs.length ? `<div class="sd-h b3h"><b>🏷️ เครื่องที่ขาย แยกแบรนด์</b><span>จากข้อมูลขายบริษัท (MAIN DATA)</span></div>
+        <div class="sd-box b3"><div class="sd-miss">${brs.map(([b, v]) => `<span>${dsEscH(b)} <b>${v}</b></span>`).join('')}</div></div>` : ''}</div>`;
+    }
+    function dsEscH(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    // 🤝 ใครขายอะไร (คนเปิด Order / บันทึกขาย) — PC ช่วยขายแบรนด์อื่นแค่ไหน
+    const MIX = { ym: '', data: null };
+    function mixYm(n) { const t = new Date(); const d = new Date(t.getFullYear(), t.getMonth() + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+    function openSellerMix(ym) {
+      MIX.ym = ym || MIX.ym || mixYm(0); haptic(8);
+      openModal('🤝 ใครขายอะไร', '<div class="text-center text-xs text-zinc-400 py-10">กำลังโหลด...</div>', 'ms-wide');
+      google.script.run.withSuccessHandler(r => { MIX.data = r; renderSellerMix(); })
+        .withFailureHandler(e => { const b = document.getElementById('top5-list'); if (b) b.innerHTML = '<p class="text-xs text-red-500 p-4">โหลดไม่สำเร็จ: ' + dsEscH(e.message) + '</p>'; })
+        .getSellerMix(MIX.ym);
+    }
+    function renderSellerMix() {
+      const r = MIX.data || {};
+      if (r.error || r.status === 'error') return openModal('🤝 ใครขายอะไร', `<p class="text-xs text-red-500 p-4">${dsEscH(r.error || r.message)}</p>`, 'ms-wide');
+      const pc = r.pc || {}, list = r.list || [], th = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+      const lbl = ym => { const [y, m] = ym.split('-').map(Number); return th[m - 1] + ' ' + (y + 543); };
+      const tot = list.reduce((a, e) => a + e.u, 0);
+      let helpU = 0, nPc = 0;
+      const rows = list.map(e => {
+        const key = String(e.emp).trim().toUpperCase(), isPC = Object.prototype.hasOwnProperty.call(pc, key), own = pc[key] || '';
+        const br = Object.entries(e.br).sort((a, b) => b[1].u - a[1].u);
+        const isOwn = b => own && b.indexOf(own) !== -1;
+        const oth = own ? br.filter(([b]) => !isOwn(b)) : [], other = oth.reduce((a, [, x]) => a + x.u, 0), otherR = oth.reduce((a, [, x]) => a + x.r, 0);
+        if (isPC) { nPc++; helpU += other; }
+        // ดำ-เหลือง: แบรนด์ตัวเอง/อันดับ 1 = เหลือง · ที่เหลือไล่เทา
+        const shade = (b, i) => (own ? isOwn(b) : i === 0) ? '#FFD600' : ['#F2F2F7', '#AEAEB2', '#8E8E93', '#636366', '#48484A'][Math.min(own ? i : i - 1, 4)];
+        return `<div class="mix-row"><div><b>${dsEscH(e.emp)}</b>${isPC ? `<span class="tg pc">PC${own ? ' ' + dsEscH(own) : ''}</span>` : '<span class="tg">พนักงาน</span>'}
+            <div class="sub">${e.days} วันที่ขาย · งานโฟกัส ${e.f} ชิ้น · เครื่องเปล่า ${e.bare} (${e.u ? Math.round(e.bare / e.u * 100) : 0}%)</div></div>
+          <div class="nums"><b>${e.u}</b>เครื่อง · ฿${formatBaht(Math.round(e.r))}</div>
+          <div class="bars">${br.map(([b, x], i) => `<i style="width:${x.u / e.u * 100}%;background:${shade(b, i)}" title="${dsEscH(b)} ${x.u}"></i>`).join('')}</div>
+          <div class="chips">${br.map(([b, x], i) => `<span><i style="background:${shade(b, i)}"></i>${dsEscH(b)} <b>${x.u}</b></span>`).join('')}</div>
+          ${isPC && own && other ? `<div class="help">🤝 ช่วยร้านขายแบรนด์อื่น ${other} เครื่อง (${Math.round(other / e.u * 100)}%) · ฿${formatBaht(Math.round(otherR))}</div>` : ''}</div>`;
+      }).join('');
+      let h = `<div class="mix-hd">${[-1, 0].map(n => mixYm(n)).map(ym => `<button class="${ym === MIX.ym ? 'on' : ''}" onclick="openSellerMix('${ym}')">${lbl(ym)}</button>`).join('')}</div>
+        <div class="mix-sum"><span>เครื่องที่บันทึก<b>${tot}</b></span><span>คนขาย<b>${list.length}</b></span><span>PC ช่วยขายแบรนด์อื่น<b>${helpU}</b></span></div>
+        <p class="text-[11px] text-zinc-500 mb-3">นับจากคนที่เปิด Order / บันทึกขายใน Check List (คนขาย = คนที่ล็อกอิน) · อัปเดต ${dsEscH(r.updated || '')}</p>`;
+      h += rows || '<p class="text-xs text-zinc-400 text-center py-6">ยังไม่มีรายการขายเดือนนี้</p>';
+      h += '<p class="text-[10.5px] text-zinc-400 mt-2">แถบสีเหลือง = แบรนด์ของ PC เอง (พนักงาน = แบรนด์ที่ขายมากสุด) · PC แบรนด์อะไรดูจากบัญชีที่ลงทะเบียน · ชื่อใน Check List ต้องตรงกับชื่อเล่นในบัญชี</p>';
+      openModal('🤝 ใครขายอะไร · ' + lbl(MIX.ym), h, 'ms-wide');
     }
     function showIncentive(idx) {
       const s = lastDashboardData.staffs[idx];
@@ -6211,6 +6685,7 @@
           document.getElementById('staff-section').style.display = '';   // ห้ามใส่ 'block' — แนวนอนต้องเป็น flex ไม่งั้นแผงยาวทะลุจอ
           let staffHtml = '';
           data.staffs.forEach((s, idx) => { staffHtml += staffCardHTML(s, idx); });
+          try { document.getElementById('mix-btn').classList.toggle('hidden', !(currentUser && currentUser.role === 'MANAGER')); } catch (e) {}
           document.getElementById('db-staff').innerHTML = staffHtml || '<div class="text-xs text-zinc-500">ไม่มีข้อมูลพนักงานที่มีเป้า</div>';
         }
 
@@ -6487,7 +6962,7 @@
     let h = `<button class="sa-btn sa-btn-yellow mb-4" onclick="saOpenStaff(-1)">+ เพิ่มพนักงาน</button>`;
     if (!saData.staff.length) h += '<p class="text-center text-zinc-500 text-xs py-6">ยังไม่มีพนักงานในชีต</p>';
     saData.staff.forEach((s, i) => {
-      const sumBaht = saData.cats.filter(c => !c.isUnit).reduce((a, c) => a + (Number(s.targets[c.key]) || 0), 0);
+      const sumBaht = saData.cats.filter(c => !c.isUnit && !c.noTotal).reduce((a, c) => a + (Number(s.targets[c.key]) || 0), 0);
       h += `<div class="sa-pill" onclick="saOpenStaff(${i})">
         <div class="min-w-0">
           <span class="block font-bold text-sm truncate">${saEsc(s.name)} ${saEsc(s.last)}</span>
