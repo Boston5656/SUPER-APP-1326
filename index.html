@@ -2765,7 +2765,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.04-11';
+    const APP_VER = '2026.12.04-13';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -5260,7 +5260,7 @@
     const nwNorm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9ก-๙]/g, '');
     const nwE = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const nwPF = (ok, txt) => ok == null ? `<span class="pf x">${txt || 'N/A'}</span>` : `<span class="pf ${ok ? 'y' : 'n'}">${txt || (ok ? 'PASS' : 'FAIL')}</span>`;
-    function nwHours(dt) { const w = dt.getDay(); return w === 0 || w === 6 ? [10, 22] : w === 5 ? [10.5, 22] : [10.5, 21.5]; }   // จ-พฤ 10:30-21:30 · ศ 10:30-22:00 · ส-อา 10:00-22:00
+    function nwHours() { return [10, 22]; }   // คิด FC จาก 10:00–22:00 ทุกวัน (12 ชม.)   // จ-พฤ 10:30-21:30 · ศ 10:30-22:00 · ส-อา 10:00-22:00
     function nwNow() { const s = NOW.d && NOW.d.now; const d = s ? new Date(s) : new Date(); return isNaN(d) ? new Date() : new Date(d.getTime() + (Date.now() - NOW.at)); }
     function nwQ(D) { return [[1, 10], [11, 20], [21, D]]; }
     // วงแหวน 3 ท่อน (Q1/Q2/Q3) · seg = [{ p: 0..1+, st: 'done'|'cur'|'next' }]
@@ -5311,12 +5311,17 @@
       const feed = d.feed && d.feed.status === 'success' ? d.feed : { list: [], store: { u: 0, r: 0, f: 0, ft: {} }, brandToday: {}, focusAll: {}, feed: [] };
       // ยอดร้านรายวัน (บาท) จาก Category รายวัน (ไม่รวม SIM แบบชิ้น/บาทซ้ำ)
       const daily = []; Object.keys((d.daily || {}).cat || {}).forEach(k => { if (/^SIM CARD/.test(k)) return; (d.daily.cat[k] || []).forEach((v, i) => { daily[i] = (daily[i] || 0) + (Number(v) || 0); }); });
+      // ⚖️ น้ำหนักวัน: จ–ศ = 1 · ส–อา / นักขัต = r (คิดจากยอดจริงปีที่แล้ว + ปีนี้) → เกลี่ยเป้าที่เหลือตามน้ำหนัก
+      const Wr = Number((d.weights || {}).r) || 1.5, HOL = new Set(d.holidays || []), Y = now.getFullYear(), Mo = now.getMonth();
+      const wKind = i => { const x = new Date(Y, Mo, i), k = Y + '-' + String(Mo + 1).padStart(2, '0') + '-' + String(i).padStart(2, '0'); return HOL.has(k) ? 'H' : (x.getDay() === 0 || x.getDay() === 6) ? 'E' : 'D'; };
+      const wOf = i => wKind(i) === 'D' ? 1 : Wr, wSum = (a, b, f) => { let t = 0; for (let i = a; i <= b; i++) if (!f || f(i)) t += wOf(i); return t; };
+      const Wleft = wSum(td, D), Wall = wSum(1, D), wT = wOf(td);
       const T = Number(h.target) || 0, todayCo = dataDay >= td ? (daily[td - 1] || 0) : 0, prior = (Number(h.currentSales) || 0) - todayCo;
-      const need = Math.max(0, (T - prior) / left), acT = feed.store.r || 0;
+      const need = Math.max(0, (T - prior) * wT / Wleft), acT = feed.store.r || 0;
       const [o, c] = nwHours(now), hr = now.getHours() + now.getMinutes() / 60, el = Math.max(0, Math.min(c - o, hr - o)), fc = el >= 0.5 ? acT / el * (c - o) : null;
       const Q = nwQ(D).map(([a, b]) => { let ach = 0; for (let i = a; i <= b; i++) ach += i < td ? (daily[i - 1] || 0) : i === td ? Math.max(acT, todayCo) : 0;
-        const tg = T * (b - a + 1) / D; return { p: tg ? ach / tg : 0, st: b < td ? 'done' : a <= td ? 'cur' : 'next', ach, tg }; });
-      return { d, h, now, D, dataDay, td, left, feed, daily, T, prior, need, acT, o, c, el, fc, Q, open: hr >= o && hr < c };
+        const tg = T * wSum(a, b) / Wall; return { p: tg ? ach / tg : 0, st: b < td ? 'done' : a <= td ? 'cur' : 'next', ach, tg }; });
+      return { d, h, now, D, dataDay, td, left, feed, daily, T, prior, need, acT, o, c, el, fc, Q, open: hr >= o && hr < c, Wr, wOf, wSum, wKind, Wleft, Wall, wT };
     }
     function nowEmpOf(C, names, person) {
       const nm = names.map(nwNorm).filter(Boolean), map = C.d.nameMap || {};
@@ -5336,7 +5341,7 @@
       const tick = C.feed.feed.length ? C.feed.feed.map(f => `<b>${nwE(f.t)}</b> ${nwE(f.emp)} · ${nwE(f.brand)} ${nwE(f.model)}${f.focus ? ' + ' + nwE(f.focus) : ' (เปล่า)'}`).join(' &nbsp;·&nbsp; ') : 'ยังไม่มีรายการขายวันนี้ใน Check List';
       pg.innerHTML = `<div class="nw-top"><button class="nw-back" onclick="goBack()" aria-label="กลับ">‹</button><div class="nw-brand">NOW<i>ID1326 · ${nwE((C.h.date || {}).monthYear || '')}</i></div>
           <div class="nw-tabs">${NOW_TABS.map((t, i) => `<button class="${i === NOW.pg ? 'on' : ''}" onclick="nowGo(${i})">${t}</button>`).join('')}</div>
-          <div class="nw-chips"><span class="chip live">${C.open ? 'OPEN' : 'CLOSED'}</span><span class="chip k">TIME <b>${hh(C.now.getHours() + C.now.getMinutes() / 60)}</b></span><span class="chip">SHOP <b>${hh(C.o)}–${hh(C.c)}</b></span><span class="chip k">DAY <b>${String(C.td).padStart(2, '0')}/${C.D}</b></span><span class="chip">LEFT <b>${C.left}D</b></span><span class="chip">SYNC <b>D${String(C.dataDay).padStart(2, '0')}</b></span></div></div>
+          <div class="nw-chips"><span class="chip live">${C.open ? 'OPEN' : 'CLOSED'}</span><span class="chip k">TIME <b>${hh(C.now.getHours() + C.now.getMinutes() / 60)}</b></span><span class="chip k">${{ D: 'WEEKDAY', E: 'WEEKEND', H: 'HOLIDAY' }[C.wKind(C.td)]} <b>×${C.wT}</b></span><span class="chip" title="คิดจาก ${nwE((C.d.weights || {}).nWd || 0)} วันธรรมดา / ${nwE((C.d.weights || {}).nWe || 0)} วันหยุด">ส–อา <b>×${C.Wr}</b>${(C.d.weights || {}).est ? ' (ประมาณ)' : ''}</span><span class="chip k">DAY <b>${String(C.td).padStart(2, '0')}/${C.D}</b></span><span class="chip">LEFT <b>${C.left}D</b></span><span class="chip">SYNC <b>D${String(C.dataDay).padStart(2, '0')}</b></span></div></div>
         <div class="nw-pages" id="nwPages"><section class="nw-pg">${nowP1(C)}</section><section class="nw-pg">${nowP2(C)}</section><section class="nw-pg">${nowP3(C)}</section><section class="nw-pg">${nowP4(C)}</section></div>
         <div class="nw-tick"><span>▶ LIVE FEED · TODAY &nbsp; ${tick}</span></div>
         <div class="nw-dots">${NOW_TABS.map((_, i) => `<i class="${i === NOW.pg ? 'on' : ''}"></i>`).join('')}</div>`;
@@ -5359,7 +5364,7 @@
       const acP = C.need ? C.acT / C.need * 100 : null, fcP = C.fc != null && C.need ? C.fc / C.need * 100 : null, cur = C.Q.find(q => q.st === 'cur') || C.Q[0];
       const F = (C.d.focus || []).map(f => {
         const t = Number(f.target) || 0, cc = Number(f.count) || 0, b = Number(f.base) || 0, projB = C.dataDay ? b / C.dataDay * C.D : b;
-        const rem = t > 0 ? Math.max(0, Math.ceil(t / 100 * projB - cc - 1e-9)) : 0, per = rem ? Math.ceil(rem / C.left) : 0, done = nwFocusToday(C.feed.store.ft, f.name);
+        const rem = t > 0 ? Math.max(0, Math.ceil(t / 100 * projB - cc - 1e-9)) : 0, per = rem ? Math.ceil(rem * C.wT / C.Wleft - 1e-9) : 0, done = nwFocusToday(C.feed.store.ft, f.name);
         const fd = ((C.d.daily || {}).focus || {})[f.name];
         return { f, t, cc, b, rem, per, done, ok: t > 0 && b > 0 ? done >= per : null, mon: Number(f.currentPer) || 0, kpi: f.kpi !== false, fd: fd ? fd.c : [] };
       });
@@ -5405,15 +5410,18 @@
         if (!P) return { s, miss: true, e: mp.emp ? C.feed.list.find(x => x.emp === mp.emp) : nowEmpOf(C, names, null) };
         const duty = P.duty, offT = duty[C.td - 1] !== 1, wl = duty.slice(C.td - 1).filter(v => v === 1).length, wDone = duty.slice(0, C.td - 1).filter(v => v === 1).length, wAll = duty.filter(v => v === 1).length;
         const r = (s.plus && s.plus.d && s.plus.d.r) || [], todayCo = C.dataDay >= C.td ? (r[C.td - 1] || 0) : 0, prior = (Number(s.achieveBaht) || 0) - todayCo;
-        const need = wl ? Math.max(0, (s.target - prior) / wl) : 0, e = mp.emp ? (C.feed.list.find(x => x.emp === mp.emp) || null) : nowEmpOf(C, names, P), tr = e ? e.tr : 0;
+        const onD = i => duty[i - 1] === 1, Wl = C.wSum(C.td, C.D, onD), Wa = C.wSum(1, C.D, onD);
+        const nx = offT ? (() => { for (let i = C.td + 1; i <= C.D; i++) if (onD(i)) return i; return 0; })() : C.td;   // วันหยุด → โชว์เป้าวันทำงานถัดไป
+        const need = !offT && Wl ? Math.max(0, (s.target - prior) * C.wT / Wl) : 0, needNx = nx && Wl ? Math.max(0, (s.target - prior) * C.wOf(nx) / Wl) : 0, e = mp.emp ? (C.feed.list.find(x => x.emp === mp.emp) || null) : nowEmpOf(C, names, P), tr = e ? e.tr : 0;
         const Q = nwQ(C.D).map(([a, b]) => { const wd = duty.slice(a - 1, b).filter(v => v === 1).length; let ach = 0; for (let i = a; i <= b; i++) ach += i < C.td ? (r[i - 1] || 0) : i === C.td ? Math.max(tr, todayCo) : 0;
-          const tg = wAll ? s.target * wd / wAll : 0; return { p: tg ? ach / tg : 0, st: b < C.td ? 'done' : a <= C.td ? 'cur' : 'next', ach }; });
+          const tg = Wa ? s.target * C.wSum(a, b, onD) / Wa : 0; return { p: tg ? ach / tg : 0, st: b < C.td ? 'done' : a <= C.td ? 'cur' : 'next', ach }; });
         const K = (C.d.focus || []).filter(f => f.kpi !== false && Number(f.target) > 0).map(f => {
           const p = (s.plus && s.plus.it && s.plus.it[f.name]) || { c: 0, b: 0 }, t = Number(f.target), projB = wDone ? p.b / wDone * wAll : p.b;
-          const rem = p.b > 0 ? Math.max(0, Math.ceil(t / 100 * projB - p.c - 1e-9)) : 0, per = rem && wl ? Math.ceil(rem / wl) : 0, done = e ? nwFocusToday(e.tft, f.name) : 0;
-          return { n: f.name, na: !(p.b > 0), per, done, ok: p.b > 0 ? done >= per : null };
+          const rem = p.b > 0 ? Math.max(0, Math.ceil(t / 100 * projB - p.c - 1e-9)) : 0, per = rem && Wl && !offT ? Math.ceil(rem * C.wT / Wl - 1e-9) : 0, done = e ? nwFocusToday(e.tft, f.name) : 0;
+          return { n: f.name, na: !(p.b > 0) || offT, per, done, ok: p.b > 0 && !offT ? done >= per : null };
         });
-        return { s, P, offT, wl, wAll, need, tr, e, Q, K, prior, kpiOk: K.filter(k => k.ok === true).length, kpiN: K.filter(k => !k.na).length };
+        const isPC = String(s.role || '').toUpperCase() === 'PC' || P.group === 'PC', fcT = C.el >= 0.5 ? tr / C.el * (C.c - C.o) : null;
+        return { s, P, offT, wl, wAll, need, needNx, nx, tr, e, Q, K, prior, isPC, fcT, kpiOk: K.filter(k => k.ok === true).length, kpiN: K.filter(k => !k.na).length };
       }).filter(Boolean).sort((a, b) => (!!a.miss - !!b.miss) || (a.offT - b.offT) || (b.need - a.need));
     }
     function nowStrip(duty, td) { return `<div class="strip" style="grid-template-columns:repeat(${duty.length},1fr)">${duty.map((v, i) => `<i class="${v === 1 ? (i < td - 1 ? 'w' : '') : v === 0 ? 'f' : 'n'}${i === td - 1 ? ' t' : ''}" style="${v === 1 && i >= td - 1 ? '' : ''}"></i>`).join('')}</div>`; }
@@ -5421,23 +5429,25 @@
       const A = nowStaffRows(C), L = A.filter(x => !x.miss), M = A.filter(x => x.miss), mgr = currentUser && currentUser.role === 'MANAGER';
       const pairHTML = M.length ? `<div class="hud o" style="display:flex;flex-direction:column;gap:6px"><div class="lab" style="color:#FF9F0A">⚠ UNMATCHED · <span class="th">หาไม่เจอในตารางกะ ${M.length} คน${mgr ? ' — เลือกคอลัมน์ตารางกะ / ชื่อ Check List แล้วกดบันทึก' : ' — ให้ผู้จัดการจับคู่ชื่อในแอปนี้'}</span>${mgr ? '<button class="pf y" style="cursor:pointer;border:0" onclick="nowSaveMap()">SAVE · บันทึก</button>' : ''}</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px">${M.map(x => `<div class="ls-r" style="grid-template-columns:110px 1fr 1fr;font-size:11px"><span class="nm">${nwE(x.s.nickname)} <span style="color:#A08A80">${nwE(x.s.id)}</span></span>
-          ${mgr ? `<select data-id="${nwE(x.s.id)}" data-k="shift" class="nw-sel"><option value="">— ตารางกะ —</option>${((C.d.shift && C.d.shift.people) || []).filter(p => p.group !== 'PC').map(p => `<option value="${nwE(p.header)}">${nwE(p.header)}</option>`).join('')}</select>
-            <select data-id="${nwE(x.s.id)}" data-k="emp" class="nw-sel"><option value="">— Check List —</option>${C.feed.list.map(e => `<option value="${nwE(e.emp)}" ${x.e && x.e.emp === e.emp ? 'selected' : ''}>${nwE(e.emp)}</option>`).join('')}</select>` : '<span>--</span><span>--</span>'}</div>`).join('')}</div></div>` : '';
+          ${mgr ? `<select data-id="${nwE(x.s.id)}" data-k="shift" class="nw-sel"><option value="">— ตารางกะ —</option>${((C.d.shift && C.d.shift.people) || []).map(p => `<option value="${nwE(p.header)}">${nwE(p.header)}</option>`).join('')}</select>
+            <select data-id="${nwE(x.s.id)}" data-k="emp" class="nw-sel"><option value="">— ชื่อที่ล็อกอิน / เปิด Order —</option>${(C.d.loginNames && C.d.loginNames.length ? C.d.loginNames : C.feed.list.map(e => ({ n: e.emp, t: 'Check List' }))).map(o => `<option value="${nwE(o.n)}" ${x.e && x.e.emp === o.n ? 'selected' : ''}>${nwE(o.n)} · ${nwE(o.t)}</option>`).join('')}</select>` : '<span>--</span><span>--</span>'}</div>`).join('')}</div></div>` : '';
       if (!L.length) return pairHTML + '<div class="empty">ยังไม่พบพนักงานในตารางกะ — จับคู่ชื่อด้านบนก่อน</div>';
       if (!L.length) return '<div class="empty">ยังไม่พบพนักงานในตารางกะเดือนนี้ (ชื่อในตารางกะต้องตรงกับชื่อเล่นใน DATA TARGET STAFF)</div>';
-      return pairHTML + `<div class="lab" style="padding:0 2px">NEED/DAY = (TARGET − ยอดก่อนวันนี้) ÷ วันทำงานที่เหลือตามตารางกะ · วันหยุดไม่มีเป้า<b>${L.filter(x => !x.offT).length} ON DUTY · ${L.filter(x => x.offT).length} OFF</b></div>
-        <div class="p2-grid">${L.map(x => { const s = x.s, ok = x.offT ? null : x.tr >= x.need, cur = x.Q.find(q => q.st === 'cur') || x.Q[0], diff = s.target - s.achieveBaht;
+      const head = `<div class="lab" style="padding:0 2px">NEED/DAY = ยอดที่ยังขาด × น้ำหนักวันนี้ ÷ น้ำหนักรวมของวันทำงานที่เหลือ (จ–ศ ×1 · ส–อา/นักขัต ×${C.Wr}) · วันหยุดไม่มีเป้า<b>${L.filter(x => !x.offT).length} ON DUTY · ${L.filter(x => x.offT).length} OFF</b></div>`;
+      const card = x => { const s = x.s, ok = x.offT ? null : x.tr >= x.need, cur = x.Q.find(q => q.st === 'cur') || x.Q[0], diff = s.target - s.achieveBaht;
           return `<div class="hud ${x.offT ? 'dim' : ok ? '' : 'o'}" style="display:flex;flex-direction:column;gap:6px">
             <div class="lab"><span class="th" style="font-size:14px;color:#fff">${nwE(s.nickname)} <span style="font:400 9.5px var(--mono);color:#A08A80">${nwE(s.role)} · ${nwE(x.P.sh[C.td - 1] || 'OFF')}</span></span>${x.offT ? nwPF(null, 'OFF TODAY') : nwPF(ok)}</div>
             <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center">
-              <div style="min-width:0"><div class="lab">NEED / DAY · <span class="th">ต้องขายวันละ</span></div><div class="dg" style="font-size:clamp(28px,3.4vw,40px)">${x.wl ? nwN(x.need) : '--'}</div>
-                <div class="lab" style="margin-top:3px">TODAY ${nwN(x.tr)}<b>${x.offT ? 'วันนี้หยุด' : nwP(x.need ? x.tr / x.need * 100 : null)}</b></div><div class="bar"><i style="width:${x.need ? Math.min(100, x.tr / x.need * 100) : 0}%"></i></div></div>
+              <div style="min-width:0"><div class="lab">${x.offT ? 'NEXT SHIFT · <span class="th">วันทำงานถัดไป' + (x.nx ? ' (' + x.nx + ')' : '') + '</span>' : 'NEED TODAY · <span class="th">ต้องขายวันนี้</span>'}</div><div class="${x.offT ? 'dw' : 'dg'}" style="font-size:clamp(28px,3.4vw,40px)">${x.offT ? (x.nx ? nwN(x.needNx) : '--') : x.wl ? nwN(x.need) : '--'}</div>
+                <div class="lab" style="margin-top:3px">TODAY ${nwN(x.tr)}<b>${x.offT ? 'วันนี้หยุด' : 'AC ' + nwP(x.need ? x.tr / x.need * 100 : null) + ' · FC ' + (x.fcT == null || !x.need ? '--' : nwP(x.fcT / x.need * 100))}</b></div><div class="bar"><i style="width:${x.need ? Math.min(100, x.tr / x.need * 100) : 0}%"></i></div></div>
               ${nwRing(x.Q, 96, nwP(cur.p * 100), 'Q' + (x.Q.indexOf(cur) + 1))}</div>
             <div><div class="lab">SHIFT · <span class="th">ทำงานเหลือ ${x.wl} วัน (ทั้งเดือน ${x.wAll})</span><span>■ ทำแล้ว ▫ หยุด ▪ เหลือ</span></div>${nowStrip(x.P.duty, C.td)}</div>
             <div class="kv" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><small>ACH</small><b>${nwP(Number(s.achievePer))}</b></div><div><small>FCST</small><b class="${Number(s.forecastPer) >= 100 ? 'y' : 'r'}">${nwP(Number(s.forecastPer))}</b></div><div><small>TARGET</small><b>${nwK(s.target)}</b></div><div><small>DIFF</small><b class="${diff > 0 ? 'r' : 'y'}">${diff > 0 ? '−' : '+'}${nwK(Math.abs(diff))}</b></div></div>
             <div class="lab">FOCUS · TODAY / NEED<b>KPI ${x.kpiOk}/${x.kpiN}</b></div>
             <div class="chipg">${x.K.map(k => `<span class="${k.na ? 'na' : k.ok ? 'ok' : ''}" title="${nwE(k.n)}">${nwE(stShort ? stShort(k.n) : k.n)}<b>${k.na ? '--' : k.per ? k.done + '/' + k.per : '✓'}</b></span>`).join('')}</div>
-          </div>`; }).join('')}</div>`;
+          </div>`; };
+        const sec = (t, sub, arr) => arr.length ? `<div class="lab" style="padding:4px 2px 0;font-size:11px;color:#FFD600">${t}<span class="th">${sub} · ${arr.filter(x => !x.offT).length} คนทำงานวันนี้</span></div><div class="p2-grid">${arr.map(card).join('')}</div>` : '';
+        return pairHTML + head + sec('▣ STAFF · พนักงานร้าน', 'เป้าจาก DATA TARGET STAFF', L.filter(x => !x.isPC)) + sec('▣ PC BRAND · จากบริษัทแบรนด์', 'เป้าตามที่ตั้งให้ PC', L.filter(x => x.isPC));
     }
 
     // 03 BRAND
@@ -5445,22 +5455,22 @@
       const out = [];
       [['phone', C.d.brandPhone, ''], ['tablet', C.d.brandTablet, 'TAB']].forEach(([dt, M, tag]) => Object.keys(M || {}).forEach(bn => { const b = M[bn]; if (!(b && b.b > 0)) return; out.push({ dt, bn, b, tag, T: brandTarget(dt, bn) }); }));
       if (!out.length) return '<div class="empty">ยังไม่มีข้อมูลแบรนด์</div>';
-      return `<div class="lab" style="padding:0 2px">NEED/DAY = (TARGET − ยอดถึงรอบซิงค์) ÷ วันที่เหลือ · เป้าแบรนด์ = เฉลี่ยจาก Ranking<b>${brandRankState === 'ok' ? 'RANKING OK' : 'RANKING ' + brandRankState.toUpperCase()}</b></div>
+      return `<div class="lab" style="padding:0 2px">NEED/DAY = ยอดที่ยังขาด × น้ำหนักวันนี้ ÷ น้ำหนักรวมวันที่เหลือ (ส–อา ×${C.Wr}) · เป้าแบรนด์ = เฉลี่ยจาก Ranking<b>${brandRankState === 'ok' ? 'RANKING OK' : 'RANKING ' + brandRankState.toUpperCase()}</b></div>
         <div class="p2-grid">${out.sort((a, b) => b.b.b - a.b.b).map(o => {
-          const b = o.b, tR = o.T ? o.T.rev : 0, tU = o.T ? o.T.unit : 0, need = tR ? Math.max(0, (tR - b.b) / C.left) : 0, needU = tU ? Math.max(0, (tU - b.u) / C.left) : 0;
+          const b = o.b, tR = o.T ? o.T.rev : 0, tU = o.T ? o.T.unit : 0, need = tR ? Math.max(0, (tR - b.b) * C.wT / C.Wleft) : 0, needU = tU ? Math.max(0, (tU - b.u) * C.wT / C.Wleft) : 0;
           const td = !o.tag ? (C.feed.brandToday || {})[o.bn] : null, tr = td ? td.r : 0, ok = tR ? tr >= need : null, ach = tR ? b.b / tR : 0;
-          const Q = nwQ(C.D).map(([a, z], i, arr) => { const c0 = tR * (a - 1) / C.D, tg = tR * (z - a + 1) / C.D; return { p: tg ? Math.max(0, Math.min(1, (b.b - c0) / tg)) : 0, st: z < C.td ? 'done' : a <= C.td ? 'cur' : 'next' }; });
+          const Q = nwQ(C.D).map(([a, z]) => { const c0 = tR * C.wSum(1, a - 1) / C.Wall, tg = tR * C.wSum(a, z) / C.Wall; return { p: tg ? Math.max(0, Math.min(1, (b.b - c0) / tg)) : 0, st: z < C.td ? 'done' : a <= C.td ? 'cur' : 'next' }; });
           const fb = C.d.fcBrand || {}, K = (C.d.focus || []).filter(f => f.kpi !== false && Number(f.target) > 0).map(f => {
             const rows = (fb[f.name] || {}).rows || [], r = rows.find(x => String(x.brand).toUpperCase() === o.bn) || null, t = Number(f.target);
             if (!r || !(r.base > 0)) return { n: f.name, na: true };
-            const rem = Math.max(0, Math.ceil(t / 100 * (r.base / C.dataDay * C.D) - r.count - 1e-9)); return { n: f.name, per: rem ? Math.ceil(rem / C.left) : 0, ok: !rem };
+            const rem = Math.max(0, Math.ceil(t / 100 * (r.base / C.dataDay * C.D) - r.count - 1e-9)); return { n: f.name, per: rem ? Math.ceil(rem * C.wT / C.Wleft - 1e-9) : 0, ok: !rem };
           });
           const fc = tR ? b.b / C.dataDay * C.D / tR * 100 : null;
           return `<div class="hud ${ok === false ? 'o' : ''}" style="display:flex;flex-direction:column;gap:6px">
             <div class="lab"><span style="font:900 16px var(--dot);color:#fff;letter-spacing:1px">${nwE(o.bn === 'APPLE' ? (o.dt === 'tablet' ? 'iPad' : 'iPhone') : o.bn)} ${o.tag ? '<b>TAB</b>' : ''} <span style="font:400 9.5px var(--mono);color:#A08A80">${nwN(b.u)}U</span></span>${tR ? nwPF(o.tag ? null : ok, o.tag ? 'NO LIVE' : null) : nwPF(null, 'NO TGT')}</div>
             <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center">
               <div style="min-width:0"><div class="lab">NEED / DAY · <span class="th">ต้องขายวันละ</span></div><div class="dg" style="font-size:clamp(26px,3.2vw,38px)">${tR ? nwN(need) : '--'}</div>
-                <div class="lab" style="margin-top:3px">${o.tag ? 'TODAY --' : 'TODAY ' + nwN(tr) + ' · ' + (td ? td.u : 0) + 'U'}<b>${tU ? 'วันละ ' + needU.toFixed(1) + ' เครื่อง' : ''}</b></div><div class="bar"><i style="width:${need ? Math.min(100, tr / need * 100) : 0}%"></i></div></div>
+                <div class="lab" style="margin-top:3px">${o.tag ? 'TODAY --' : 'TODAY ' + nwN(tr) + ' · ' + (td ? td.u : 0) + 'U'}<b>${o.tag || !need ? '' : 'AC ' + nwP(tr / need * 100) + ' · FC ' + (C.el >= 0.5 ? nwP(tr / C.el * (C.c - C.o) / need * 100) : '--')}</b></div><div class="lab">${tU ? 'ต้องได้วันละ ' + needU.toFixed(1) + ' เครื่อง' : ''}</div><div class="bar"><i style="width:${need ? Math.min(100, tr / need * 100) : 0}%"></i></div></div>
               ${nwRing(Q, 92, nwP(ach * 100), 'MONTH')}</div>
             <div class="kv" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><small>ACH</small><b>${tR ? nwP(ach * 100) : '--'}</b></div><div><small>FCST</small><b class="${fc >= 100 ? 'y' : 'r'}">${nwP(fc)}</b></div><div><small>TARGET</small><b>${tR ? nwK(tR) : '--'}</b></div><div><small>DIFF</small><b class="${tR - b.b > 0 ? 'r' : 'y'}">${tR ? (tR - b.b > 0 ? '−' : '+') + nwK(Math.abs(tR - b.b)) : '--'}</b></div></div>
             <div class="lab">FOCUS · NEED/DAY<b>MOM ${nwE(b.momRev || '--')}</b></div>
