@@ -1995,9 +1995,11 @@
     body.sk-dev-on #page-dashboard:not(.hidden), body.sk-dev-on #page-rank:not(.hidden) { position: fixed !important; inset: var(--sk-t) var(--sk-x) var(--sk-b) !important;
       height: auto !important; min-height: 0 !important; overflow-y: auto; overflow-x: hidden; border-radius: var(--sk-r); z-index: 1; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
       box-shadow: 0 0 0 6px #121316, 0 0 0 7px rgba(0,0,0,.4); }
-    body.sk-dev-on #page-dashboard.hmode .dash-nav { bottom: calc(var(--sk-b) + 16px); }
-    body.sk-dev-on #page-dashboard.hmode.hshort .dash-nav { bottom: calc(var(--sk-b) + 6px); }
-    body.sk-dev-on #page-dashboard.hmode.hport .dash-nav { bottom: calc(var(--sk-b) + 12px); }
+    /* แถบเมนูล่าง: ยึดกับจอของเครื่อง (หน้า Dashboard เป็นกรอบอ้างอิง) → ลอยชิดขอบล่างของจอเสมอ */
+    body.sk-dev-on #page-dashboard.hmode:not(.hidden) { transform: translateZ(0); }
+    body.sk-dev-on #page-dashboard.hmode .dash-nav { bottom: 14px; }
+    body.sk-dev-on #page-dashboard.hmode.hshort .dash-nav { bottom: 6px; }
+    body.sk-dev-on #page-dashboard.hmode.hport .dash-nav { bottom: 10px; }
 
     /* 🖥️ โหมดจอ */
     .sk-fx { position: absolute; inset: 0; pointer-events: none; z-index: 30; display: none; border-radius: inherit; }
@@ -2066,7 +2068,8 @@
     body.sk-dev-on #skRimLogo, body.sk-dev-on #frame-shell::after { z-index: 3; }
     /* 🥤 แตะดูอะไรจาก Dashboard = เปลี่ยนหน้า (เต็มจอในกรอบ) พื้นโคล่าเข้ม · Dashboard ยังเหลืองเหมือนเดิม */
     :root { --cola: radial-gradient(70% 50% at 85% 0%, #3d170a 0%, rgba(61,23,10,0) 60%), radial-gradient(60% 45% at 0% 100%, #2a0e05 0%, rgba(42,14,5,0) 70%), #160703; }
-    #top5-modal.pg { background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 !important; display: block !important; }
+    #top5-modal.pg { background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 !important; }
+    #top5-modal.pg:not(.hidden) { display: block !important; } #top5-modal.pg.hidden { display: none !important; }
     #top5-modal.pg:not(.hidden) { animation: pgIn .32s var(--ios-ease, ease) both; }
     @keyframes pgIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
     #top5-modal.pg .modal-sheet { position: absolute; inset: 0; max-width: none !important; width: auto !important; max-height: none !important; height: auto !important; margin: 0 !important;
@@ -2601,7 +2604,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.04-06';
+    const APP_VER = '2026.12.04-07';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -4645,13 +4648,21 @@
     }
     function closeTop5Modal() {
       const m = document.getElementById('top5-modal');
-      if (m.classList.contains('hidden') || m.classList.contains('closing')) return;
-      m.classList.add('closing');
-      lgClose(m.querySelector('.modal-sheet'), () => {
+      if (m.classList.contains('hidden')) return;
+      if (m.classList.contains('closing') && Date.now() - (m._ct || 0) < 600) return;
+      m.classList.add('closing'); m._ct = Date.now();
+      const done = () => {
+        if (m._done) return; m._done = 1;
         m.classList.add('hidden'); m.classList.remove('closing'); DX_CTX = null;
-        if (msChart) { msChart.destroy(); msChart = null; }
-        if (dxChart) { dxChart.destroy(); dxChart = null; }
-      });
+        try { m.getAnimations().forEach(x => x.cancel()); const sh = m.querySelector('.modal-sheet'); sh && sh.getAnimations().forEach(x => x.cancel()); } catch (e) {}
+        try { if (msChart) { msChart.destroy(); msChart = null; } } catch (e) { msChart = null; }
+        try { if (dxChart) { dxChart.destroy(); dxChart = null; } } catch (e) { dxChart = null; }
+      };
+      m._done = 0;
+      // 🥤 หน้าโคล่า (เปลี่ยนหน้า) = กลับทันที · กันค้าง: ถ้าแอนิเมชันไม่จบภายใน 400ms ก็ปิดเลย
+      if (m.classList.contains('pg')) return done();
+      setTimeout(done, 400);
+      try { lgClose(m.querySelector('.modal-sheet'), done); } catch (e) { done(); }
     }
 
     // ===== 🎯 ต้องทำต่อวัน + คาดการณ์สิ้นเดือน =====
