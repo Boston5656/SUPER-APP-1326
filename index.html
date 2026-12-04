@@ -2766,7 +2766,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.04-15';
+    const APP_VER = '2026.12.04-17';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -4004,25 +4004,32 @@
     // 📐 แอปย่อย (iframe): จอใหญ่แต่เนื้อหาสั้น → ขยายทั้งหน้าให้เต็มความสูงกรอบ (ไม่ย่อ · ไม่ทำบนมือถือ) · คำนวณใหม่เมื่อเนื้อหาเปลี่ยน
     function frameAutoFit(f) {
       let d; try { d = f.contentDocument; } catch (e) { return; } if (!d || !d.body || f.dataset.nofit) return;
+      const html = d.documentElement, win = d.defaultView;
+      if (!d.getElementById('sk-fit-css')) { const st = d.createElement('style'); st.id = 'sk-fit-css';
+        st.textContent = 'html.skfit{overflow:hidden!important}html.skfit body{transform:scale(var(--skz));transform-origin:0 0;width:calc(100% / var(--skz))!important;max-width:none!important}'; d.head.appendChild(st); }
+      // ขอบล่างจริงของเนื้อหา (ไม่นับกล่องที่สูงเต็มจอ เช่น พื้นหลัง/wrapper min-height:100vh)
+      const bottom = H => { let m = 0; const all = d.body.getElementsByTagName('*'); for (let i = 0; i < all.length && i < 4000; i++) { const el = all[i], r = el.getBoundingClientRect();
+        if (!r.height || r.height >= H * 0.9 || r.width < 4) continue; const cs = win.getComputedStyle(el); if (cs.position === 'fixed' || cs.visibility === 'hidden') continue; if (r.bottom > m) m = r.bottom; } return m; };
       const run = () => {
         try {
-          const html = d.documentElement, W = f.clientWidth, H = f.clientHeight;
-          html.style.zoom = 1;
-          if (W < 900 || H < 400) return;
-          const bottom = () => { let m = 0; [...d.body.children].forEach(c => { const cs = d.defaultView.getComputedStyle(c); if (cs.position === 'fixed' || cs.display === 'none') return; const r = c.getBoundingClientRect(); if (r.height) m = Math.max(m, r.bottom + (d.defaultView.scrollY || 0)); }); return m; };
-          const h0 = bottom(); if (!h0 || h0 > H * 0.92) return;
-          let a = 1, b = Math.min(2, H / h0 * 1.05);
-          for (let k = 0; k < 8; k++) { const m = (a + b) / 2; html.style.zoom = m; if (bottom() <= H - 6 && html.scrollWidth <= W / m + 2) a = m; else b = m; }
-          html.style.zoom = a > 1.04 ? a : 1;
-        } catch (e) {}
+          const W = f.clientWidth, H = f.clientHeight; html.classList.remove('skfit'); html.style.removeProperty('--skz');
+          if (W < 900 || H < 400 || (win.scrollY || 0) > 0) return;
+          const h0 = bottom(H); if (!h0 || h0 > H * 0.88) return;
+          html.classList.add('skfit');
+          const ok = z => { html.style.setProperty('--skz', z); return bottom(H * z) <= H - 8 && d.body.scrollWidth <= W / z + 2; };
+          let a = 1, b = Math.min(2.2, H / h0 * 1.1);
+          for (let k = 0; k < 8; k++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; }
+          if (a > 1.05) html.style.setProperty('--skz', a); else { html.classList.remove('skfit'); html.style.removeProperty('--skz'); }
+        } catch (e) { try { html.classList.remove('skfit'); } catch (x) {} }
       };
-      let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => {   // เนื้อหายังพอดีอยู่ (เต็ม 85–100%) → ไม่ต้องคำนวณใหม่ กันจอกระพริบ
-        try { const H = f.clientHeight, z = Number(d.documentElement.style.zoom) || 1; let m = 0; [...d.body.children].forEach(c => { const r = c.getBoundingClientRect(); if (r.height) m = Math.max(m, r.bottom); }); if (z > 1 && m <= H - 4 && m >= H * 0.85) return; } catch (e) {}
-        run(); }, 400); };
+      let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => {
+        try { const z = parseFloat(html.style.getPropertyValue('--skz')) || 1, H = f.clientHeight, m = bottom(H * z); if (z > 1 && m <= H - 4 && m >= H * 0.85) return; } catch (e) {}
+        run(); }, 500); };
       run(); later();
-      try { new d.defaultView.MutationObserver(later).observe(d.body, { childList: true, subtree: true }); } catch (e) {}
-      try { d.defaultView.addEventListener('resize', later); } catch (e) {}
+      try { new win.MutationObserver(later).observe(d.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+      try { win.addEventListener('resize', later); } catch (e) {}
     }
+
     function skPress(k) {
       document.querySelectorAll('.sk-pr.on').forEach(e => e.classList.remove('on'));
       if (k) { const e = document.querySelector(`.sk-pr[data-pr="${k}"]`); if (e) e.classList.add('on'); }
@@ -4578,23 +4585,26 @@
       pgFitSoon();
       if (DX_NAV) { DX_NAV = false; dxPager(); return; }
       DX_CTX = DX_NEXT; DX_NEXT = null; dxPager();
-      lgOpen(sheet);
+      if (!modal.classList.contains('pg')) lgOpen(sheet);   // หน้าโคล่า (pg) มีแอนิเมชันเลื่อนเข้าของตัวเองแล้ว · ไม่เด้ง → วัดขนาดพอดีจอได้ทันที
     }
     // 📐 หน้าโคล่า (Market Share / Top 5 / รายละเอียด ฯลฯ): เนื้อหาสั้นกว่าจอ → ขยายให้เต็มกรอบ (ไม่ย่อ · หน้าพนักงาน/แบรนด์จัดเองอยู่แล้ว)
-    function pgFit() {
+    function pgFit() {   // ใช้ transform (ไม่ใช้ zoom) → กราฟ Chart.js วัดขนาดถูก ไม่ระเบิด
       const m = document.getElementById('top5-modal'), sh = m && m.querySelector('.modal-sheet'), L = document.getElementById('top5-list');
-      if (!m || m.classList.contains('hidden') || !sh || !L || sh.classList.contains('sp-on')) { if (L) L.style.zoom = ''; return; }
-      L.style.zoom = 1;
-      const W = sh.clientWidth, sb = sh.getBoundingClientRect().bottom - 14;
+      const reset = () => { if (L) Object.assign(L.style, { zoom: '', transform: '', width: '', marginBottom: '', transformOrigin: '' }); };
+      reset();
+      if (!m || m.classList.contains('hidden') || !sh || !L || sh.classList.contains('sp-on')) return;
+      const W = L.clientWidth, top = L.getBoundingClientRect().top, sb = sh.getBoundingClientRect().bottom - 18 - ((sh.querySelector('.dx-pager') || {}).offsetHeight || 0);
       if (W < 700) return;
-      const ok = z => { L.style.zoom = z; return L.getBoundingClientRect().bottom <= sb && L.scrollWidth * z <= W; };
-      if (!ok(1.06)) { L.style.zoom = 1; return; }
+      const avail = sb - top;
+      const set = z => { Object.assign(L.style, { transformOrigin: '0 0', transform: z > 1 ? `scale(${z})` : '', width: z > 1 ? (W / z) + 'px' : '' }); };
+      const ch = () => { const t = L.getBoundingClientRect().top; let m = 0; [...L.children].forEach(c => { const r = c.getBoundingClientRect(); if (r.height) m = Math.max(m, r.bottom - t); }); return m; };   // ความสูงเนื้อหาจริง (ที่ขยายแล้ว)
+      const ok = z => { set(z); return ch() <= avail && L.scrollWidth <= W / z + 2; };
+      if (!ok(1.06)) { reset(); return; }
       let a = 1.06, b = 2.4;
       if (ok(b)) a = b; else for (let k = 0; k < 9; k++) { const md = (a + b) / 2; if (ok(md)) a = md; else b = md; }
-      L.style.zoom = a;
-      try { if (typeof dxChart !== 'undefined' && dxChart) dxChart.resize(); if (typeof msChart !== 'undefined' && msChart) msChart.resize(); } catch (e) {}
+      set(a); L.style.marginBottom = (ch() / a * (a - 1)) + 'px';
     }
-    function pgFitSoon() { clearTimeout(pgFitSoon.t); requestAnimationFrame(pgFit); pgFitSoon.t = setTimeout(pgFit, 450); }
+    function pgFitSoon() { clearTimeout(pgFitSoon.t); clearTimeout(pgFitSoon.t2); requestAnimationFrame(pgFit); pgFitSoon.t = setTimeout(pgFit, 450); pgFitSoon.t2 = setTimeout(pgFit, 1200); }   // รอบหลัง = หลังกราฟวาดเสร็จ
     window.addEventListener('resize', pgFitSoon);
     // ===== 👉 ปัดซ้าย-ขวาในการ์ดรายละเอียด = ดูงาน / แคทถัดไป (ไม่ต้องปิดแล้วเปิดใหม่) =====
     let DX_CTX = null, DX_NEXT = null, DX_NAV = false;
