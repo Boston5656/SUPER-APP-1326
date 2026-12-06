@@ -2483,6 +2483,18 @@
     @keyframes badgePop { from { transform: scale(0); } }
     @keyframes badgePulse { 0%, 100% { box-shadow: 0 0 0 2.5px var(--yellow, #FFD600), 0 0 0 0 rgba(255,159,10,.6); } 50% { box-shadow: 0 0 0 2.5px var(--yellow, #FFD600), 0 0 0 7px rgba(255,159,10,0); } }
     #frame-host { position: absolute; inset: 0; }
+    #zmPill { position: fixed; right: max(14px, calc(var(--sk-x, 0px) + 10px)); bottom: max(14px, calc(var(--sk-b, 0px) + 10px)); z-index: 2147483000; display: none; align-items: center; gap: 6px;
+      padding: 5px; border-radius: 18px; background: rgba(20,20,22,.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 24px -10px rgba(0,0,0,.6); opacity: .55; transition: opacity .2s; font-family: inherit; }
+    #zmPill.on { display: flex; } #zmPill:hover, #zmPill.open { opacity: 1; }
+    #zmPill .zb { border: 0; height: 34px; min-width: 34px; padding: 0 10px; border-radius: 12px; background: #2C2C30; color: #FFD600; font: 800 15px/1 inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    #zmPill .zb:hover { background: #3A3A40; } #zmPill .zb:active { transform: scale(.94); }
+    #zmPill .zm-main { background: transparent; color: #fff; font-size: 13px; } #zmPill.man .zm-main b { color: #FFD600; }
+    #zmPill .zm-more { display: none; align-items: center; gap: 6px; } #zmPill.open .zm-more { display: flex; }
+    #zmPill .zb.wide { font-size: 12.5px; }
+    #zmPill small { color: #A1A1A6; font-size: 11px; font-weight: 700; padding: 0 4px; white-space: nowrap; }
+    #zmTip { position: absolute; right: 0; bottom: calc(100% + 8px); background: #FFD600; color: #111; font-weight: 800; font-size: 12.5px; padding: 7px 12px; border-radius: 12px; white-space: nowrap; opacity: 0; transform: translateY(4px); transition: .2s; pointer-events: none; }
+    #zmTip.on { opacity: 1; transform: none; }
+    @media (max-width: 520px) { #zmPill small { display: none; } }
     #frame-host iframe { position: absolute; inset: 0; width: 1px; min-width: 100%; height: 100%; border: 0; }   /* iOS: กัน iframe ขยายกว้างตามเนื้อหา */
     #frame-host iframe { display: none; background: #FFD600; }
     #frame-host iframe.on { display: block; }
@@ -2781,7 +2793,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.04-18';
+    const APP_VER = '2026.12.06-01';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -4088,43 +4100,40 @@
     // แอปย่อยแบบรายงาน (Check List) ในกรอบเครื่อง: วาดที่ความกว้างเต็มของแอป (880) แล้วย่อให้พอดีจอ
     //   → มือถือเห็นครบแบบเดียวกับที่แคปทีเดียว · แอปอื่นใช้ขนาดปกติ (พิมพ์/กดง่าย)
     const SK_FIT_APPS = { 5: 880 };
+    // 🔍 ซูมแอปย่อย (ตั้งเองได้ต่อแอป · แยกแนวตั้ง/แนวนอน · จำไว้ในเครื่องนี้)
+    //   ย่อ/ขยายทั้งกรอบ iframe (เหมือนซูมของเบราว์เซอร์) → หน้าแอปจัดเลย์เอาต์ใหม่ตามขนาด ไม่ซ้อน ไม่ระเบิด · ใช้ได้กับทุกแอป
+    const ZM_KEY = 'sk_zoom_v1';
+    const zmAll = () => { try { return JSON.parse(localStorage.getItem(ZM_KEY) || '{}'); } catch (e) { return {}; } };
+    const zmOri = () => innerWidth >= innerHeight ? 'L' : 'P';
+    function zmGet(k) { const v = (zmAll()[k] || {})[zmOri()]; return typeof v === 'number' && v >= 0.3 && v <= 3 ? v : null; }
+    function zmSet(k, v) { const a = zmAll(), o = a[k] || (a[k] = {}); if (v == null) delete o[zmOri()]; else o[zmOri()] = Math.round(v * 100) / 100; try { localStorage.setItem(ZM_KEY, JSON.stringify(a)); } catch (e) {} }
+    function frameZoomOf(f, W) { const z = zmGet('app:' + f.dataset.app); if (z) return z; const vw = SK_FIT_APPS[f.dataset.app]; return document.body.classList.contains('sk-dev-on') && vw && W > 0 && W < vw - 20 ? W / vw : 1; }
+    function frameApplyZoom(f, z) {
+      const host = document.getElementById('frame-host'), W = host.clientWidth, H = host.clientHeight; z = z || frameZoomOf(f, W);
+      if (Math.abs(z - 1) < 0.005) ['inset', 'left', 'top', 'minWidth', 'width', 'height', 'transform', 'transformOrigin'].forEach(k => { f.style[k] = ''; });
+      else Object.assign(f.style, { inset: 'auto', left: '0', top: '0', minWidth: '0', width: (W / z) + 'px', height: (H / z) + 'px', transform: 'scale(' + z + ')', transformOrigin: '0 0' });
+      f._z = z; return z;
+    }
     function skFitFrame() {
       const host = document.getElementById('frame-host'); if (!host) return;
-      const W = host.clientWidth, H = host.clientHeight, dev = document.body.classList.contains('sk-dev-on');
-      host.querySelectorAll('iframe').forEach(f => {
-        const vw = SK_FIT_APPS[f.dataset.app], on = dev && vw && W > 0 && W < vw - 20, s = on ? W / vw : 1;
-        if (on) Object.assign(f.style, { inset: 'auto', left: '0', top: '0', minWidth: '0', width: vw + 'px', height: (H / s) + 'px', transform: 'scale(' + s + ')', transformOrigin: '0 0' });
-        else ['inset', 'left', 'top', 'minWidth', 'width', 'height', 'transform', 'transformOrigin'].forEach(k => { f.style[k] = ''; });
-      });
+      host.querySelectorAll('iframe').forEach(f => frameApplyZoom(f));
+      zmSync();
     }
     window.addEventListener('sk-resize', skFitFrame);
-    // 📐 แอปย่อย (iframe): จอใหญ่แต่เนื้อหาสั้น → ขยายทั้งหน้าให้เต็มความสูงกรอบ (ไม่ย่อ · ไม่ทำบนมือถือ) · คำนวณใหม่เมื่อเนื้อหาเปลี่ยน
-    function frameAutoFit(f) {
-      let d; try { d = f.contentDocument; } catch (e) { return; } if (!d || !d.body || f.dataset.nofit) return;
-      const html = d.documentElement, win = d.defaultView;
-      if (!d.getElementById('sk-fit-css')) { const st = d.createElement('style'); st.id = 'sk-fit-css';
-        st.textContent = 'html.skfit{overflow:hidden!important}html.skfit body{transform:scale(var(--skz));transform-origin:0 0;width:calc(100% / var(--skz))!important;max-width:none!important}'; d.head.appendChild(st); }
-      // ขอบล่างจริงของเนื้อหา (ไม่นับกล่องที่สูงเต็มจอ เช่น พื้นหลัง/wrapper min-height:100vh)
-      const bottom = H => { let m = 0; const all = d.body.getElementsByTagName('*'); for (let i = 0; i < all.length && i < 4000; i++) { const el = all[i], r = el.getBoundingClientRect();
-        if (!r.height || r.height >= H * 0.9 || r.width < 4) continue; const cs = win.getComputedStyle(el); if (cs.position === 'fixed' || cs.visibility === 'hidden') continue; if (r.bottom > m) m = r.bottom; } return m; };
-      const run = () => {
-        try {
-          const W = f.clientWidth, H = f.clientHeight; html.classList.remove('skfit'); html.style.removeProperty('--skz');
-          if (W < 900 || H < 400 || (win.scrollY || 0) > 0) return;
-          const h0 = bottom(H); if (!h0 || h0 > H * 0.88) return;
-          html.classList.add('skfit');
-          const ok = z => { html.style.setProperty('--skz', z); return bottom(H * z) <= H - 8 && d.body.scrollWidth <= W / z + 2; };
-          let a = 1, b = Math.min(2.2, H / h0 * 1.1);
-          for (let k = 0; k < 8; k++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; }
-          if (a > 1.05) html.style.setProperty('--skz', a); else { html.classList.remove('skfit'); html.style.removeProperty('--skz'); }
-        } catch (e) { try { html.classList.remove('skfit'); } catch (x) {} }
-      };
-      let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => {
-        try { const z = parseFloat(html.style.getPropertyValue('--skz')) || 1, H = f.clientHeight, m = bottom(H * z); if (z > 1 && m <= H - 4 && m >= H * 0.85) return; } catch (e) {}
-        run(); }, 500); };
-      run(); later();
-      try { new win.MutationObserver(later).observe(d.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
-      try { win.addEventListener('resize', later); } catch (e) {}
+    window.addEventListener('resize', () => { clearTimeout(skFitFrame.t); skFitFrame.t = setTimeout(skFitFrame, 120); });
+    // ⤢ พอดีจอ (กดเอง): หาซูมที่ใหญ่ที่สุดที่เนื้อหาแอปย่อยยังอยู่ในกรอบ ไม่ต้องเลื่อน · แอปต่างโดเมนวัดไม่ได้ = ใช้ ± แทน
+    function frameFitZoom(f) {
+      let d; try { d = f.contentDocument; } catch (e) { return 0; } if (!d || !d.body) return 0;
+      const win = d.defaultView, host = document.getElementById('frame-host'), W = host.clientWidth, H = host.clientHeight;
+      const bottom = vh => { let m = 0; const all = d.body.getElementsByTagName('*'); for (let i = 0; i < all.length && i < 5000; i++) { const el = all[i], r = el.getBoundingClientRect();
+        if (!r.height || r.height >= vh * 0.9 || r.width < 4) continue; const cs = win.getComputedStyle(el); if (cs.position === 'fixed' || cs.visibility === 'hidden' || cs.display === 'none') continue; const b = r.bottom + (win.scrollY || 0); if (b > m) m = b; } return m; };
+      const y0 = win.scrollY || 0; try { win.scrollTo(0, 0); } catch (e) {}
+      const ok = z => { frameApplyZoom(f, z); const vh = H / z, vw = W / z; return bottom(vh) <= vh - 4 && d.documentElement.scrollWidth <= vw + 2; };
+      let a = 0.4, b = 2.5;
+      if (!ok(a)) { frameApplyZoom(f, f._z || 1); return 0; }
+      if (ok(b)) a = b; else for (let k = 0; k < 10; k++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; }
+      a = Math.floor(a * 100) / 100; frameApplyZoom(f, a); try { win.scrollTo(0, y0); } catch (e) {}
+      return a;
     }
 
     function skPress(k) {
@@ -4364,7 +4373,7 @@
         ld.classList.add('on');
         f.addEventListener('load', () => ld.classList.remove('on'), { once: true });
         f.addEventListener('load', () => injectBack(f));
-        f.addEventListener('load', () => frameAutoFit(f));
+        f.addEventListener('load', () => frameApplyZoom(f));
         f.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=' + APP_VER + '&b=' + BOOT_T;   // b = เวลาที่เปิดแอปหลัก → แอปย่อยโหลดไฟล์ล่าสุดเสมอ (ไม่ติดแคช GitHub)
         host.appendChild(f);
         frameCache[id] = f;
@@ -4696,11 +4705,66 @@
       const set = z => { Object.assign(L.style, { transformOrigin: '0 0', transform: z > 1 ? `scale(${z})` : '', width: z > 1 ? (W / z) + 'px' : '' }); };
       const ch = () => { const t = L.getBoundingClientRect().top; let m = 0; [...L.children].forEach(c => { const r = c.getBoundingClientRect(); if (r.height) m = Math.max(m, r.bottom - t); }); return m; };   // ความสูงเนื้อหาจริง (ที่ขยายแล้ว)
       const ok = z => { set(z); return ch() <= avail && L.scrollWidth <= W / z + 2; };
-      if (!ok(1.06)) { reset(); return; }
+      const mz = zmGet('pg');   // 🔍 ผู้ใช้ตั้งซูมเอง → ใช้ค่านั้นเลย
+      if (mz) { Object.assign(L.style, { transformOrigin: '0 0', transform: Math.abs(mz - 1) > .005 ? `scale(${mz})` : '', width: Math.abs(mz - 1) > .005 ? (W / mz) + 'px' : '' }); L.style.marginBottom = mz > 1 ? (ch() / mz * (mz - 1)) + 'px' : ''; L._z = mz; zmSync(); return; }
+      L._z = 1;
+      if (!ok(1.06)) { reset(); zmSync(); return; }
       let a = 1.06, b = 2.4;
       if (ok(b)) a = b; else for (let k = 0; k < 9; k++) { const md = (a + b) / 2; if (ok(md)) a = md; else b = md; }
-      set(a); L.style.marginBottom = (ch() / a * (a - 1)) + 'px';
+      set(a); L.style.marginBottom = (ch() / a * (a - 1)) + 'px'; L._z = a; zmSync();
     }
+    // ⤢ พอดีจอ (หน้าโคล่า) = คำนวณอัตโนมัติครั้งเดียวแล้วจำเป็นค่าของผู้ใช้
+    function pgFitZoom() { zmSet('pg', null); pgFit(); const L = document.getElementById('top5-list'); return L && L._z || 1; }
+
+    // ================== 🔍 ปุ่มซูม (มุมขวาล่าง) — แอปย่อย + หน้ารายละเอียด ==================
+    function zmCtx() {
+      const sh = document.getElementById('frame-shell');
+      if (sh && !sh.classList.contains('hidden') && !sh.classList.contains('closing')) { const f = document.querySelector('#frame-host iframe.on'); return f ? { k: 'app:' + f.dataset.app, f } : null; }
+      const m = document.getElementById('top5-modal'), shp = m && m.querySelector('.modal-sheet');
+      if (m && m.classList.contains('pg') && !m.classList.contains('hidden') && shp && !shp.classList.contains('sp-on')) return { k: 'pg' };
+      return null;
+    }
+    function zmCur(c) { if (!c) return 1; if (c.f) return c.f._z || 1; const L = document.getElementById('top5-list'); return L && L._z || 1; }
+    function zmApply(c, z) { if (c.f) { frameApplyZoom(c.f, z); } else pgFit(); zmSync(); }
+    function zmStep(d) { const c = zmCtx(); if (!c) return; const z = Math.max(0.4, Math.min(2.5, Math.round((zmCur(c) + d) * 20) / 20)); zmSet(c.k, z); zmApply(c, z); zmKeep(); }
+    function zmFit() {
+      const c = zmCtx(); if (!c) return; let z;
+      if (c.f) { z = frameFitZoom(c.f); if (!z) { zmToast('แอปนี้วัดขนาดอัตโนมัติไม่ได้ — ใช้ ＋ / − แทน'); return; } }
+      else z = pgFitZoom();
+      zmSet(c.k, z); zmApply(c, z); zmToast('⤢ พอดีจอ ' + Math.round(z * 100) + '% · จำไว้แล้ว'); zmKeep();
+    }
+    function zmReset() { const c = zmCtx(); if (!c) return; zmSet(c.k, null); if (c.f) frameApplyZoom(c.f); else pgFit(); zmSync(); zmToast('↺ กลับค่าเริ่มต้น'); zmKeep(); }
+    function zmToast(t) { const e = document.getElementById('zmTip'); if (!e) return; e.textContent = t; e.classList.add('on'); clearTimeout(zmToast.t); zmToast.t = setTimeout(() => e.classList.remove('on'), 1800); }
+    function zmKeep() { const p = document.getElementById('zmPill'); if (!p) return; clearTimeout(zmKeep.t); zmKeep.t = setTimeout(() => p.classList.remove('open'), 5000); }
+    function zmToggle() { const p = document.getElementById('zmPill'); p.classList.toggle('open'); if (p.classList.contains('open')) zmKeep(); }
+    function zmSync() {
+      let p = document.getElementById('zmPill');
+      if (!p) {
+        p = document.createElement('div'); p.id = 'zmPill';
+        p.innerHTML = `<button class="zb zm-main" onclick="zmToggle()" title="ซูมหน้านี้"><span>🔍</span><b id="zmVal">100%</b></button>
+          <div class="zm-more"><button class="zb" onclick="zmStep(-0.05)" title="ย่อ">−</button><button class="zb" onclick="zmStep(0.05)" title="ขยาย">＋</button>
+          <button class="zb wide" onclick="zmFit()" title="ขยายให้พอดีจอ ไม่ต้องเลื่อน">⤢ พอดีจอ</button><button class="zb wide" onclick="zmReset()" title="กลับค่าเริ่มต้น">↺</button>
+          <small id="zmWhere"></small></div><div id="zmTip"></div>`;
+        document.body.appendChild(p);
+      }
+      const c = zmCtx(); p.classList.toggle('on', !!c); if (!c) { p.classList.remove('open'); return; }
+      const z = zmCur(c), man = !!zmGet(c.k);
+      document.getElementById('zmVal').textContent = Math.round(z * 100) + '%';
+      document.getElementById('zmWhere').textContent = (man ? 'ตั้งเอง' : 'อัตโนมัติ') + ' · ' + (zmOri() === 'L' ? 'แนวนอน' : 'แนวตั้ง');
+      p.classList.toggle('man', man);
+    }
+    (function zmWatch() {
+      const go = () => { const a = document.getElementById('frame-shell'), b = document.getElementById('top5-modal');
+        if (!a || !b) return setTimeout(go, 400);
+        const mo = new MutationObserver(() => { clearTimeout(zmWatch.t); zmWatch.t = setTimeout(zmSync, 60); });
+        mo.observe(a, { attributes: true, attributeFilter: ['class'] }); mo.observe(b, { attributes: true, attributeFilter: ['class'], subtree: true });
+        document.getElementById('frame-host') && mo.observe(document.getElementById('frame-host'), { attributes: true, subtree: true, attributeFilter: ['class'] });
+        zmSync(); };
+      go();
+    })();
+    // คีย์ลัด: Alt + = / Alt + − / Alt + 0 (พอดีจอ)
+    window.addEventListener('keydown', e => { if (!e.altKey || e.ctrlKey || e.metaKey || !zmCtx()) return;
+      if (e.key === '=' || e.key === '+') { e.preventDefault(); zmStep(0.05); } else if (e.key === '-' || e.key === '_') { e.preventDefault(); zmStep(-0.05); } else if (e.key === '0') { e.preventDefault(); zmFit(); } });
     function pgFitSoon() { clearTimeout(pgFitSoon.t); clearTimeout(pgFitSoon.t2); requestAnimationFrame(pgFit); pgFitSoon.t = setTimeout(pgFit, 450); pgFitSoon.t2 = setTimeout(pgFit, 1200); }   // รอบหลัง = หลังกราฟวาดเสร็จ
     window.addEventListener('resize', pgFitSoon);
     // ===== 👉 ปัดซ้าย-ขวาในการ์ดรายละเอียด = ดูงาน / แคทถัดไป (ไม่ต้องปิดแล้วเปิดใหม่) =====
