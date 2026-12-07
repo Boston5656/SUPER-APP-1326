@@ -13,13 +13,13 @@
   --px:'Press Start 2P','Kanit',monospace; --th:'Kanit','Press Start 2P',sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#5fc3ff;color:var(--ink);font-family:var(--th)}
+html,body{margin:0;min-height:100%;overflow-x:hidden;background:#5fc3ff;color:var(--ink);font-family:var(--th)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #bg{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 
 /* ---------- layout ---------- */
-.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+.app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
 .top{width:100%;max-width:980px;display:flex;align-items:center;gap:10px}
 .logo{font-family:var(--px);font-size:clamp(22px,4.2vw,38px);color:var(--gold);letter-spacing:2px;
   text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),3px 3px var(--ink),-3px 3px var(--ink),3px -3px var(--ink),-3px -3px var(--ink),6px 6px 0 rgba(27,20,48,.35);
@@ -31,8 +31,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ib:active{transform:translate(2px,2px);box-shadow:inset -3px -3px 0 #e6d7a8,1px 1px 0 var(--ink)}
 .ib.off{opacity:.55}
 
-.stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
-.wheelbox{position:relative;width:min(92vw,calc(100dvh - 250px),640px);aspect-ratio:1}
+.stage{flex:1;min-height:0;padding:10px 0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.wheelbox{position:relative;width:min(92vw,640px);aspect-ratio:1}
 #wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 0 rgba(27,20,48,.35))}
 .pointer{position:absolute;left:50%;top:-4%;width:13%;transform:translateX(-50%);transform-origin:50% 25%;z-index:3;image-rendering:pixelated;transition:transform .08s}
 .pointer.flap{transform:translateX(-50%) rotate(-14deg)}
@@ -99,6 +99,13 @@ textarea.inp{min-height:220px;resize:vertical;line-height:1.55;font-weight:600}
 .rr .cut{margin-left:auto;flex:none}
 .big{font-family:var(--px);font-size:clamp(16px,3.4vw,24px);text-align:center;color:var(--red);text-shadow:2px 2px 0 var(--ink),0 0 0 #fff;margin:2px 0 8px;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{color:var(--gold)}}
+.slot{display:flex;gap:8px;justify-content:center;margin:2px 0 12px}
+.slot div{flex:1;max-width:190px;background:#1b1430;color:#fff;border:4px solid #1b1430;box-shadow:inset 0 0 0 3px #ffd23f;padding:14px 6px;text-align:center;font-weight:800;font-size:clamp(16px,3.6vw,24px);word-break:break-word;animation:pop .3s steps(4) both}
+.slot div.hit{background:#ffd23f;color:#1b1430;box-shadow:inset 0 0 0 3px #fff}
+.score{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}
+.score span{background:#fff;border:3px solid var(--ink);padding:4px 10px;font-weight:800;box-shadow:2px 2px 0 var(--ink)}
+.score span b{color:var(--red);letter-spacing:2px}
+.note{background:#fff;border:3px dashed #cdbb7d;padding:10px 12px;font-weight:600;font-size:14px;line-height:1.5;margin-top:8px}
 .hist{display:flex;flex-direction:column;gap:6px}
 .hist div{background:#fff;border:2px solid var(--ink);padding:8px 10px;font-weight:600;font-size:14.5px}
 .hist small{font-family:var(--px);font-size:8px;color:#7a6a3a;display:block;margin-bottom:3px}
@@ -145,6 +152,10 @@ textarea.inp{min-height:220px;resize:vertical;line-height:1.55;font-weight:600}
 <div class="ov" id="ovSet"><div class="win">
   <div class="wh">⚙️ ตั้งค่าวงล้อ<button class="x" data-close>✕</button></div>
   <div class="wb">
+    <div class="lbl" style="margin-top:2px">โหมด</div>
+    <div class="seg" id="segMode" style="margin-bottom:14px">
+      <button data-v="pair">🎡 จับคู่หลายวง</button><button data-v="slot">🎰 สล็อต 2 ใน 3</button><button data-v="duel">🏆 ได้ 2 ครั้งชนะ</button>
+    </div>
     <div class="tabs" id="setTabs"></div>
     <div id="setBody"></div>
     <div class="lbl" style="margin-top:18px">หลังสุ่มได้แล้ว</div>
@@ -158,7 +169,7 @@ textarea.inp{min-height:220px;resize:vertical;line-height:1.55;font-weight:600}
 <!-- result -->
 <div class="ov" id="ovRes"><div class="win">
   <div class="wh">🎉 ผลการสุ่ม<button class="x" data-close>✕</button></div>
-  <div class="wb"><div class="big">★ WINNER! ★</div><div class="res" id="resList"></div></div>
+  <div class="wb"><div class="big" id="resBig">★ WINNER! ★</div><div id="resExtra"></div><div class="res" id="resList"></div></div>
   <div class="wf" id="resFoot"></div>
 </div></div>
 
@@ -197,7 +208,13 @@ function load() { try { const v = JSON.parse(localStorage.getItem(LS)); if (v &&
 function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
 function loadHist() { try { return JSON.parse(localStorage.getItem(LS + '_h') || '[]'); } catch (e) { return []; } }
 function saveHist() { try { localStorage.setItem(LS + '_h', JSON.stringify(HIST.slice(0, 200))); } catch (e) {} }
-const active = () => S.rings.filter(r => r.on && r.items.length);
+const MODE = () => S.mode || 'pair';
+// pair = แต่ละวงมีรายการของตัวเอง · slot = 3 วงใช้รายชื่อวง 1 ชุดเดียวกัน (ตรงกัน 2 ใน 3 = ชนะ) · duel = วงเดียว ใครถูกสุ่มได้ 2 ครั้งก่อนชนะ
+const active = () => { const r0 = S.rings[0];
+  if (MODE() === 'slot') return r0.items.length ? [r0, r0, r0] : [];
+  if (MODE() === 'duel') return r0.items.length ? [r0] : [];
+  return S.rings.filter(r => r.on && r.items.length); };
+let TALLY = {};   // คะแนนโหมด "ได้ 2 ครั้งชนะ"
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- สุ่มจริง: crypto + rejection sampling (ทุกช่องโอกาสเท่ากันเป๊ะ) ---------- */
@@ -318,6 +335,9 @@ function bgLoop(now) { if (now - bgLast > 66) { bgLast = now; bgDraw(now); } req
 const wc = $('wheel'), wx = wc.getContext('2d');
 let DPR = 1, SZ = 600, ROT = [0, 0, 0], WIN = null, spinning = false, lightsT = 0, flash = 0;
 function wSize() {
+  // ขนาดวงล้อ = พอดีกับจอที่เหลือ (กว้าง/สูง อันไหนน้อยกว่า) · ใช้ความสูงจริงของหน้าต่าง (ในกรอบ SUPER APP ก็ถูก)
+  const vh = (window.visualViewport && visualViewport.height) || innerHeight, app = $('app'), cs = getComputedStyle(app), used = [...app.children].filter(e => !e.classList.contains('stage')).reduce((t, e) => t + e.offsetHeight + parseFloat(getComputedStyle(e).marginTop) + parseFloat(getComputedStyle(e).marginBottom), 0) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 24;
+  $('wbox').style.width = Math.max(240, Math.min(innerWidth * .92, 640, vh - used - 8)) + 'px';
   const b = $('wbox').getBoundingClientRect(); DPR = Math.min(2.5, window.devicePixelRatio || 1);
   SZ = Math.round(b.width); wc.width = SZ * DPR; wc.height = SZ * DPR; drawWheel();
 }
@@ -347,7 +367,7 @@ function drawWheel() {
     wx.fillStyle = '#1b1430'; wx.font = `800 ${SZ * .045}px Kanit, sans-serif`; wx.textAlign = 'center'; wx.fillText('กด ⚙️ ใส่รายการก่อน', c, c - SZ * .16); return;
   }
   g.rings.forEach((ring, ri) => {
-    const ro = g.outer(ri), rin = g.inner(ri), n = ring.items.length, seg = Math.PI * 2 / n, rot = ROT[ri], idx = S.rings.indexOf(ring), pal = PAL[idx % PAL.length];
+    const ro = g.outer(ri), rin = g.inner(ri), n = ring.items.length, seg = Math.PI * 2 / n, rot = ROT[ri], idx = MODE() === 'slot' ? ri : S.rings.indexOf(ring), pal = PAL[idx % PAL.length];
     for (let k = 0; k < n; k++) {
       const a0 = rot + k * seg - Math.PI / 2, a1 = a0 + seg;
       wx.beginPath(); wx.arc(c, c, ro, a0, a1); wx.arc(c, c, rin, a1, a0, true); wx.closePath();
@@ -412,12 +432,48 @@ function spin() {
     if (!all) requestAnimationFrame(frame); else finish(picks, g.rings);
   })(t0);
 }
+function celebrate(big) {
+  SFX.win(); confetti(); if (big) setTimeout(confetti, 450); flash = .85;
+  (function fl() { flash = Math.max(0, flash - .06); drawWheel(); if (flash > 0) requestAnimationFrame(fl); })();
+}
+// 🎰 สล็อต: 3 วงชื่อชุดเดียวกัน · ตรงกัน 2 ใน 3 = ได้ · 3 ใน 3 = JACKPOT · ไม่ตรงเลย = หมุนใหม่
+function finishSlot(vals) {
+  const cnt = {}; vals.forEach(v => cnt[v] = (cnt[v] || 0) + 1);
+  const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], hit = cnt[top] >= 2 ? top : null;
+  WIN = hit ? WIN.map((k, i) => vals[i] === hit ? k : -1) : WIN.map(() => -1); drawWheel();
+  const box = `<div class="slot">${vals.map(v => `<div class="${v === hit ? 'hit' : ''}">${esc(v)}</div>`).join('')}</div>`;
+  if (!hit) {
+    SFX.err(); shake(); $('resBig').textContent = '✖ ไม่ตรงกันเลย ✖'; $('resExtra').innerHTML = box;
+    $('resList').innerHTML = '<div class="note">ต้องตรงกันอย่างน้อย 2 ใน 3 ช่อง — กดหมุนใหม่ได้เลย</div>';
+    $('resFoot').innerHTML = '<button class="pbtn y" id="rAgain" style="margin-left:auto">▶ หมุนใหม่</button>';
+    $('rAgain').onclick = () => { closeAll(); setTimeout(spin, 150); };
+    setTimeout(() => open('ovRes'), 500); return;
+  }
+  celebrate(cnt[hit] === 3);
+  HIST.unshift({ t: Date.now(), r: [['🎰 สล็อต', vals.join(' | ')], ['ผู้ได้', hit + (cnt[hit] === 3 ? ' (JACKPOT 3/3)' : ' (2/3)')]] }); saveHist();
+  $('resBig').textContent = cnt[hit] === 3 ? '★ JACKPOT 3/3! ★' : '★ 2 ใน 3 · WINNER! ★'; $('resExtra').innerHTML = box;
+  setTimeout(() => showResult([{ ring: 0, title: S.rings[0].title, value: hit }]), 650);
+}
+// 🏆 ได้ 2 ครั้งชนะ: หมุนวงเดียวไปเรื่อยๆ ใครถูกสุ่มได้ครบ 2 ครั้งก่อน = ชนะ
+function finishDuel(v) {
+  TALLY[v] = (TALLY[v] || 0) + 1; renderLegend();
+  if (TALLY[v] < 2) { SFX.stop(0); toast(`รอบนี้: ${v} ★ — กดหมุนต่อ`); WIN = WIN; drawWheel(); return; }
+  celebrate(true);
+  const sc = scoreHTML();
+  HIST.unshift({ t: Date.now(), r: [['🏆 ได้ 2 ครั้งชนะ', v], ['คะแนน', Object.keys(TALLY).map(k => k + ' ' + TALLY[k]).join(', ')]] }); saveHist();
+  $('resBig').textContent = '★ 2 ครั้งก่อน · WINNER! ★'; $('resExtra').innerHTML = sc; TALLY = {};
+  setTimeout(() => { renderLegend(); showResult([{ ring: 0, title: S.rings[0].title, value: v }]); }, 650);
+}
+const scoreHTML = () => { const k = Object.keys(TALLY); return k.length ? `<div class="score">${k.sort((a, b) => TALLY[b] - TALLY[a]).map(x => `<span>${esc(x)} <b>${'★'.repeat(TALLY[x])}</b></span>`).join('')}</div>` : ''; };
 function finish(picks, rings) {
   spinning = false; WIN = picks; $('go').disabled = false; $('hub').classList.remove('busy');
-  SFX.win(); confetti(); flash = .85;
-  (function fl() { flash = Math.max(0, flash - .06); drawWheel(); if (flash > 0) requestAnimationFrame(fl); })();
-  const res = rings.map((r, i) => ({ ring: S.rings.indexOf(r), title: r.title, value: r.items[picks[i]] }));
+  if (MODE() === 'pair') celebrate(false);
+  const vals = rings.map((r, i) => r.items[picks[i]]);
+  if (MODE() === 'slot') return finishSlot(vals);
+  if (MODE() === 'duel') return finishDuel(vals[0]);
+  const res = rings.map((r, i) => ({ ring: S.rings.indexOf(r), title: r.title, value: vals[i] }));
   HIST.unshift({ t: Date.now(), r: res.map(x => [x.title, x.value]) }); saveHist();
+  $('resBig').textContent = '★ WINNER! ★'; $('resExtra').innerHTML = '';
   setTimeout(() => showResult(res), 650);
 }
 let ptrT = 0;
@@ -429,6 +485,7 @@ function shake() { const b = $('wbox'); b.classList.remove('shake'); void b.offs
 /* ---------- ผลลัพธ์: ตัดออก / เก็บไว้ ---------- */
 let LAST = null;
 function showResult(res) {
+  if ($('ovSet').classList.contains('on')) return;
   LAST = res.map(x => Object.assign({ cut: true }, x));
   if (S.after === 'cut') { applyCut(); }
   else if (S.after === 'keep') { LAST.forEach(x => x.cut = false); }
@@ -487,11 +544,14 @@ let ED = null, edTab = 0;
 function openSet() { ED = JSON.parse(JSON.stringify(S)); edTab = 0; renderSet(); open('ovSet'); }
 function linesOf(v) { return v.split('\n').map(s => s.trim()).filter(Boolean); }
 function renderSet() {
-  const names = ['วงนอก', 'วงกลาง', 'วงใน'];
-  $('setTabs').innerHTML = ED.rings.map((r, i) => `<button class="tab ${i === edTab ? 'on' : ''}" data-tab="${i}"><i style="background:${RING_COL[i]}"></i>วง ${i + 1}${r.on ? '' : ' (ปิด)'}</button>`).join('');
+  const names = ['วงนอก', 'วงกลาง', 'วงใน'], md = ED.mode || 'pair';
+  $$('#segMode button').forEach(b => b.classList.toggle('on', b.dataset.v === md));
+  if (md !== 'pair') edTab = 0;
+  $('setTabs').innerHTML = md !== 'pair' ? `<div class="note" style="margin:0;width:100%">${md === 'slot' ? '🎰 <b>สล็อต 2 ใน 3</b>: ใส่รายชื่อชุดเดียว ระบบทำ 3 วงจากชื่อชุดนี้ หมุนพร้อมกัน ถ้าชื่อตรงกันอย่างน้อย 2 ใน 3 ช่อง = ได้ไป (3 ช่อง = JACKPOT) ไม่ตรงเลย = หมุนใหม่' : '🏆 <b>ได้ 2 ครั้งชนะ</b>: วงล้อเดียว หมุนไปเรื่อยๆ ใครถูกสุ่มได้ครบ 2 ครั้งก่อน = ชนะ (เหมาะกับแย่งยอด 2–3 คน)'}</div>`
+    : ED.rings.map((r, i) => `<button class="tab ${i === edTab ? 'on' : ''}" data-tab="${i}"><i style="background:${RING_COL[i]}"></i>วง ${i + 1}${r.on ? '' : ' (ปิด)'}</button>`).join('');
   const r = ED.rings[edTab], n = r.items.length;
   $('setBody').innerHTML = `
-    <div class="sw ${r.on ? 'on' : ''}" id="swOn"><b></b>ใช้วงนี้ ${edTab === 0 ? '(วงหลัก · อยู่นอกสุด)' : '(วงที่เปิดอยู่จะเรียงจากนอกเข้าใน)'}</div>
+    ${md === 'pair' ? `<div class="sw ${r.on ? 'on' : ''}" id="swOn"><b></b>ใช้วงนี้ ${edTab === 0 ? '(วงหลัก · อยู่นอกสุด)' : '(วงที่เปิดอยู่จะเรียงจากนอกเข้าใน)'}</div>` : ''}
     <div class="lbl">หัวข้อ</div>
     <input class="inp" id="eTitle" maxlength="30" value="${esc(r.title)}" placeholder="เช่น ชื่อ / สีของขวัญ / ใครรับสาย">
     <div class="lbl"><span>รายการ (1 บรรทัด = 1 รายการ · พิมพ์แล้วกด Enter)</span><span class="cnt ${n > MAX_ITEMS ? 'over' : ''}" id="eCnt">${n}/${MAX_ITEMS}</span></div>
@@ -509,7 +569,7 @@ function renderSet() {
   ta.oninput = () => { r.items = linesOf(ta.value); const c = $('eCnt'); c.textContent = r.items.length + '/' + MAX_ITEMS; c.classList.toggle('over', r.items.length > MAX_ITEMS); };
   ta.onkeydown = e => { if (e.key === 'Enter' && linesOf(ta.value).length >= MAX_ITEMS && ta.selectionStart === ta.value.length) { e.preventDefault(); SFX.err(); toast('ครบ ' + MAX_ITEMS + ' รายการแล้ว'); } };
   $('eTitle').oninput = e => { r.title = e.target.value.trim() || ('หัวข้อ ' + (edTab + 1)); };
-  $('swOn').onclick = () => { SFX.ui(); r.on = !r.on; renderSet(); };
+  if ($('swOn')) $('swOn').onclick = () => { SFX.ui(); r.on = !r.on; renderSet(); };
   const setItems = a => { r.items = a; renderSet(); SFX.ui(); };
   $('eShuf').onclick = () => { const a = r.items.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } setItems(a); };
   $('eSort').onclick = () => setItems(r.items.slice().sort((a, b) => a.localeCompare(b, 'th')));
@@ -522,11 +582,13 @@ const $$ = s => [...document.querySelectorAll(s)];
 let ctT = {};
 function confirmTwice(id) { if (ctT[id] && Date.now() - ctT[id] < 2500) { ctT[id] = 0; return true; } ctT[id] = Date.now(); toast('กดอีกครั้งเพื่อยืนยัน'); return false; }
 $('setTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; SFX.ui(); edTab = +b.dataset.tab; renderSet(); };
+$('segMode').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; SFX.ui(); ED.mode = b.dataset.v; renderSet(); };
 $('segAfter').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; SFX.ui(); ED.after = b.dataset.v; renderSet(); };
 $('bSave').onclick = () => {
   const over = ED.rings.findIndex(r => r.items.length > MAX_ITEMS);
   if (over >= 0) { SFX.err(); edTab = over; renderSet(); toast(`วง ${over + 1} เกิน ${MAX_ITEMS} รายการ`); return; }
-  if (!ED.rings.some(r => r.on && r.items.length)) { SFX.err(); toast('ต้องเปิดอย่างน้อย 1 วงที่มีรายการ'); return; }
+  if ((ED.mode || 'pair') === 'pair' ? !ED.rings.some(r => r.on && r.items.length) : !ED.rings[0].items.length) { SFX.err(); toast((ED.mode || 'pair') === 'pair' ? 'ต้องเปิดอย่างน้อย 1 วงที่มีรายการ' : 'ใส่รายชื่อในวง 1 ก่อน'); return; }
+  TALLY = {};   // บันทึกตั้งค่าใหม่ = เริ่มนับคะแนนใหม่
   S = ED; save(); ROT = [0, 0, 0]; WIN = null; renderLegend(); drawWheel(); closeAll(); SFX.win(); toast('💾 บันทึกแล้ว');
 };
 
@@ -543,7 +605,9 @@ $('bCopyHist').onclick = () => {
 
 /* ---------- UI ทั่วไป ---------- */
 function renderLegend() {
-  const a = active();
+  const a = active(), m = MODE();
+  if (m === 'slot') { $('legend').innerHTML = `<div class="chip"><i style="background:#ffd23f"></i>🎰 สล็อต 2 ใน 3<small>${esc(S.rings[0].title)} · ${S.rings[0].items.length}</small></div>`; return; }
+  if (m === 'duel') { $('legend').innerHTML = `<div class="chip"><i style="background:#ffd23f"></i>🏆 ได้ 2 ครั้งชนะ<small>${S.rings[0].items.length} ชื่อ</small></div>` + (Object.keys(TALLY).length ? scoreHTML().replace('class="score"', 'class="score" style="width:100%"') : ''); return; }
   $('legend').innerHTML = a.map((r, i) => `<div class="chip"><i style="background:${RING_COL[S.rings.indexOf(r)]}"></i>${esc(r.title)}<small>${['OUT', 'MID', 'IN'][i]} · ${r.items.length}</small></div>`).join('') || '<div class="chip">ยังไม่มีรายการ · กด ⚙️</div>';
 }
 function open(id) { $(id).classList.add('on'); }
