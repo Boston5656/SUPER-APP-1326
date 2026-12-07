@@ -1732,7 +1732,13 @@
       body.land-dash .dbp-race { flex: 0 0 auto; }
       @media (max-width: 576px) { .rc-car { width: 64px; } .rc-pod .cr { width: 70px; } .rc-tag { font-size: 0.56rem; } }
       @media (prefers-reduced-motion: reduce) { .rc-track *, .rc-track::before, .rc-track::after, .rc-pod * { animation: none !important; } }
-</style>
+      /* 🔍 ซูมในกรอบ SUPER APP: คอลัมน์ต้องหดได้ (กราฟไม่ดันจนล้นจอ) */
+      body .db-2col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      body .fs-sec .db-2col { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+      .db-panel, .fs-panel, .fs-chart { min-width: 0; }
+      .fs-chart canvas, .db-panel canvas { max-width: 100%; }
+      @media (max-width: 768px) { body .db-2col, body .fs-sec .db-2col { grid-template-columns: minmax(0, 1fr); } }
+    </style>
   </head>
   <body>
     <div id="toastRoot"></div>

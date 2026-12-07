@@ -2793,7 +2793,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.06-01';
+    const APP_VER = '2026.12.07-01';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -2830,10 +2830,11 @@
       15: "resize.html",
       16: "installment.html",
       17: "display.html",
-      18: "action.html"
+      18: "action.html",
+      20: "spin.html"
     };
 
-    const EVERYONE_APPS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19];   // แอปที่ทุกคนเห็น: Ranking, รวมภาพ, Market Share, Order
+    const EVERYONE_APPS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];   // แอปที่ทุกคนเห็น: Ranking, รวมภาพ, Market Share, Order
     const APP_DEFS = [
       { id: 1, name: "Dash สาขา", icon: `<svg viewBox="0 0 24 24"><path d="M3 3v18h18M9 15l3-3 4 4 5-5" stroke="black" stroke-width="2.5" fill="none"/></svg>` },
       { id: 2, name: "Dash พนักงาน", icon: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke="black" stroke-width="2.5" fill="none"/><path d="M4 20c0-4 4-7 8-7s8 3 8 7" stroke="black" stroke-width="2.5" fill="none"/></svg>` },
@@ -2853,7 +2854,8 @@
       { id: 16, name: "คำนวณผ่อน", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3" stroke="black" stroke-width="2.3"/><rect x="8" y="5.5" width="8" height="4" rx="1" stroke="black" stroke-width="2"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01" stroke="black" stroke-width="2.6"/></svg>` },
       { id: 17, name: "รูป Display", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" stroke="black" stroke-width="2.3"/><circle cx="12" cy="13.2" r="3.4" stroke="black" stroke-width="2.3"/></svg>` },
       { id: 19, name: "NOW", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z" stroke="black" stroke-width="2.4"/></svg>` },
-      { id: 18, name: "Action Plan", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3" stroke="black" stroke-width="2.3"/><path d="M8 8h8M8 12h5" stroke="black" stroke-width="2.3"/><path d="M8.5 16.5l2 2 4.5-4.5" stroke="black" stroke-width="2.3"/></svg>` }
+      { id: 18, name: "Action Plan", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3" stroke="black" stroke-width="2.3"/><path d="M8 8h8M8 12h5" stroke="black" stroke-width="2.3"/><path d="M8.5 16.5l2 2 4.5-4.5" stroke="black" stroke-width="2.3"/></svg>` },
+      { id: 20, name: "SPIN", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8.5" stroke="black" stroke-width="2.3"/><path d="M12 13V4.5M12 13l7.4 4.2M12 13l-7.4 4.2" stroke="black" stroke-width="2.1"/><path d="M9.5 1.5h5L12 4.5z" fill="black" stroke="black" stroke-width="1.2"/><circle cx="12" cy="13" r="2" fill="black"/></svg>` }
     ];
 
     let currentUser = null; let pieChart = null; let lastDashboardData = null;
@@ -3347,7 +3349,8 @@
       15: ['🗜️', 'ย่อรูป', 'ย่อไฟล์รูปก่อนส่ง LINE / อีเมล'],
       16: ['🧮', 'คำนวณผ่อน', 'คิดค่างวดให้ลูกค้าในไม่กี่วินาที'],
       17: ['📸', 'รูป Display', 'ถ่ายรูป Display ทำ PowerPoint ส่งบริษัท'],
-      18: ['📝', 'Action Plan', 'แผนแก้งานไม่ผ่าน + น้องโชคช่วยวิเคราะห์']
+      18: ['📝', 'Action Plan', 'แผนแก้งานไม่ผ่าน + น้องโชคช่วยวิเคราะห์'],
+      20: ['🎡', 'SPIN', 'วงล้อสุ่ม 8-bit · จับฉลาก สุ่มชื่อ สุ่มสี']
     };
 
     // 🔀 ลำดับแอปที่จัดเอง (เก็บในเครื่องนี้ แยกตามบัญชี)
@@ -4111,7 +4114,7 @@
     function frameApplyZoom(f, z) {
       const host = document.getElementById('frame-host'), W = host.clientWidth, H = host.clientHeight; z = z || frameZoomOf(f, W);
       if (Math.abs(z - 1) < 0.005) ['inset', 'left', 'top', 'minWidth', 'width', 'height', 'transform', 'transformOrigin'].forEach(k => { f.style[k] = ''; });
-      else Object.assign(f.style, { inset: 'auto', left: '0', top: '0', minWidth: '0', width: (W / z) + 'px', height: (H / z) + 'px', transform: 'scale(' + z + ')', transformOrigin: '0 0' });
+      else Object.assign(f.style, { inset: 'auto', left: '0', top: '0', width: '1px', minWidth: (W / z) + 'px', height: (H / z) + 'px', transform: 'scale(' + z + ')', transformOrigin: '0 0' });   // width 1px + min-width = iOS ไม่ขยาย iframe ตามเนื้อหา
       f._z = z; return z;
     }
     function skFitFrame() {
