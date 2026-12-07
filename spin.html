@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5fc3ff">
+<title>SPIN · วงล้อสุ่ม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Kanit:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1b1430; --ink2:#2d2250; --paper:#fff8e1; --gold:#ffd23f; --red:#ff4f5e; --blue:#3ec1ff; --green:#5ad66f;
+  --px:'Press Start 2P','Kanit',monospace; --th:'Kanit','Press Start 2P',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#5fc3ff;color:var(--ink);font-family:var(--th)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#bg{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+
+/* ---------- layout ---------- */
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+.top{width:100%;max-width:980px;display:flex;align-items:center;gap:10px}
+.logo{font-family:var(--px);font-size:clamp(22px,4.2vw,38px);color:var(--gold);letter-spacing:2px;
+  text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),3px 3px var(--ink),-3px 3px var(--ink),3px -3px var(--ink),-3px -3px var(--ink),6px 6px 0 rgba(27,20,48,.35);
+  transform:rotate(-3deg);user-select:none}
+.logo i{font-style:normal;color:#fff}
+.sub{font-family:var(--px);font-size:9px;color:#fff;background:var(--ink);padding:6px 8px;margin-left:4px;box-shadow:3px 3px 0 rgba(27,20,48,.35)}
+.tb{margin-left:auto;display:flex;gap:8px}
+.ib{width:46px;height:46px;display:grid;place-items:center;font-size:20px;background:var(--paper);border:3px solid var(--ink);box-shadow:inset -3px -3px 0 #e6d7a8,3px 3px 0 var(--ink);image-rendering:pixelated}
+.ib:active{transform:translate(2px,2px);box-shadow:inset -3px -3px 0 #e6d7a8,1px 1px 0 var(--ink)}
+.ib.off{opacity:.55}
+
+.stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.wheelbox{position:relative;width:min(92vw,calc(100dvh - 250px),640px);aspect-ratio:1}
+#wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 0 rgba(27,20,48,.35))}
+.pointer{position:absolute;left:50%;top:-4%;width:13%;transform:translateX(-50%);transform-origin:50% 25%;z-index:3;image-rendering:pixelated;transition:transform .08s}
+.pointer.flap{transform:translateX(-50%) rotate(-14deg)}
+.hub{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:4;
+  background:radial-gradient(circle at 35% 30%,#fff3a6 0 18%,var(--gold) 19% 60%,#e0a400 61%);border:4px solid var(--ink);
+  box-shadow:inset -5px -6px 0 rgba(0,0,0,.18),0 5px 0 var(--ink);font-family:var(--px);font-size:clamp(9px,2.3vmin,15px);color:var(--ink);display:grid;place-items:center}
+.hub:active{transform:translate(-50%,-46%);box-shadow:inset -5px -6px 0 rgba(0,0,0,.18),0 1px 0 var(--ink)}
+.hub.busy{animation:hubp .5s steps(2) infinite}
+@keyframes hubp{50%{filter:brightness(1.25)}}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 10px;max-width:980px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--paper);border:3px solid var(--ink);padding:6px 10px;box-shadow:3px 3px 0 var(--ink);font-weight:700;font-size:14px}
+.chip i{width:14px;height:14px;border:2px solid var(--ink);display:inline-block}
+.chip small{font-family:var(--px);font-size:9px;color:#6b5a2a}
+.btnrow{display:flex;gap:12px;align-items:center}
+.abtn{font-family:var(--px);font-size:clamp(14px,2.6vw,20px);color:#fff;background:var(--red);padding:16px 34px;border:4px solid var(--ink);
+  box-shadow:inset -5px -5px 0 #c22c3b,inset 5px 5px 0 #ff8a95,5px 5px 0 var(--ink);text-shadow:2px 2px 0 var(--ink);letter-spacing:1px}
+.abtn:active{transform:translate(3px,3px);box-shadow:inset -5px -5px 0 #c22c3b,inset 5px 5px 0 #ff8a95,2px 2px 0 var(--ink)}
+.abtn:disabled{filter:grayscale(.7);opacity:.7}
+.hint{font-family:var(--px);font-size:8px;color:#fff;text-shadow:2px 2px 0 var(--ink);margin-top:8px;opacity:.9}
+
+/* ---------- GBA dialog / panels ---------- */
+.ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(27,20,48,.55)}
+.ov.on{display:flex}
+.win{width:min(680px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;background:var(--paper);border:4px solid var(--ink);
+  box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #9fb8ff,8px 8px 0 rgba(27,20,48,.5);animation:pop .25s steps(4)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.wh{display:flex;align-items:center;gap:10px;padding:16px 18px 10px;font-family:var(--px);font-size:14px}
+.wh .x{margin-left:auto;font-size:14px;width:36px;height:36px;border:3px solid var(--ink);background:#fff;box-shadow:2px 2px 0 var(--ink)}
+.wb{padding:4px 18px 14px;overflow:auto}
+.wf{padding:12px 18px 18px;display:flex;gap:10px;flex-wrap:wrap;border-top:3px dashed #d8c98f}
+.pbtn{font-family:var(--px);font-size:11px;padding:12px 14px;border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.pbtn.y{background:var(--gold)}.pbtn.r{background:var(--red);color:#fff;text-shadow:1px 1px 0 var(--ink)}.pbtn.b{background:var(--blue)}.pbtn.g{background:var(--green)}
+.pbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pbtn:disabled{opacity:.45}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{font-weight:800;font-size:14px;padding:8px 12px;border:3px solid var(--ink);background:#fff;box-shadow:2px 2px 0 var(--ink);display:flex;align-items:center;gap:6px}
+.tab i{width:12px;height:12px;border:2px solid var(--ink)}
+.tab.on{background:var(--ink);color:#fff}
+.lbl{font-family:var(--px);font-size:9px;margin:12px 2px 6px;color:#6b5a2a;display:flex;justify-content:space-between;align-items:center}
+.inp{width:100%;font:700 17px var(--th);padding:10px 12px;border:3px solid var(--ink);background:#fff;outline:none;box-shadow:inset 3px 3px 0 #ece2bf}
+.inp:focus{background:#fffef6}
+textarea.inp{min-height:220px;resize:vertical;line-height:1.55;font-weight:600}
+.cnt{font-family:var(--px);font-size:9px}.cnt.over{color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sw{display:flex;align-items:center;gap:10px;font-weight:700;margin-top:10px;cursor:pointer;user-select:none}
+.sw b{width:46px;height:24px;border:3px solid var(--ink);background:#ccc;position:relative;flex:none}
+.sw b::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;background:var(--ink);transition:left .12s steps(3)}
+.sw.on b{background:var(--green)}.sw.on b::after{left:24px}
+.seg{display:flex;border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink);margin-top:6px}
+.seg button{flex:1;padding:9px 6px;font-weight:700;font-size:13.5px;background:#fff}
+.seg button+button{border-left:3px solid var(--ink)}
+.seg button.on{background:var(--ink);color:var(--gold)}
+.removed{font-size:13px;color:#7a6a3a;margin-top:6px;line-height:1.6}
+.removed span{display:inline-block;background:#efe4bd;border:2px solid #cdbb7d;padding:0 6px;margin:2px}
+
+/* result */
+.res{display:flex;flex-direction:column;gap:10px}
+.rr{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);padding:12px 14px;box-shadow:3px 3px 0 var(--ink);animation:pop .3s steps(4) both}
+.rr .tt{font-family:var(--px);font-size:9px;color:#7a6a3a;min-width:0}
+.rr .vv{font-size:clamp(24px,5vw,38px);font-weight:800;line-height:1.1;word-break:break-word}
+.rr .col{width:22px;align-self:stretch;border:3px solid var(--ink);flex:none}
+.rr .cut{margin-left:auto;flex:none}
+.big{font-family:var(--px);font-size:clamp(16px,3.4vw,24px);text-align:center;color:var(--red);text-shadow:2px 2px 0 var(--ink),0 0 0 #fff;margin:2px 0 8px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{color:var(--gold)}}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hist div{background:#fff;border:2px solid var(--ink);padding:8px 10px;font-weight:600;font-size:14.5px}
+.hist small{font-family:var(--px);font-size:8px;color:#7a6a3a;display:block;margin-bottom:3px}
+.empty{font-family:var(--px);font-size:10px;text-align:center;padding:30px 0;color:#7a6a3a;line-height:2}
+.shake{animation:shk .4s steps(6)}
+@keyframes shk{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%) translateY(140%);opacity:0;visibility:hidden;z-index:60;background:var(--ink);color:#fff;font-weight:700;padding:12px 18px;border:3px solid #fff;box-shadow:4px 4px 0 rgba(0,0,0,.35);transition:transform .25s steps(5)}
+.toast.on{transform:translateX(-50%);opacity:1;visibility:visible}
+@media (max-width:560px){.sub{display:none}.ib{width:42px;height:42px;font-size:18px}.abtn{padding:14px 26px}}
+@media (prefers-reduced-motion:reduce){.big{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="app" id="app">
+  <div class="top">
+    <div class="logo">SP<i>I</i>N!</div>
+    <div class="sub">FESTIVAL ROULETTE</div>
+    <div class="tb">
+      <button class="ib" id="bSnd" title="เสียง">🔊</button>
+      <button class="ib" id="bHist" title="ประวัติ">📜</button>
+      <button class="ib" id="bSet" title="ตั้งค่า">⚙️</button>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="wheelbox" id="wbox">
+      <svg class="pointer" id="ptr" viewBox="0 0 13 16" shape-rendering="crispEdges">
+        <path d="M1 0h11v1h1v6h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-6h1z" fill="#1b1430"/>
+        <path d="M2 1h9v5h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1z" fill="#ff4f5e"/>
+        <path d="M2 1h9v1h-9zM2 2h2v2h-2z" fill="#ff9aa3"/>
+        <path d="M5 3h3v2h-3z" fill="#ffd23f"/>
+      </svg>
+      <canvas id="wheel"></canvas>
+      <button class="hub" id="hub">SPIN</button>
+    </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="btnrow"><button class="abtn" id="go">▶ หมุน!</button></div>
+  <div class="hint">SPACE / ENTER = หมุน · S = ตั้งค่า</div>
+</div>
+<canvas id="fx"></canvas>
+
+<!-- settings -->
+<div class="ov" id="ovSet"><div class="win">
+  <div class="wh">⚙️ ตั้งค่าวงล้อ<button class="x" data-close>✕</button></div>
+  <div class="wb">
+    <div class="tabs" id="setTabs"></div>
+    <div id="setBody"></div>
+    <div class="lbl" style="margin-top:18px">หลังสุ่มได้แล้ว</div>
+    <div class="seg" id="segAfter">
+      <button data-v="ask">ถามทุกครั้ง</button><button data-v="cut">ตัดออกเลย</button><button data-v="keep">เก็บไว้ที่เดิม</button>
+    </div>
+  </div>
+  <div class="wf"><button class="pbtn" data-close>ปิด</button><button class="pbtn y" id="bSave" style="margin-left:auto">💾 บันทึก</button></div>
+</div></div>
+
+<!-- result -->
+<div class="ov" id="ovRes"><div class="win">
+  <div class="wh">🎉 ผลการสุ่ม<button class="x" data-close>✕</button></div>
+  <div class="wb"><div class="big">★ WINNER! ★</div><div class="res" id="resList"></div></div>
+  <div class="wf" id="resFoot"></div>
+</div></div>
+
+<!-- history -->
+<div class="ov" id="ovHist"><div class="win">
+  <div class="wh">📜 ประวัติการสุ่ม<button class="x" data-close>✕</button></div>
+  <div class="wb"><div class="hist" id="histList"></div></div>
+  <div class="wf"><button class="pbtn r" id="bClrHist">ล้างประวัติ</button><button class="pbtn" id="bCopyHist">📋 คัดลอก</button><button class="pbtn y" data-close style="margin-left:auto">ปิด</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   SPIN · วงล้อสุ่ม 8-bit · สูงสุด 3 วง (นอก → ใน) · วงละ 100 รายการ
+   สุ่มจริงด้วย crypto.getRandomValues (ไม่ใช่ Math.random)
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const MAX_ITEMS = 100, MAX_RINGS = 3, LS = 'spin8_v1';
+const RING_COL = ['#ff4f5e', '#3ec1ff', '#5ad66f'];
+const PAL = [
+  ['#ff5d6c', '#ffb347', '#ffe156', '#7be07f', '#4fd0ff', '#6f8bff', '#c77dff', '#ff7ab8'],
+  ['#3ec1ff', '#9be7ff', '#5a7cff', '#b5f3ff', '#2fa3e6', '#86d3ff', '#7d9bff', '#d0f4ff'],
+  ['#5ad66f', '#c6f68d', '#2fb37a', '#e9ff9a', '#8be3a6', '#ffe156', '#4cc38a', '#b9ef7a']
+];
+const DEF = {
+  after: 'ask',
+  rings: [
+    { title: 'ชื่อ', on: true, items: ['บอสตัน', 'เพชร', 'ภู', 'กอล์ฟ', 'ปาน', 'จอย', 'อ๊อฟ', 'ไม้'], removed: [] },
+    { title: 'สีของขวัญ', on: true, items: ['แดง', 'ทอง', 'เขียว', 'ขาว', 'ฟ้า', 'ชมพู'], removed: [] },
+    { title: 'หัวข้อ 3', on: false, items: ['ตัวเลือก A', 'ตัวเลือก B', 'ตัวเลือก C'], removed: [] }
+  ]
+};
+let S = load(), HIST = loadHist(), sound = localStorage.getItem(LS + '_snd') !== '0';
+function load() { try { const v = JSON.parse(localStorage.getItem(LS)); if (v && Array.isArray(v.rings)) { while (v.rings.length < MAX_RINGS) v.rings.push(JSON.parse(JSON.stringify(DEF.rings[v.rings.length]))); return v; } } catch (e) {} return JSON.parse(JSON.stringify(DEF)); }
+function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+function loadHist() { try { return JSON.parse(localStorage.getItem(LS + '_h') || '[]'); } catch (e) { return []; } }
+function saveHist() { try { localStorage.setItem(LS + '_h', JSON.stringify(HIST.slice(0, 200))); } catch (e) {} }
+const active = () => S.rings.filter(r => r.on && r.items.length);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- สุ่มจริง: crypto + rejection sampling (ทุกช่องโอกาสเท่ากันเป๊ะ) ---------- */
+function rnd(n) {
+  if (n <= 1) return 0;
+  const a = new Uint32Array(1), lim = Math.floor(0x100000000 / n) * n;
+  do { crypto.getRandomValues(a); } while (a[0] >= lim);
+  return a[0] % n;
+}
+const rndf = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 0x100000000; };
+
+/* =========================================================
+   🔊 เสียง 8-bit (Web Audio · square / triangle / noise)
+   ========================================================= */
+let AC = null, master = null, noiseBuf = null;
+function ac() {
+  if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .22; master.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(f, t0, dur, type = 'square', vol = .5, slide = 0) {
+  if (!sound) return; const a = ac(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+}
+function noise(t0, dur, vol = .4, hp = 1000) {
+  if (!sound) return; const a = ac(), s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(), t = a.currentTime + t0;
+  s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur);
+}
+const SFX = {
+  ui() { tone(880, 0, .05, 'square', .25); },
+  tick(p = 0) { tone(1250 + p * 180, 0, .028, 'square', .22); },
+  start() { [262, 330, 392, 523, 659].forEach((f, i) => tone(f, i * .055, .07, 'square', .3)); noise(0, .25, .15, 3000); },
+  stop(i) { tone(196 - i * 30, 0, .12, 'square', .45, -80); noise(0, .1, .3, 600); },
+  win() {
+    const m = [[523, 0], [659, .09], [784, .18], [1047, .27], [784, .4], [1047, .49], [1319, .62]];
+    m.forEach(([f, t]) => { tone(f, t, .11, 'square', .32); tone(f / 2, t, .11, 'triangle', .35); });
+    tone(1568, .78, .5, 'square', .28); tone(784, .78, .5, 'triangle', .4);
+    [0, .1, .2, .3].forEach(t => noise(.78 + t, .08, .12, 5000));
+  },
+  cut() { tone(700, 0, .06, 'square', .3, -500); noise(0, .08, .2, 2000); },
+  err() { tone(180, 0, .15, 'square', .35); tone(140, .12, .2, 'square', .35); }
+};
+
+/* =========================================================
+   🌤️ ฉากหลังพิกเซล: ท้องฟ้า เมฆ พระอาทิตย์ เนินเขา ธงงานเทศกาล เต็นท์ หญ้า
+   วาดบนแคนวาสความละเอียดต่ำ แล้วขยายแบบ pixelated
+   ========================================================= */
+const bg = $('bg'), bx = bg.getContext('2d');
+let BW = 320, BH = 200, clouds = [], t0 = performance.now();
+function bgSize() {
+  const r = innerWidth / innerHeight; BH = 200; BW = Math.max(160, Math.round(BH * r));
+  bg.width = BW; bg.height = BH; bx.imageSmoothingEnabled = false;
+  if (!clouds.length) for (let i = 0; i < 7; i++) clouds.push({ x: rndf() * BW, y: 8 + rndf() * 55, s: .6 + rndf() * .9, v: .02 + rndf() * .05 });
+}
+function px(x, y, w, h, c) { bx.fillStyle = c; bx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+function cloud(x, y, s) {
+  const W = '#ffffff', S = '#d6ecff';
+  const blobs = [[0, 6, 30, 8], [5, 2, 12, 8], [14, 0, 12, 10], [22, 3, 10, 7], [3, 10, 26, 3]];
+  blobs.forEach(([a, b, w, h]) => px(x + a * s, y + b * s, w * s, h * s, W));
+  px(x + 2 * s, y + 12 * s, 26 * s, 2 * s, S);
+}
+function bgDraw(now) {
+  const t = (now - t0) / 1000;
+  // sky bands (dither-like steps)
+  const sky = ['#4cb6ff', '#5fc3ff', '#74ccff', '#8ad6ff', '#a2e0ff', '#bfeaff'];
+  const gy = Math.round(BH * .62);
+  sky.forEach((c, i) => px(0, i * gy / sky.length, BW, gy / sky.length + 1, c));
+  // sun
+  const sx = BW * .82, sy = 30; px(sx - 9, sy - 13, 18, 26, '#fff3a0'); px(sx - 13, sy - 9, 26, 18, '#fff3a0'); px(sx - 8, sy - 10, 16, 20, '#ffe14d'); px(sx - 10, sy - 8, 20, 16, '#ffe14d');
+  // clouds
+  clouds.forEach(c => { c.x += c.v; if (c.x > BW + 10) c.x = -40 * c.s; cloud(c.x, c.y, c.s); });
+  // hills
+  for (let x = 0; x < BW; x += 2) {
+    const h1 = gy - 18 - Math.round(10 * Math.sin(x / 23) + 6 * Math.sin(x / 9.7));
+    px(x, h1, 2, gy - h1, '#7fcf8a');
+    const h2 = gy - 8 - Math.round(6 * Math.sin(x / 15 + 2) + 3 * Math.sin(x / 6));
+    px(x, h2, 2, gy - h2, '#5bb86c');
+  }
+  // tents
+  const tents = [[.12, '#ff5d6c'], [.3, '#ffb347'], [.68, '#6f8bff'], [.9, '#c77dff']];
+  tents.forEach(([fx, c], i) => {
+    const x = Math.round(BW * fx), y = gy - 2, w = 26;
+    for (let k = 0; k < 14; k++) { px(x - k, y - 14 + k, k * 2 + 1, 1, k % 4 < 2 ? c : '#fff'); }
+    px(x - 13, y, 27, 1, '#3a2b55'); px(x - 2, y - 7, 5, 7, '#3a2b55'); px(x, y - 20, 1, 6, '#3a2b55');
+    px(x + 1, y - 20 + (Math.floor(t * 3 + i) % 2), 4, 2, '#ffe156');
+  });
+  // ground + grass
+  px(0, gy, BW, BH - gy, '#4fbf55');
+  for (let y = gy; y < BH; y += 4) for (let x = (y / 4 % 2) * 4; x < BW; x += 8) px(x, y, 4, 4, '#47b04d');
+  for (let x = 0; x < BW; x += 3) { const h = 2 + ((x * 7) % 5 === 0 ? 2 : 0); px(x, gy - h + 1, 1, h, '#2e9b3c'); }
+  px(0, gy, BW, 1, '#89e07f');
+  // fence
+  for (let x = 2; x < BW; x += 10) { px(x, gy + 6, 2, 9, '#c58a4a'); px(x, gy + 6, 2, 1, '#e3b077'); }
+  px(0, gy + 8, BW, 2, '#a86f37'); px(0, gy + 12, BW, 2, '#a86f37');
+  // flowers
+  for (let i = 0; i < BW / 14; i++) { const x = (i * 37) % BW, y = gy + 20 + (i * 13) % (BH - gy - 24); px(x, y, 2, 2, ['#ff7ab8', '#ffe156', '#fff', '#ff5d6c'][i % 4]); px(x + .5, y + 2, 1, 2, '#2e9b3c'); }
+  // bunting (ธงราว) ทั้ง 2 เส้น พลิ้วเบาๆ
+  const cols = ['#ff5d6c', '#ffe156', '#4fd0ff', '#7be07f', '#c77dff', '#ffb347'];
+  [[0, 6, 22], [BW * .45, 10, 18]].forEach(([ox, oy, sag], li) => {
+    const len = BW * .7;
+    for (let x = 0; x <= len; x += 1) { const y = oy + Math.round(sag * Math.sin(Math.PI * x / len)); px(ox + x - (li ? 0 : 20), y, 1, 1, '#3a2b55'); }
+    for (let k = 0; k * 11 < len; k++) {
+      const x = k * 11 + 3, y = oy + Math.round(sag * Math.sin(Math.PI * x / len)) + 1, w = Math.round(Math.sin(t * 3 + k) * .8);
+      for (let r = 0; r < 7; r++) px(ox + x - (li ? 0 : 20) + Math.floor(r / 2) + w * (r > 3 ? 1 : 0), y + r, 7 - Math.floor(r / 1.1), 1, cols[(k + li) % cols.length]);
+    }
+  });
+}
+let bgLast = 0;
+function bgLoop(now) { if (now - bgLast > 66) { bgLast = now; bgDraw(now); } requestAnimationFrame(bgLoop); }
+
+/* =========================================================
+   🎡 วงล้อ (แคนวาส) · วงนอก → วงใน
+   ========================================================= */
+const wc = $('wheel'), wx = wc.getContext('2d');
+let DPR = 1, SZ = 600, ROT = [0, 0, 0], WIN = null, spinning = false, lightsT = 0, flash = 0;
+function wSize() {
+  const b = $('wbox').getBoundingClientRect(); DPR = Math.min(2.5, window.devicePixelRatio || 1);
+  SZ = Math.round(b.width); wc.width = SZ * DPR; wc.height = SZ * DPR; drawWheel();
+}
+function geom() {
+  // รัศมีของแต่ละวงที่เปิดใช้ (วงแรก = นอกสุด)
+  const R = SZ / 2 * .9, hubR = SZ * .105 + 6, rings = active(), n = rings.length || 1;
+  const band = (R - hubR) / n;
+  return { R, hubR, rings, band, outer: i => R - i * band, inner: i => R - (i + 1) * band };
+}
+function fitText(t, max, font) { wx.font = font; if (wx.measureText(t).width <= max) return t; let s = t; while (s.length > 1 && wx.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; }
+function drawWheel() {
+  const g = geom(), c = SZ / 2;
+  wx.setTransform(DPR, 0, 0, DPR, 0, 0); wx.clearRect(0, 0, SZ, SZ);
+  // ขอบนอก + ไฟวิ่ง
+  wx.beginPath(); wx.arc(c, c, g.R + SZ * .045, 0, Math.PI * 2); wx.fillStyle = '#1b1430'; wx.fill();
+  wx.beginPath(); wx.arc(c, c, g.R + SZ * .032, 0, Math.PI * 2); wx.fillStyle = '#ffd23f'; wx.fill();
+  wx.beginPath(); wx.arc(c, c, g.R + SZ * .012, 0, Math.PI * 2); wx.fillStyle = '#1b1430'; wx.fill();
+  const NB = 28, br = SZ * .011;
+  for (let i = 0; i < NB; i++) {
+    const a = i / NB * Math.PI * 2, x = c + Math.cos(a) * (g.R + SZ * .032), y = c + Math.sin(a) * (g.R + SZ * .032);
+    const on = spinning ? (i + Math.floor(lightsT * 14)) % 3 === 0 : WIN ? (i + Math.floor(lightsT * 4)) % 2 === 0 : i % 2 === Math.floor(lightsT * 1.5) % 2;
+    wx.fillStyle = '#1b1430'; wx.fillRect(x - br - 2, y - br - 2, br * 2 + 4, br * 2 + 4);
+    wx.fillStyle = on ? '#fff7b0' : '#c98a1c'; wx.fillRect(x - br, y - br, br * 2, br * 2);
+  }
+  if (!g.rings.length) {
+    wx.beginPath(); wx.arc(c, c, g.R, 0, Math.PI * 2); wx.fillStyle = '#fff8e1'; wx.fill();
+    wx.fillStyle = '#1b1430'; wx.font = `800 ${SZ * .045}px Kanit, sans-serif`; wx.textAlign = 'center'; wx.fillText('กด ⚙️ ใส่รายการก่อน', c, c - SZ * .16); return;
+  }
+  g.rings.forEach((ring, ri) => {
+    const ro = g.outer(ri), rin = g.inner(ri), n = ring.items.length, seg = Math.PI * 2 / n, rot = ROT[ri], idx = S.rings.indexOf(ring), pal = PAL[idx % PAL.length];
+    for (let k = 0; k < n; k++) {
+      const a0 = rot + k * seg - Math.PI / 2, a1 = a0 + seg;
+      wx.beginPath(); wx.arc(c, c, ro, a0, a1); wx.arc(c, c, rin, a1, a0, true); wx.closePath();
+      let col = pal[k % pal.length]; if (n > 1 && k === n - 1 && (k % pal.length) === 0) col = pal[3];
+      wx.fillStyle = col; wx.fill();
+      // แสงเงาแบบพิกเซล (แถบสว่างด้านนอก)
+      wx.save(); wx.clip(); wx.fillStyle = 'rgba(255,255,255,.22)'; wx.beginPath(); wx.arc(c, c, ro, a0, a1); wx.arc(c, c, ro - (ro - rin) * .12, a1, a0, true); wx.fill(); wx.restore();
+      const w = WIN && WIN[ri] === k;
+      if (w) { wx.fillStyle = (Math.floor(lightsT * 6) % 2) ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.25)'; wx.beginPath(); wx.arc(c, c, ro, a0, a1); wx.arc(c, c, rin, a1, a0, true); wx.fill(); }
+      wx.strokeStyle = '#1b1430'; wx.lineWidth = n > 60 ? 1.5 : 3; wx.beginPath(); wx.arc(c, c, ro, a0, a1); wx.arc(c, c, rin, a1, a0, true); wx.closePath(); wx.stroke();
+      // ข้อความตามแนวรัศมี
+      const mid = a0 + seg / 2, thick = ro - rin, arcLen = seg * (rin + thick * .55);
+      let fs = Math.min(thick * .26, arcLen * .62, SZ * .05); fs = Math.max(fs, 7);
+      const font = `800 ${fs}px Kanit, sans-serif`, txt = fitText(ring.items[k], thick * .84, font);
+      wx.save(); wx.translate(c, c); wx.rotate(mid); wx.textAlign = 'right'; wx.textBaseline = 'middle'; wx.font = font;
+      wx.lineWidth = Math.max(2, fs * .22); wx.strokeStyle = '#1b1430'; wx.lineJoin = 'round'; wx.strokeText(txt, ro - thick * .08, 0);
+      wx.fillStyle = w ? '#fff36b' : '#fff'; wx.fillText(txt, ro - thick * .08, 0); wx.restore();
+    }
+    // เส้นแบ่งวง
+    wx.beginPath(); wx.arc(c, c, rin, 0, Math.PI * 2); wx.lineWidth = 5; wx.strokeStyle = '#1b1430'; wx.stroke();
+    wx.beginPath(); wx.arc(c, c, ro, 0, Math.PI * 2); wx.lineWidth = 5; wx.stroke();
+  });
+  // แท่นกลาง
+  wx.beginPath(); wx.arc(c, c, g.hubR, 0, Math.PI * 2); wx.fillStyle = '#1b1430'; wx.fill();
+  // แสงแฟลชตอนได้ผล
+  if (flash > 0) { wx.fillStyle = `rgba(255,255,255,${flash})`; wx.beginPath(); wx.arc(c, c, g.R, 0, Math.PI * 2); wx.fill(); }
+}
+function idxAt(ri) { // ช่องที่ชี้อยู่ด้านบน
+  const g = geom(), ring = g.rings[ri]; if (!ring) return -1; const n = ring.items.length, seg = Math.PI * 2 / n;
+  let a = ((-ROT[ri]) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2); return Math.floor(a / seg) % n;
+}
+
+/* ---------- หมุน ---------- */
+const easeOut = t => 1 - Math.pow(1 - t, 4);
+let lastTick = [], lastTickT = 0;
+function spin() {
+  if (spinning) return;
+  const g = geom();
+  if (!g.rings.length) { SFX.err(); toast('ยังไม่มีรายการ — กด ⚙️ ตั้งค่า'); openSet(); return; }
+  ac(); closeAll(); spinning = true; WIN = null; $('go').disabled = true; $('hub').classList.add('busy');
+  SFX.start();
+  const picks = g.rings.map(r => rnd(r.items.length));   // ← ผลสุ่มจริง ตัดสินตรงนี้
+  const plan = g.rings.map((r, ri) => {
+    const n = r.items.length, seg = Math.PI * 2 / n, dir = ri % 2 ? -1 : 1;
+    const off = (rndf() - .5) * seg * .7;                      // หยุดตรงไหนในช่องก็ได้ (ไม่ชิดเส้น)
+    let target = -(picks[ri] * seg + seg / 2 + off);           // มุมที่ทำให้ช่องที่สุ่มได้อยู่ใต้ลูกศร
+    const from = ROT[ri], turns = 5 + ri * 1.5 + rnd(3);
+    if (dir > 0) { while (target < from + turns * Math.PI * 2) target += Math.PI * 2; }
+    else { while (target > from - turns * Math.PI * 2) target -= Math.PI * 2; }
+    return { from, to: target, dur: 4200 + ri * 1100 + rnd(600), done: false };
+  });
+  lastTick = g.rings.map((_, i) => idxAt(i));
+  const t0 = performance.now();
+  (function frame(now) {
+    let all = true;
+    plan.forEach((p, ri) => {
+      const t = Math.min(1, (now - t0) / p.dur); ROT[ri] = p.from + (p.to - p.from) * easeOut(t);
+      if (t < 1) all = false; else if (!p.done) { p.done = true; SFX.stop(ri); shake(); }
+      const k = idxAt(ri); if (k !== lastTick[ri]) { lastTick[ri] = k; if (now - lastTickT > 32) { lastTickT = now; SFX.tick(ri); flap(); } }
+    });
+    lightsT = now / 1000; drawWheel();
+    if (!all) requestAnimationFrame(frame); else finish(picks, g.rings);
+  })(t0);
+}
+function finish(picks, rings) {
+  spinning = false; WIN = picks; $('go').disabled = false; $('hub').classList.remove('busy');
+  SFX.win(); confetti(); flash = .85;
+  (function fl() { flash = Math.max(0, flash - .06); drawWheel(); if (flash > 0) requestAnimationFrame(fl); })();
+  const res = rings.map((r, i) => ({ ring: S.rings.indexOf(r), title: r.title, value: r.items[picks[i]] }));
+  HIST.unshift({ t: Date.now(), r: res.map(x => [x.title, x.value]) }); saveHist();
+  setTimeout(() => showResult(res), 650);
+}
+let ptrT = 0;
+function flap() { const p = $('ptr'); p.classList.add('flap'); clearTimeout(ptrT); ptrT = setTimeout(() => p.classList.remove('flap'), 60); }
+function shake() { const b = $('wbox'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+// ไฟกระพริบตอนว่าง
+(function idle(now) { if (!spinning) { lightsT = now / 1000; if (Math.floor(now / 250) !== idle.k) { idle.k = Math.floor(now / 250); drawWheel(); } } requestAnimationFrame(idle); })(0);
+
+/* ---------- ผลลัพธ์: ตัดออก / เก็บไว้ ---------- */
+let LAST = null;
+function showResult(res) {
+  LAST = res.map(x => Object.assign({ cut: true }, x));
+  if (S.after === 'cut') { applyCut(); }
+  else if (S.after === 'keep') { LAST.forEach(x => x.cut = false); }
+  renderResult(); open('ovRes');
+}
+function renderResult() {
+  const fixed = S.after !== 'ask';
+  $('resList').innerHTML = LAST.map((x, i) => `<div class="rr" style="animation-delay:${i * .12}s">
+    <span class="col" style="background:${RING_COL[x.ring]}"></span>
+    <div style="min-width:0"><div class="tt">${esc(x.title)}</div><div class="vv">${esc(x.value)}</div></div>
+    ${fixed ? `<span class="tt cut">${x.done ? '✂️ ตัดออกแล้ว' : '📌 เก็บไว้'}</span>` : `<button class="pbtn cut ${x.cut ? 'r' : ''}" data-cut="${i}">${x.cut ? '✂️ ตัดออก' : '📌 เก็บไว้'}</button>`}
+  </div>`).join('');
+  $('resFoot').innerHTML = fixed
+    ? `<button class="pbtn y" id="rAgain" style="margin-left:auto">▶ หมุนต่อ</button>`
+    : `<button class="pbtn" id="rKeep">📌 เก็บไว้ทั้งหมด</button><button class="pbtn r" id="rCut" style="margin-left:auto">✂️ ยืนยัน</button>`;
+  if (fixed) $('rAgain').onclick = () => { closeAll(); setTimeout(spin, 150); };
+  else {
+    $('rKeep').onclick = () => { SFX.ui(); LAST.forEach(x => x.cut = false); closeAll(); };
+    $('rCut').onclick = () => { applyCut(); closeAll(); };
+  }
+}
+$('resList').addEventListener('click', e => { const b = e.target.closest('[data-cut]'); if (!b) return; SFX.ui(); const x = LAST[+b.dataset.cut]; x.cut = !x.cut; renderResult(); });
+function applyCut() {
+  let n = 0;
+  LAST.forEach(x => {
+    if (!x.cut || x.done) return; const r = S.rings[x.ring], k = r.items.indexOf(x.value);
+    if (k >= 0) { r.items.splice(k, 1); r.removed.push(x.value); x.done = true; n++; }
+  });
+  if (n) { SFX.cut(); WIN = null; save(); renderLegend(); drawWheel(); toast(`✂️ ตัดออก ${n} รายการ`); }
+}
+
+/* ---------- เอฟเฟกต์พลุกระดาษพิกเซล ---------- */
+const fx = $('fx'), fc = fx.getContext('2d'); let parts = [];
+function fxSize() { fx.width = innerWidth; fx.height = innerHeight; }
+function confetti() {
+  const b = $('wbox').getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+  const cols = ['#ff5d6c', '#ffe156', '#4fd0ff', '#7be07f', '#c77dff', '#fff', '#ffb347'];
+  for (let i = 0; i < 160; i++) {
+    const a = rndf() * Math.PI * 2, v = 4 + rndf() * 9;
+    parts.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, s: 4 + Math.floor(rndf() * 3) * 3, c: cols[i % cols.length], life: 90 + rndf() * 60, r: rndf() > .5 });
+  }
+  if (!confetti.run) { confetti.run = 1; requestAnimationFrame(fxLoop); }
+}
+function fxLoop() {
+  fc.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.life > 0);
+  parts.forEach(p => { p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.life--;
+    fc.fillStyle = p.c; const s = p.r && (p.life % 10 < 5) ? p.s / 2 : p.s; fc.fillRect(Math.round(p.x / 3) * 3, Math.round(p.y / 3) * 3, s, p.s); });
+  if (parts.length) requestAnimationFrame(fxLoop); else { confetti.run = 0; fc.clearRect(0, 0, fx.width, fx.height); }
+}
+
+/* =========================================================
+   ⚙️ ตั้งค่า: หัวข้อ + รายการ (พิมพ์ แล้ว Enter = บรรทัดใหม่ = รายการใหม่)
+   ========================================================= */
+let ED = null, edTab = 0;
+function openSet() { ED = JSON.parse(JSON.stringify(S)); edTab = 0; renderSet(); open('ovSet'); }
+function linesOf(v) { return v.split('\n').map(s => s.trim()).filter(Boolean); }
+function renderSet() {
+  const names = ['วงนอก', 'วงกลาง', 'วงใน'];
+  $('setTabs').innerHTML = ED.rings.map((r, i) => `<button class="tab ${i === edTab ? 'on' : ''}" data-tab="${i}"><i style="background:${RING_COL[i]}"></i>วง ${i + 1}${r.on ? '' : ' (ปิด)'}</button>`).join('');
+  const r = ED.rings[edTab], n = r.items.length;
+  $('setBody').innerHTML = `
+    <div class="sw ${r.on ? 'on' : ''}" id="swOn"><b></b>ใช้วงนี้ ${edTab === 0 ? '(วงหลัก · อยู่นอกสุด)' : '(วงที่เปิดอยู่จะเรียงจากนอกเข้าใน)'}</div>
+    <div class="lbl">หัวข้อ</div>
+    <input class="inp" id="eTitle" maxlength="30" value="${esc(r.title)}" placeholder="เช่น ชื่อ / สีของขวัญ / ใครรับสาย">
+    <div class="lbl"><span>รายการ (1 บรรทัด = 1 รายการ · พิมพ์แล้วกด Enter)</span><span class="cnt ${n > MAX_ITEMS ? 'over' : ''}" id="eCnt">${n}/${MAX_ITEMS}</span></div>
+    <textarea class="inp" id="eItems" placeholder="พิมพ์รายการแรก แล้วกด Enter&#10;พิมพ์รายการต่อไป…">${esc(r.items.join('\n'))}</textarea>
+    <div class="row">
+      <button class="pbtn b" id="eShuf">🔀 สลับลำดับ</button>
+      <button class="pbtn" id="eSort">🔤 เรียง ก-ฮ</button>
+      <button class="pbtn" id="eDup">🧹 ลบชื่อซ้ำ</button>
+      <button class="pbtn r" id="eClr">🗑️ ล้าง</button>
+    </div>
+    ${r.removed.length ? `<div class="lbl">ที่ตัดออกไปแล้ว (${r.removed.length})</div><div class="removed">${r.removed.map(x => `<span>${esc(x)}</span>`).join('')}</div>
+      <div class="row"><button class="pbtn g" id="eBack">↩ คืนทั้งหมดเข้าวงล้อ</button><button class="pbtn" id="eForget">ล้างรายการที่ตัด</button></div>` : ''}`;
+  $$('#segAfter button').forEach(b => b.classList.toggle('on', b.dataset.v === ED.after));
+  const ta = $('eItems');
+  ta.oninput = () => { r.items = linesOf(ta.value); const c = $('eCnt'); c.textContent = r.items.length + '/' + MAX_ITEMS; c.classList.toggle('over', r.items.length > MAX_ITEMS); };
+  ta.onkeydown = e => { if (e.key === 'Enter' && linesOf(ta.value).length >= MAX_ITEMS && ta.selectionStart === ta.value.length) { e.preventDefault(); SFX.err(); toast('ครบ ' + MAX_ITEMS + ' รายการแล้ว'); } };
+  $('eTitle').oninput = e => { r.title = e.target.value.trim() || ('หัวข้อ ' + (edTab + 1)); };
+  $('swOn').onclick = () => { SFX.ui(); r.on = !r.on; renderSet(); };
+  const setItems = a => { r.items = a; renderSet(); SFX.ui(); };
+  $('eShuf').onclick = () => { const a = r.items.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } setItems(a); };
+  $('eSort').onclick = () => setItems(r.items.slice().sort((a, b) => a.localeCompare(b, 'th')));
+  $('eDup').onclick = () => { const before = r.items.length, a = [...new Set(r.items)]; setItems(a); toast(before - a.length ? `ลบซ้ำ ${before - a.length} รายการ` : 'ไม่มีชื่อซ้ำ'); };
+  $('eClr').onclick = () => { if (!r.items.length) return; if (!confirmTwice('eClr')) return; setItems([]); };
+  if ($('eBack')) $('eBack').onclick = () => { r.items = r.items.concat(r.removed).slice(0, MAX_ITEMS); r.removed = []; renderSet(); SFX.ui(); };
+  if ($('eForget')) $('eForget').onclick = () => { r.removed = []; renderSet(); SFX.ui(); };
+}
+const $$ = s => [...document.querySelectorAll(s)];
+let ctT = {};
+function confirmTwice(id) { if (ctT[id] && Date.now() - ctT[id] < 2500) { ctT[id] = 0; return true; } ctT[id] = Date.now(); toast('กดอีกครั้งเพื่อยืนยัน'); return false; }
+$('setTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; SFX.ui(); edTab = +b.dataset.tab; renderSet(); };
+$('segAfter').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; SFX.ui(); ED.after = b.dataset.v; renderSet(); };
+$('bSave').onclick = () => {
+  const over = ED.rings.findIndex(r => r.items.length > MAX_ITEMS);
+  if (over >= 0) { SFX.err(); edTab = over; renderSet(); toast(`วง ${over + 1} เกิน ${MAX_ITEMS} รายการ`); return; }
+  if (!ED.rings.some(r => r.on && r.items.length)) { SFX.err(); toast('ต้องเปิดอย่างน้อย 1 วงที่มีรายการ'); return; }
+  S = ED; save(); ROT = [0, 0, 0]; WIN = null; renderLegend(); drawWheel(); closeAll(); SFX.win(); toast('💾 บันทึกแล้ว');
+};
+
+/* ---------- ประวัติ ---------- */
+function renderHist() {
+  $('histList').innerHTML = HIST.length ? HIST.slice(0, 100).map(h => `<div><small>${new Date(h.t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</small>${h.r.map(([t, v]) => `${esc(t)}: <b>${esc(v)}</b>`).join(' · ')}</div>`).join('')
+    : '<div class="empty">ยังไม่มีประวัติ<br>กด ▶ หมุน! เลย</div>';
+}
+$('bClrHist').onclick = () => { if (!HIST.length || !confirmTwice('hist')) return; HIST = []; saveHist(); renderHist(); SFX.cut(); };
+$('bCopyHist').onclick = () => {
+  const txt = HIST.slice().reverse().map((h, i) => `${i + 1}. ${h.r.map(([t, v]) => t + ': ' + v).join(' | ')}`).join('\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('📋 คัดลอกแล้ว'), () => toast('คัดลอกไม่ได้'));
+};
+
+/* ---------- UI ทั่วไป ---------- */
+function renderLegend() {
+  const a = active();
+  $('legend').innerHTML = a.map((r, i) => `<div class="chip"><i style="background:${RING_COL[S.rings.indexOf(r)]}"></i>${esc(r.title)}<small>${['OUT', 'MID', 'IN'][i]} · ${r.items.length}</small></div>`).join('') || '<div class="chip">ยังไม่มีรายการ · กด ⚙️</div>';
+}
+function open(id) { $(id).classList.add('on'); }
+function closeAll() { $$('.ov').forEach(o => o.classList.remove('on')); }
+$$('[data-close]').forEach(b => b.addEventListener('click', () => { SFX.ui(); closeAll(); }));
+$$('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'ovRes') closeAll(); }));
+let tT = 0; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 1900); }
+$('go').onclick = spin; $('hub').onclick = spin;
+$('bSet').onclick = () => { SFX.ui(); openSet(); };
+$('bHist').onclick = () => { SFX.ui(); renderHist(); open('ovHist'); };
+function sndIcon() { $('bSnd').textContent = sound ? '🔊' : '🔇'; $('bSnd').classList.toggle('off', !sound); }
+$('bSnd').onclick = () => { sound = !sound; localStorage.setItem(LS + '_snd', sound ? '1' : '0'); sndIcon(); if (sound) SFX.ui(); };
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if (e.key === 'Escape') { closeAll(); return; }
+  if (typing) return;
+  if ((e.key === ' ' || e.key === 'Enter') && !$('ovSet').classList.contains('on') && !$('ovHist').classList.contains('on')) { e.preventDefault(); if ($('ovRes').classList.contains('on')) { closeAll(); return; } spin(); }
+  if (e.key === 's' || e.key === 'S') { if (!spinning) { SFX.ui(); openSet(); } }
+});
+function resize() { bgSize(); fxSize(); wSize(); }
+addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 80); });
+document.fonts && document.fonts.ready.then(drawWheel);
+resize(); sndIcon(); renderLegend(); requestAnimationFrame(bgLoop);
+</script>
+</body>
+</html>
