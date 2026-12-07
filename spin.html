@@ -13,13 +13,13 @@
   --px:'Press Start 2P','Kanit',monospace; --th:'Kanit','Press Start 2P',sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;overflow-x:hidden;background:#5fc3ff;color:var(--ink);font-family:var(--th)}
+html,body{margin:0;overflow:hidden;background:#5fc3ff;color:var(--ink);font-family:var(--th)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #bg{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 
 /* ---------- layout ---------- */
-.app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+.app{position:relative;z-index:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
 .top{width:100%;max-width:980px;display:flex;align-items:center;gap:10px}
 .logo{font-family:var(--px);font-size:clamp(22px,4.2vw,38px);color:var(--gold);letter-spacing:2px;
   text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),3px 3px var(--ink),-3px 3px var(--ink),3px -3px var(--ink),-3px -3px var(--ink),6px 6px 0 rgba(27,20,48,.35);
@@ -52,6 +52,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   box-shadow:inset -5px -5px 0 #c22c3b,inset 5px 5px 0 #ff8a95,5px 5px 0 var(--ink);text-shadow:2px 2px 0 var(--ink);letter-spacing:1px}
 .abtn:active{transform:translate(3px,3px);box-shadow:inset -5px -5px 0 #c22c3b,inset 5px 5px 0 #ff8a95,2px 2px 0 var(--ink)}
 .abtn:disabled{filter:grayscale(.7);opacity:.7}
+.inframe .app{padding-top:10px;padding-bottom:58px}.inframe .hint{display:none}.inframe .top{padding-left:62px}
 .hint{font-family:var(--px);font-size:8px;color:#fff;text-shadow:2px 2px 0 var(--ink);margin-top:8px;opacity:.9}
 
 /* ---------- GBA dialog / panels ---------- */
@@ -143,7 +144,7 @@ textarea.inp{min-height:220px;resize:vertical;line-height:1.55;font-weight:600}
     </div>
   </div>
   <div class="legend" id="legend"></div>
-  <div class="btnrow"><button class="abtn" id="go">▶ หมุน!</button></div>
+  <div class="btnrow"><button class="abtn" id="go">▶ หมุน!</button><button class="abtn" id="goAll" style="background:#6f5cff;box-shadow:inset -5px -5px 0 #4a3bd1,inset 5px 5px 0 #a597ff,5px 5px 0 var(--ink);font-size:clamp(11px,2vw,15px);padding:16px 18px">⚡ จับคู่ทั้งหมด</button></div>
   <div class="hint">SPACE / ENTER = หมุน · S = ตั้งค่า</div>
 </div>
 <canvas id="fx"></canvas>
@@ -269,7 +270,7 @@ const SFX = {
 const bg = $('bg'), bx = bg.getContext('2d');
 let BW = 320, BH = 200, clouds = [], t0 = performance.now();
 function bgSize() {
-  const r = innerWidth / innerHeight; BH = 200; BW = Math.max(160, Math.round(BH * r));
+  const r = innerWidth / viewH(); BH = 200; BW = Math.max(160, Math.round(BH * r));
   bg.width = BW; bg.height = BH; bx.imageSmoothingEnabled = false;
   if (!clouds.length) for (let i = 0; i < 7; i++) clouds.push({ x: rndf() * BW, y: 8 + rndf() * 55, s: .6 + rndf() * .9, v: .02 + rndf() * .05 });
 }
@@ -336,7 +337,7 @@ const wc = $('wheel'), wx = wc.getContext('2d');
 let DPR = 1, SZ = 600, ROT = [0, 0, 0], WIN = null, spinning = false, lightsT = 0, flash = 0;
 function wSize() {
   // ขนาดวงล้อ = พอดีกับจอที่เหลือ (กว้าง/สูง อันไหนน้อยกว่า) · ใช้ความสูงจริงของหน้าต่าง (ในกรอบ SUPER APP ก็ถูก)
-  const vh = (window.visualViewport && visualViewport.height) || innerHeight, app = $('app'), cs = getComputedStyle(app), used = [...app.children].filter(e => !e.classList.contains('stage')).reduce((t, e) => t + e.offsetHeight + parseFloat(getComputedStyle(e).marginTop) + parseFloat(getComputedStyle(e).marginBottom), 0) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 24;
+  const vh = viewH(), app = $('app'), cs = getComputedStyle(app), used = [...app.children].filter(e => !e.classList.contains('stage')).reduce((t, e) => t + e.offsetHeight + parseFloat(getComputedStyle(e).marginTop) + parseFloat(getComputedStyle(e).marginBottom), 0) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 24;
   $('wbox').style.width = Math.max(240, Math.min(innerWidth * .92, 640, vh - used - 8)) + 'px';
   const b = $('wbox').getBoundingClientRect(); DPR = Math.min(2.5, window.devicePixelRatio || 1);
   SZ = Math.round(b.width); wc.width = SZ * DPR; wc.height = SZ * DPR; drawWheel();
@@ -403,6 +404,47 @@ function idxAt(ri) { // ช่องที่ชี้อยู่ด้าน�
 /* ---------- หมุน ---------- */
 const easeOut = t => 1 - Math.pow(1 - t, 4);
 let lastTick = [], lastTickT = 0;
+// ⚡ จับคู่ทั้งหมดทีเดียว: หมุน 1 ครั้ง แล้วแจกครบทุกชื่อ (วงอื่นสุ่มเรียงแบบไม่ซ้ำ ถ้าน้อยกว่าชื่อ = วนใช้ซ้ำเท่าๆ กัน)
+let SPIN_ALL = false;
+function spinAll() {
+  if (spinning) return;
+  const a = active();
+  if (MODE() !== 'pair' || a.length < 2) { SFX.err(); toast('ใช้ได้ในโหมด 🎡 จับคู่หลายวง ที่เปิดอย่างน้อย 2 วง'); return; }
+  SPIN_ALL = true; spin();
+}
+function shuffled(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function finishAll(picks, rings) {
+  const names = rings[0].items.slice(), ni = picks[0];
+  const cols = rings.slice(1).map((r, j) => {
+    let pool = shuffled(r.items), out = [];
+    while (out.length < names.length) { out = out.concat(pool); pool = shuffled(r.items); }
+    out = out.slice(0, names.length);
+    const want = r.items[picks[j + 1]], p = out.indexOf(want);   // คู่ที่ลูกศรชี้ = คู่แรกของผล
+    if (p >= 0 && p !== ni) [out[p], out[ni]] = [out[ni], out[p]]; else if (p < 0) out[ni] = want;
+    return out;
+  });
+  const order = [ni].concat(names.map((_, i) => i).filter(i => i !== ni));
+  const rows = order.map(i => [names[i]].concat(cols.map(c => c[i])));
+  ALL_ROWS = { rings: rings.map(r => S.rings.indexOf(r)), titles: rings.map(r => r.title), rows };
+  HIST.unshift({ t: Date.now(), r: [['⚡ จับคู่ทั้งหมด', rows.length + ' คู่'], ...rows.map(r => [r[0], r.slice(1).join(' / ')])] }); saveHist();
+  celebrate(true);
+  setTimeout(renderAll, 650);
+}
+let ALL_ROWS = null;
+function renderAll() {
+  const A = ALL_ROWS; $('resBig').textContent = `★ จับคู่ครบ ${A.rows.length} คน ★`;
+  $('resExtra').innerHTML = '';
+  $('resList').innerHTML = `<div class="hist">${A.rows.map((r, i) => `<div style="display:flex;gap:10px;align-items:center${i ? '' : ';background:#fff3a6'}"><small style="margin:0;min-width:26px">${i + 1}</small><b style="font-size:17px">${esc(r[0])}</b><span style="margin-left:auto;font-weight:800;font-size:17px">→ ${r.slice(1).map(esc).join(' · ')}</span></div>`).join('')}</div>`;
+  $('resFoot').innerHTML = `<button class="pbtn" id="aCopy">📋 คัดลอก</button><button class="pbtn" id="aKeep">📌 เก็บไว้</button><button class="pbtn r" id="aCut" style="margin-left:auto">✂️ ตัดออกทั้งหมด</button>`;
+  $('aCopy').onclick = () => { const t = A.titles.join(' → ') + '\n' + A.rows.map((r, i) => `${i + 1}. ${r[0]} → ${r.slice(1).join(' / ')}`).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('📋 คัดลอกแล้ว'), () => toast('คัดลอกไม่ได้')); };
+  $('aKeep').onclick = () => { SFX.ui(); closeAll(); };
+  $('aCut').onclick = () => {
+    A.rings.forEach((ri, j) => { const r = S.rings[ri], used = A.rows.map(x => x[j]);
+      used.forEach(v => { const k = r.items.indexOf(v); if (k >= 0) { r.items.splice(k, 1); r.removed.push(v); } }); });
+    SFX.cut(); WIN = null; save(); renderLegend(); drawWheel(); closeAll(); toast('✂️ ตัดออกแล้ว');
+  };
+  open('ovRes');
+}
 function spin() {
   if (spinning) return;
   const g = geom();
@@ -467,8 +509,9 @@ function finishDuel(v) {
 const scoreHTML = () => { const k = Object.keys(TALLY); return k.length ? `<div class="score">${k.sort((a, b) => TALLY[b] - TALLY[a]).map(x => `<span>${esc(x)} <b>${'★'.repeat(TALLY[x])}</b></span>`).join('')}</div>` : ''; };
 function finish(picks, rings) {
   spinning = false; WIN = picks; $('go').disabled = false; $('hub').classList.remove('busy');
-  if (MODE() === 'pair') celebrate(false);
+  if (MODE() === 'pair' && !SPIN_ALL) celebrate(false);
   const vals = rings.map((r, i) => r.items[picks[i]]);
+  if (SPIN_ALL) { SPIN_ALL = false; return finishAll(picks, rings); }
   if (MODE() === 'slot') return finishSlot(vals);
   if (MODE() === 'duel') return finishDuel(vals[0]);
   const res = rings.map((r, i) => ({ ring: S.rings.indexOf(r), title: r.title, value: vals[i] }));
@@ -519,7 +562,7 @@ function applyCut() {
 
 /* ---------- เอฟเฟกต์พลุกระดาษพิกเซล ---------- */
 const fx = $('fx'), fc = fx.getContext('2d'); let parts = [];
-function fxSize() { fx.width = innerWidth; fx.height = innerHeight; }
+function fxSize() { fx.width = innerWidth; fx.height = viewH(); }
 function confetti() {
   const b = $('wbox').getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
   const cols = ['#ff5d6c', '#ffe156', '#4fd0ff', '#7be07f', '#c77dff', '#fff', '#ffb347'];
@@ -606,6 +649,7 @@ $('bCopyHist').onclick = () => {
 /* ---------- UI ทั่วไป ---------- */
 function renderLegend() {
   const a = active(), m = MODE();
+  $('goAll').style.display = m === 'pair' && a.length >= 2 ? '' : 'none';
   if (m === 'slot') { $('legend').innerHTML = `<div class="chip"><i style="background:#ffd23f"></i>🎰 สล็อต 2 ใน 3<small>${esc(S.rings[0].title)} · ${S.rings[0].items.length}</small></div>`; return; }
   if (m === 'duel') { $('legend').innerHTML = `<div class="chip"><i style="background:#ffd23f"></i>🏆 ได้ 2 ครั้งชนะ<small>${S.rings[0].items.length} ชื่อ</small></div>` + (Object.keys(TALLY).length ? scoreHTML().replace('class="score"', 'class="score" style="width:100%"') : ''); return; }
   $('legend').innerHTML = a.map((r, i) => `<div class="chip"><i style="background:${RING_COL[S.rings.indexOf(r)]}"></i>${esc(r.title)}<small>${['OUT', 'MID', 'IN'][i]} · ${r.items.length}</small></div>`).join('') || '<div class="chip">ยังไม่มีรายการ · กด ⚙️</div>';
@@ -615,7 +659,7 @@ function closeAll() { $$('.ov').forEach(o => o.classList.remove('on')); }
 $$('[data-close]').forEach(b => b.addEventListener('click', () => { SFX.ui(); closeAll(); }));
 $$('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'ovRes') closeAll(); }));
 let tT = 0; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 1900); }
-$('go').onclick = spin; $('hub').onclick = spin;
+$('go').onclick = spin; $('hub').onclick = spin; $('goAll').onclick = spinAll;
 $('bSet').onclick = () => { SFX.ui(); openSet(); };
 $('bHist').onclick = () => { SFX.ui(); renderHist(); open('ovHist'); };
 function sndIcon() { $('bSnd').textContent = sound ? '🔊' : '🔇'; $('bSnd').classList.toggle('off', !sound); }
@@ -627,7 +671,16 @@ document.addEventListener('keydown', e => {
   if ((e.key === ' ' || e.key === 'Enter') && !$('ovSet').classList.contains('on') && !$('ovHist').classList.contains('on')) { e.preventDefault(); if ($('ovRes').classList.contains('on')) { closeAll(); return; } spin(); }
   if (e.key === 's' || e.key === 'S') { if (!spinning) { SFX.ui(); openSet(); } }
 });
-function resize() { bgSize(); fxSize(); wSize(); }
+// ความสูงจอจริง: เปิดในกรอบ SUPER APP = สูงเท่ากรอบ (iPhone ชอบยืด iframe ตามเนื้อหา เลยวัดจากกรอบแม่แทน)
+function viewH() {
+  try { if (window.frameElement) { const h = frameElement.parentElement.clientHeight; if (h > 120) return h; } } catch (e) {}
+  return Math.round((window.visualViewport && visualViewport.height) || innerHeight);
+}
+function resize() {
+  const H = viewH(); document.documentElement.classList.toggle('inframe', window !== window.top);
+  [document.documentElement, document.body, $('app')].forEach(e => { e.style.height = H + 'px'; });
+  bgSize(); fxSize(); wSize();
+}
 addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 80); });
 document.fonts && document.fonts.ready.then(drawWheel);
 resize(); sndIcon(); renderLegend(); requestAnimationFrame(bgLoop);
