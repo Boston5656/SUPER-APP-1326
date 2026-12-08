@@ -1055,6 +1055,44 @@
     function loadDetail(no, quiet) {
       run('getOrder', no).then(o => { if (CUR && CUR.no !== no) return; CUR = o; renderDetail(); }).catch(e => { if (!quiet) document.getElementById('detBox').innerHTML = `<div class="grab"></div><div class="empty">${esc(e.message)}</div>`; });
     }
+    // ===================== 📸 แคปยาว Order (เปิดจากหน้า Report) =====================
+    const inReport = () => { const v = document.getElementById('view-report'); return !!v && v.style.display === 'block'; };
+    function loadH2I() {
+      if (window.htmlToImage) return Promise.resolve();
+      return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js'; s.onload = ok; s.onerror = () => no(new Error('โหลดตัวแคปไม่สำเร็จ — เช็กเน็ตแล้วลองใหม่')); document.head.appendChild(s); });
+    }
+    async function capOrder(btn) {
+      const box = document.getElementById('detBox'), o = CUR; if (!box || !o) return;
+      btn.disabled = true; const old = btn.textContent; btn.textContent = '⏳'; toast('📸 กำลังแคปทั้งใบ…');
+      let stamp;
+      try {
+        await loadH2I();
+        // รอรูป / ลายเซ็นโหลดให้ครบก่อน (สูงสุด ~8 วิ)
+        for (let i = 0; i < 40; i++) { const md = document.getElementById('dMedia'); if (!md || !md.querySelector('.loading')) break; await new Promise(r => setTimeout(r, 200)); }
+        await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 4000); })));
+        stamp = document.createElement('div');
+        stamp.style.cssText = 'margin:14px 0 0;padding:12px 4px 18px;border-top:1px dashed #C7C7CC;font-size:12px;color:#6E6E73;text-align:center';
+        stamp.textContent = `แคปจาก Report · Order #${o.no} · ${dmy(Date.now())} ${hm(Date.now())}` + (me() && me().nick ? ' · โดย ' + me().nick : '');
+        box.appendChild(stamp);
+        const W = box.offsetWidth, H = box.scrollHeight;
+        let pr = Math.min(2, window.devicePixelRatio || 2); while (W * H * pr * pr > 15e6 && pr > 1) pr -= .25;   // กันรูปใหญ่เกินที่มือถือรับไหว
+        const opt = { pixelRatio: pr, width: W, height: H, backgroundColor: '#F7F7F9', cacheBust: true,
+          style: { maxHeight: 'none', height: H + 'px', overflow: 'visible', transform: 'none', opacity: '1', borderRadius: '0', margin: '0' },
+          filter: n => !(n.classList && (n.classList.contains('acts') || n.classList.contains('grab') || n.classList.contains('x') || n.classList.contains('sfoot'))) };
+        let blob;
+        try { blob = await htmlToImage.toBlob(box, opt); } catch (e) { blob = await htmlToImage.toBlob(box, Object.assign({}, opt, { skipFonts: true })); }
+        if (!blob) throw new Error('แคปไม่สำเร็จ');
+        const name = `Order_${o.no}_${dmy(Date.now()).replace(/\//g, '-')}.png`, file = new File([blob], name, { type: 'image/png' }), url = URL.createObjectURL(blob);
+        vib([12, 30, 12]);
+        mini(miniHead('📸', 'แคปยาว Order #' + esc(o.no), 'แตะค้างที่รูปเพื่อบันทึก หรือกดแชร์ / ดาวน์โหลด') +
+          `<div style="max-height:62vh;overflow:auto;border-radius:16px;border:1px solid #E5E5EA;background:#fff"><img src="${url}" alt="แคป Order" style="width:100%;display:block"></div>
+          <div class="acts"><button id="capShare">📤 แชร์</button><a class="y" id="capDl" href="${url}" download="${name}" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:#1C1C1E;min-height:54px;border-radius:17px;background:#FFD60A;font:800 14px 'IBM Plex Sans Thai',sans-serif">⬇️ ดาวน์โหลด</a></div>`);
+        const sb = document.getElementById('capShare');
+        if (navigator.canShare && navigator.canShare({ files: [file] })) sb.onclick = () => navigator.share({ files: [file], title: 'Order #' + o.no }).catch(() => {});
+        else sb.style.display = 'none';
+      } catch (e) { toast(e.message || 'แคปไม่สำเร็จ', 1); }
+      finally { if (stamp) stamp.remove(); btn.disabled = false; btn.textContent = old; }
+    }
     function closeDetail() { closeS('detS'); setTimeout(() => { if (!document.getElementById('detS').classList.contains('open')) CUR = null; }, 500); }
     function apply(r, msg) { if (r.queue) OA.setQueue(r.queue, true); if (r.order) { CUR = r.order; renderDetail(); } if (msg) toast(msg); vib([12, 30, 12]); }
     function act(fn, args, msg, btn) {
@@ -1087,7 +1125,7 @@
       const m = me(), mine = o.staffAcct === m.acct, owner = o.ownerAcct === m.acct, ownerish = owner || (m.role === 'PC' && m.brand === o.brand) || m.mgr;
       const asg = mine || m.mgr, act = ['new', 'claimed', 'back', 'picked', 'parked'].includes(o.status);
       const c = CFG ? CFG.cfg : {};
-      let h = `<div class="grab"></div><div class="shd"><span class="ic">🧾</span><div><h3>Order #${esc(o.no)}</h3><small>เปิดบิล ${dmy(o.created)} ${hm(o.created)} · ${esc(o.owner)}</small></div><button class="x" onclick="closeDetail()">✕</button></div>`;
+      let h = `<div class="grab"></div><div class="shd"><span class="ic">🧾</span><div><h3>Order #${esc(o.no)}</h3><small>เปิดบิล ${dmy(o.created)} ${hm(o.created)} · ${esc(o.owner)}</small></div>${inReport() ? `<button class="x capbtn" title="แคปยาวทั้งใบ" onclick="capOrder(this)" style="margin-right:6px;background:#FFE14D">📸</button>` : ''}<button class="x" onclick="closeDetail()">✕</button></div>`;
       h += `<div class="hero"><div class="t1"><span style="width:9px;height:9px;border-radius:50%;background:${bc(o.brand)}"></span>${esc(o.brand)}<span class="st">${LABEL[o.status]}</span></div>
         <div class="md">${esc(o.model)}<small>${esc([o.color, o.cap].filter(Boolean).join(' · '))}${o.qty > 1 ? ' · จำนวน ' + o.qty : ''}</small></div>
         <div class="kv"><div><small>ลูกค้า</small><b>${esc(o.cust || '-')}</b></div><div><small>เบอร์ 7Club+</small><b>${esc(phoneTxt(o.phone) || '-')}</b></div>
