@@ -2305,6 +2305,18 @@
     #page-now .nw-ov > .hud { width: 100%; height: 100%; max-height: none; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; }
     #page-now .nw-fkv b { font-size: clamp(20px, 2.2vw, 30px) !important; }
     #page-now .nw-fov .lab { font-size: 12px; }
+    #page-now .nw-brow.sm { grid-template-columns: 110px minmax(0, 1fr) 70px 84px; padding: 6px 10px; gap: 10px; }
+    #page-now .nw-brow.sm .nm { font-size: 14px; } #page-now .nw-brow.sm .tr { height: 12px; } #page-now .nw-brow.sm .pc { font-size: 17px; } #page-now .nw-brow.sm .st b { font-size: 12px; }
+    #page-now .nw-box { border: 1px solid rgba(255,214,0,.22); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: rgba(255,214,0,.03); margin-top: 6px; }
+    #page-now .nw-rk { display: grid; grid-template-columns: 34px 100px minmax(0, 1fr) 62px 64px; gap: 10px; align-items: center; font-size: 14px; color: #fff; }
+    #page-now .nw-rk .md { font-size: 18px; text-align: center; } #page-now .nw-rk .bn { font-weight: 700; }
+    #page-now .nw-rk .sb { height: 10px; border-radius: 5px; background: rgba(255,255,255,.08); overflow: hidden; } #page-now .nw-rk .sb i { display: block; height: 100%; background: #FFD600; border-radius: 5px; }
+    #page-now .nw-rk .sv { font-weight: 800; color: #FFD600; text-align: right; font-size: 16px; } #page-now .nw-rk .sc { color: #A08A80; font-size: 12px; text-align: right; }
+    #page-now .nw-fl { font-size: 14px; color: #E8DCD0; line-height: 1.5; } #page-now .nw-fl b { font-size: 16px; color: #fff; }
+    #page-now .nw-scs { display: flex; flex-wrap: wrap; gap: 8px; }
+    #page-now .nw-sc { display: flex; flex-direction: column; min-width: 96px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--c); background: rgba(255,255,255,.03); }
+    #page-now .nw-sc b { font-size: 20px; color: var(--c); } #page-now .nw-sc span { font-size: 13px; color: #fff; font-weight: 700; } #page-now .nw-sc small { font-size: 11px; color: #A08A80; }
+    @media (max-width: 860px) { #page-now .nw-brow.sm { grid-template-columns: 84px minmax(0, 1fr) 56px; } #page-now .nw-rk { grid-template-columns: 28px 76px minmax(0, 1fr) 54px; } #page-now .nw-rk .sc { display: none; } }
     #page-now .nw-blg { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #C9B8A8; margin: 2px 0 4px; }
     #page-now .nw-blg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
     #page-now .nw-brow { display: grid; grid-template-columns: 130px minmax(0, 1fr) 84px 96px; gap: 12px; align-items: center; padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,.035); border-left: 4px solid var(--c); }
@@ -2820,7 +2832,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.11-05';
+    const APP_VER = '2026.12.11-06';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -5820,12 +5832,31 @@
             ${brands}
             ${x.B.length ? `<div class="lab" style="border-top:1px dashed rgba(255,214,0,.25);padding-top:6px"><span>รวม ${x.B.length} แบรนด์ · <b style="color:#34C759">ผ่าน ${x.B.filter(b => b.ok).length}</b> · <b style="color:#32ADE6">เกินครึ่ง ${x.B.filter(b => !b.ok && b.p != null && t > 0 && b.p >= t / 2).length}</b> · <b style="color:#FF3B30">ไม่ผ่าน ${x.B.filter(b => b.p != null && t > 0 && b.p < t / 2).length}</b></span><b>${nwN(sumB.c)}/${nwN(sumB.b)} · ${sumB.b ? nwP(sumB.c / sumB.b * 100) : '--'}</b></div>` : ''}
             ${!day && x.noDev ? `<div class="lab" style="color:#A08A80">ไม่ระบุแบรนด์ (หาเครื่องในบิลไม่เจอ) ${nwN(x.noDev)} ชิ้น</div>` : ''}
+            ${(() => { const tot = x.B.reduce((q, b) => q + b.count, 0), R = x.B.filter(b => b.count > 0).sort((p, q) => q.count - p.count), Z = x.B.filter(b => !b.count), md = ['🥇', '🥈', '🥉'];
+              if (!x.B.length) return '';
+              return `<div class="nw-box"><div class="lab">SHARE RANK · <span class="th">แบรนด์ไหนแบ่งงาน ${nwE(nm)} ได้กี่ %</span><span>รวม ${nwN(tot)} ชิ้น</span></div>
+                ${R.length ? R.map((b, i) => { const sh = tot ? b.count / tot * 100 : 0; return `<div class="nw-rk"><span class="md">${md[i] || '#' + (i + 1)}</span><span class="bn">${nwE(b.brand)}</span><div class="sb"><i style="width:${sh}%"></i></div><span class="sv">${nwP(sh)}</span><span class="sc">${nwN(b.count)} ชิ้น</span></div>`; }).join('') : '<div class="lab" style="color:#A08A80">ยังไม่มีแบรนด์ไหนทำได้</div>'}
+                ${Z.length ? `<div class="lab" style="color:#A08A80">ยังไม่เปิดบัญชี: ${Z.map(b => nwE(b.brand)).join(', ')} — ใครปิดชิ้นแรกได้ ขึ้นกระดานทันที</div>` : ''}</div>`; })()}
+            ${(() => { if (!(t > 0)) return '';
+              const L = Math.max(1, C.left || 1), lines = [];
+              if (day) {
+                lines.push(`วันนี้ต้องได้ <b>${nwN(x.per)}</b> ชิ้น · ทำแล้ว <b>${nwN(x.done)}</b> · ${x.done >= x.per ? '<b style="color:#34C759">ถึงโควตาแล้ว</b>' : `เหลือ <b style="color:#FF3B30">${nwN(x.per - x.done)}</b> ชิ้น`}`);
+              } else if (x.base && C.dataDay) {
+                const pB = Math.round(x.base / C.dataDay * C.D), pC = Math.round(x.num / C.dataDay * C.D), pP = x.val || 0, need = Math.max(0, Math.ceil(t / 100 * pB - x.num - 1e-9)), rate = x.num / C.dataDay, perD = need / L;
+                lines.push(`ถ้าทำเท่านี้ต่อ จบเดือนได้ประมาณ <b>${nwN(pC)}</b> ชิ้น จากฐาน ~${nwN(pB)} เครื่อง = <b style="color:${nwBC(pP, t)}">${nwP(pP)}</b> ${pP >= t ? '→ ผ่าน' : '→ ยังไม่ผ่าน'}`);
+                lines.push(need ? `ให้ทันเป้า ${t}% ของฐานสิ้นเดือน ต้องเพิ่มอีก <b>${nwN(need)}</b> ชิ้นใน ${L} วัน = เฉลี่ยวันละ <b style="color:#FFD600">${perD.toFixed(1)}</b> ชิ้น (ตอนนี้ทำได้วันละ ${rate.toFixed(1)})` : '<b style="color:#34C759">จำนวนพอสำหรับเป้าแล้ว รักษาระดับไว้</b>');
+              }
+              const st = x.B.filter(b => b.ok === false).sort((p, q) => p.gap - q.gap || q.base - p.base); let cum = 0;
+              const steps = st.slice(0, 5).map(b => { cum += b.gap; return `<div class="nw-sc" style="--c:${nwBC(b.p, t)}"><b>+${nwN(b.gap)}</b><span>${nwE(b.brand)} ผ่าน</span><small>รวม ${nwN(cum)} ชิ้น</small></div>`; }).join('');
+              return `<div class="nw-box"><div class="lab">FORECAST · <span class="th">${day ? 'วันนี้' : 'คาดการณ์สิ้นเดือน'}</span><span>เหลือ ${C.left} วัน</span></div>${lines.map(l => `<div class="nw-fl">${l}</div>`).join('')}
+                ${steps ? `<div class="lab" style="margin-top:6px">SHORTCUT · <span class="th">ปิดแบรนด์ที่ขาดน้อยสุดก่อน</span></div><div class="nw-scs">${steps}</div>` : ''}</div>`; })()}
           </div>
           <div class="nw-fsec"><div class="lab">DAILY · <span class="th">รายวันทั้งเดือน (% ต่อวัน)</span><span>${actD ? `ผ่าน ${passD}/${actD} วัน` : 'ยังไม่มีข้อมูล'}</span></div>
             <div style="height:64px">${nwBars(pd, C.D, 64, t || 0, v => t > 0 && v >= t)}</div>
             <div class="lab" style="color:#A08A80"><span>D01</span><span>${cc.length && cc[bestI] ? `วันที่ทำได้มากสุด D${String(bestI + 1).padStart(2, '0')} · ${nwN(cc[bestI])} ชิ้น` : ''}</span><span>D${String(C.D).padStart(2, '0')}</span></div>
-            <div class="lab" style="margin-top:6px">BY STAFF · <span class="th">${day ? 'วันนี้' : 'ทั้งเดือน'} ใครทำได้เท่าไหร่</span><span>ชิ้น / เครื่องที่ขาย</span></div>
-            ${S.length ? S.map(e => `<div class="ls-r" style="grid-template-columns:96px minmax(0,1fr) 70px;align-items:center;${e.v ? '' : 'opacity:.6'}"><span class="nm">${nwE(e.n)}</span><div class="bar" style="height:6px"><i class="${e.v ? '' : 'o'}" style="width:${e.v / sMx * 100}%"></i></div><span class="v" style="text-align:right"><b style="color:${e.v ? '#FFD600' : '#FF9F0A'}">${nwN(e.v)}</b> / ${nwN(e.u)}</span></div>`).join('') : '<div class="empty">ยังไม่มีรายการใน Check List</div>'}
+            <div class="lab" style="margin-top:6px">BY STAFF · <span class="th">${day ? 'วันนี้' : 'ทั้งเดือน'} ใครทำได้เท่าไหร่</span><span>% = ชิ้น ÷ เครื่องที่ตัวเองขาย</span></div>
+            ${S.length ? S.map(e => { const p = e.u ? e.v / e.u * 100 : null, c = nwBC(p, t), mx = Math.max(t * 1.5, (p || 0) * 1.05, 10), w = p == null ? 0 : Math.min(100, p / mx * 100), g = t > 0 && e.u ? Math.max(0, Math.ceil(t / 100 * e.u - e.v - 1e-9)) : 0;
+              return `<div class="nw-brow sm" style="--c:${c}"><div class="nm">${nwE(e.n)}<small>${nwN(e.v)} ชิ้น / ${nwN(e.u)} เครื่อง</small></div><div class="tr"><i style="width:${w}%"></i>${t ? `<u style="left:${Math.min(100, t / mx * 100)}%"></u>` : ''}</div><div class="pc">${p == null ? '--' : nwP(p)}</div><div class="st"><b>${nwBL(p, t)}</b><small>${p != null && p < t ? 'ขาด ' + nwN(g) + ' ชิ้น' : p != null ? '✓ ถึงเป้า' : ''}</small></div></div>`; }).join('') : '<div class="empty">ยังไม่มีรายการใน Check List</div>'}
             <div class="lab" style="margin-top:6px">TODAY · <span class="th">บิลวันนี้ที่ติดงานนี้ (ล่าสุด)</span><span>${F.length} รายการ</span></div>
             ${F.length ? F.slice(0, 8).map(r => `<div class="ls-r" style="grid-template-columns:46px 80px minmax(0,1fr);align-items:center"><span class="v">${nwE(r.t)}</span><span class="nm">${nwE(r.emp)}</span><span class="v" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nwE(r.brand)} ${nwE(r.model)}</span></div>`).join('') : '<div class="lab" style="color:#A08A80">วันนี้ยังไม่มีบิลที่ติดงานนี้</div>'}
           </div>
