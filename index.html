@@ -2805,7 +2805,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.11-03';
+    const APP_VER = '2026.12.11-04';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -7980,8 +7980,11 @@
   function fcRenderList() {
     fcIdx = -1;
     const snap = fcData && fcData.snap;
-    let h = `<p class="fc-note">${fcData.saved ? '✏️ ใช้ค่าที่ตั้งเองอยู่' : '📄 ตอนนี้ใช้เกณฑ์เดิม + เป้าจากชีต GUIDE'} · แตะงานเพื่อแก้ เป้า / ฐาน / นับจากอะไร${snap ? ' · ข้อมูลทดสอบจากรอบอัปเดต ' + saEsc(snap.at) : ''}</p>`;
+    const st = fcData.store || (fcData.saved ? 'prop' : 'default'), NC = fcData.newCodes || {}, ncN = Object.keys(NC).reduce((a, k) => a + ((fcItems.find(x => x.name === k) && NC[k].filter(c => !(fcItems.find(x => x.name === k).products || []).some(p => p.c === c.c)).length) || 0), 0);
+    let h = `<p class="fc-note">${st === 'sheet' ? '📄 เก็บในชีต <b>FOCUS_JOBS</b> + <b>FOCUS_PRODUCTS</b> — แก้ในแอปหรือในชีตก็ได้' : st === 'prop' ? '✏️ ใช้ค่าที่ตั้งเองอยู่ — กดบันทึก 1 ครั้ง ระบบจะย้ายไปเก็บในชีต FOCUS_JOBS / FOCUS_PRODUCTS' : '📄 ตอนนี้ใช้เกณฑ์เดิม + เป้าจากชีต GUIDE'} · แตะงานเพื่อแก้ เป้า / ฐาน / นับจาก Product อะไร${snap ? ' · ข้อมูลทดสอบจากรอบอัปเดต ' + saEsc(snap.at) : ''}</p>`;
+    if (ncN) h += `<p class="fc-note" style="color:#FF9F0A">⚠️ เจอรหัสสินค้าใหม่ ${ncN} รหัส ที่ตรงเงื่อนไขแต่ยังไม่อยู่ในรายการรหัสของงาน (ยังนับให้อยู่) — แตะงานที่มี ⚠️ เพื่อเพิ่มเข้าชีต</p>`;
     h += `<button class="sa-btn sa-btn-yellow mb-2" onclick="fcEditNew()">+ เพิ่มงานโฟกัส</button>
+      <button class="sa-btn mb-2" style="background:#2C2C2E;color:#FFD600" onclick="fcFromGuide()">📥 ดึงเป้า + รหัสสินค้า + Incentive จากชีต GUIDE</button>
       <div class="grid grid-cols-2 gap-2 mb-4"><button class="fc-mini" onclick="fsOpen()">🎧 ฐาน Gadget</button><button class="fc-mini" onclick="ctOpen()">🗂️ หมวดสินค้า (CATE)</button></div>`;
     h += '<div class="fc-grid">';
     fcItems.forEach((it, i) => {
@@ -7989,12 +7992,12 @@
       h += `<div class="sa-pill${it.show ? '' : ' fc-off'}" onclick="fcEdit(${i})">
         <div class="min-w-0"><span class="block font-bold text-sm truncate">${saEsc(it.name)}${it.show ? '' : ' · ซ่อน'}${it.kpi === false ? ' · <span style="color:#8E8E93">ไม่ใช่ KPI</span>' : ' · <span style="color:#FFD700">🏅 KPI</span>'}${it.paid ? ' · 💵' : ''}${(it.excl || []).length ? ' · 🚫' + it.excl.length : ''}</span>
         <span class="block text-[10px] text-zinc-400 truncate">ฐาน ${saEsc(fcBaseText(it))}${cnt != null ? ' · ล่าสุด ' + cnt + ' ชิ้น' : ''}</span>
-        <span class="block text-[10px] text-zinc-500 truncate">${saEsc(fcRuleText(it))}</span></div>
+        <span class="block text-[10px] text-zinc-500 truncate">${saEsc(fcRuleText(it))}</span>${fcNewOf(it).length ? `<span class="block text-[10px] truncate" style="color:#FF9F0A">⚠️ รหัสใหม่ ${fcNewOf(it).length} รหัส ยังไม่อยู่ในชีต</span>` : ''}${fcConflict(it) ? '<span class="block text-[10px] truncate" style="color:#FF9F0A">⚠️ เงื่อนไขขัดกัน — นับไม่ได้</span>' : ''}</div>
         <span class="sa-badge">${it.show ? saFmt(it.target) + '%' : '—'}</span></div>`;
     });
  h += '</div>';
     h += `<div class="mt-4 space-y-2">
-      <button class="sa-btn sa-btn-yellow" onclick="fcSave()" ${fcDirty ? '' : 'style="opacity:.45"'}>💾 บันทึก + อัปเดต Dashboard${fcDirty ? ' (มีที่แก้)' : ''}</button>
+      <button class="sa-btn sa-btn-yellow" onclick="fcSave()" ${fcDirty ? '' : 'style="opacity:.45"'}>💾 บันทึกลงชีต + อัปเดต Dashboard${fcDirty ? ' (มีที่แก้)' : ''}</button>
       ${fcData.saved ? '<button class="sa-btn sa-btn-red" onclick="fcReset()">↩︎ กลับไปใช้เกณฑ์เดิม</button>' : ''}</div>
       <p class="fc-note mt-3">ถ้าสินค้า 1 ชิ้นตรงหลายงาน จะนับเข้างานที่เงื่อนไขละเอียดกว่า (ตรงทุกข้อ + หลายเงื่อนไข) · เท่ากันนับเข้างานที่อยู่บนกว่า</p>`;
     document.getElementById('sa-body').innerHTML = h;
@@ -8050,6 +8053,8 @@
           <button class="sa-pos${it.mode !== 'any' ? ' active' : ''}" onclick="fcSet('mode','all'); fcRenderEdit()">ต้องตรงทุกข้อ</button>
           <button class="sa-pos${it.mode === 'any' ? ' active' : ''}" onclick="fcSet('mode','any'); fcRenderEdit()">ตรงข้อใดข้อหนึ่ง</button></div>
         <label class="sa-label">เงื่อนไข · ใส่หลายค่าคั่นด้วย , เช่น TECHPRO, QPLUS</label>` +
+        (fcConflict(it) ? `<div class="fc-sec" style="border-color:#FF9F0A"><p class="fc-note" style="margin:0;color:#FF9F0A">⚠️ <b>${saEsc(FC_FIELD[fcConflict(it)] || fcConflict(it))}</b> มีหลายข้อแบบ "เท่ากับ" แต่ตั้ง "ต้องตรงทุกข้อ" — สินค้า 1 ชิ้นมีค่าเดียว เลยไม่มีวันตรงครบ งานนี้จะนับได้ 0</p>
+          <button class="fc-mini" style="margin-top:6px;background:#FFD600;color:#111" onclick="fcMergeRules()">รวมเป็นข้อเดียว (ตัวไหนก็ได้)</button></div>` : '') +
         it.rules.map((r, j) => `<div class="fc-row">
           <select onchange="fcRule(${j},'f',this.value)">${Object.keys(FC_FIELD).map(k => `<option value="${k}"${k === r.f ? ' selected' : ''}>${FC_FIELD[k]}</option>`).join('')}</select>
           <select onchange="fcRule(${j},'op',this.value)">${Object.keys(FC_OP).map(k => `<option value="${k}"${k === r.op ? ' selected' : ''}>${FC_OP[k]}</option>`).join('')}</select>
@@ -8098,7 +8103,11 @@
   function fcProdHTML(it) {
     const P = it.products || (it.products = []), have = new Set(P.map(p => p.c));
     let h = `<div class="fc-sec"><h4>📦 สินค้าที่เลือกเอง + 💰 Incentive <small>${P.length} รหัส</small></h4>
-      <p class="fc-note" style="margin:0 0 8px">รหัสสินค้าในรายการนี้ = นับเข้างานนี้ทันที (ไม่ต้องตรงเงื่อนไข) · Incentive บาท/ชิ้น ใช้แทนชีต GUIDE · เว้น 0 = ใช้ค่าในชีต</p>`;
+      <p class="fc-note" style="margin:0 0 8px">รหัสสินค้าในรายการนี้ = นับเข้างานนี้ทันที (ไม่ต้องตรงเงื่อนไข) · บันทึกลงชีต FOCUS_PRODUCTS · Incentive บาท/ชิ้น ใช้แทนชีต GUIDE · เว้น 0 = ใช้ค่าใน GUIDE</p>`;
+    const NW = fcNewOf(it);
+    if (NW.length) h += `<div class="fc-sec" style="border-color:#FF9F0A;margin:0 0 8px"><h4 style="color:#FF9F0A">⚠️ รหัสใหม่ที่ตรงเงื่อนไข <small>${NW.length} รหัส · ยังนับให้อยู่ แต่ยังไม่อยู่ในชีต</small></h4>
+      ${NW.map(c => `<div class="fc-pr"><div class="t"><b>${saEsc(c.n || c.c)}</b><small>${saEsc(c.c)} · ${saFmt(c.unit)} ชิ้นเดือนนี้</small></div><button class="x" style="background:#FFD600;color:#111;width:auto;padding:0 10px" onclick="fcNewAdd('${saEsc(c.c)}')">+ เพิ่ม</button></div>`).join('')}
+      <button class="fc-mini" style="margin-top:6px" onclick="fcNewAddAll()">+ เพิ่มทั้งหมด ${NW.length} รหัส</button></div>`;
     h += P.map((p, k) => `<div class="fc-pr"><div class="t"><b>${saEsc(p.n || p.c)}</b><small>${saEsc(p.c)}</small></div>
       <input inputmode="decimal" value="${p.inc || ''}" placeholder="฿/ชิ้น" oninput="fcProdInc(${k}, this.value)"><button class="x" onclick="fcProdDel(${k})">✕</button></div>`).join('');
     h += `<div class="fc-srch" style="margin-top:8px"><input id="fc-q" placeholder="ค้นหา เช่น 7CARE IPHONE" value="${saEsc((fcSR && fcSR.q) || '')}" onkeydown="if(event.key==='Enter')fcProdFind()"><button onclick="fcProdFind()">ค้นหา</button></div><div id="fc-sr">${fcSRHTML(have)}</div>
@@ -8128,6 +8137,38 @@
   function fcProdAdd(k) { fcProdPush(fcSR.list[k]); fcRenderEditKeep(); }
   function fcProdAddAll() { (fcSR.list || []).forEach(fcProdPush); fcRenderEditKeep(); }
   function fcProdCode() { const v = (document.getElementById('fc-pc').value || '').trim().toUpperCase(); if (!v) return; fcProdPush({ c: v, n: '' }); fcRenderEditKeep(); }
+  function fcNewOf(it) { const L = ((fcData && fcData.newCodes) || {})[it.name] || [], have = new Set((it.products || []).map(p => p.c)); return L.filter(c => !have.has(c.c)); }
+  function fcNewAdd(c) { const x = fcNewOf(fcItems[fcIdx]).find(z => z.c === c); if (x) fcProdPush({ c: x.c, n: x.n }); fcRenderEditKeep(); }
+  function fcNewAddAll() { fcNewOf(fcItems[fcIdx]).forEach(x => fcProdPush({ c: x.c, n: x.n })); fcRenderEditKeep(); }
+  // ต้องตรงทุกข้อ + ช่องเดียวกันมี "เท่ากับ" หลายข้อ = ไม่มีวันตรง
+  function fcConflict(it) {
+    if (it.mode === 'any' || !(fcSrcOf(it).bill || fcSrcOf(it).sep)) return '';
+    const n = {}; (it.rules || []).forEach(r => { if (r.op === 'eq' && String(r.v || '').trim()) n[r.f] = (n[r.f] || 0) + 1; });
+    return Object.keys(n).find(k => n[k] > 1) || '';
+  }
+  function fcMergeRules() {
+    const it = fcItems[fcIdx], f = fcConflict(it); if (!f) return;
+    const vals = []; it.rules.filter(r => r.f === f && r.op === 'eq').forEach(r => String(r.v).split(',').map(v => v.trim()).filter(Boolean).forEach(v => { if (!vals.includes(v)) vals.push(v); }));
+    const first = it.rules.findIndex(r => r.f === f && r.op === 'eq');
+    it.rules = it.rules.filter((r, j) => j === first || !(r.f === f && r.op === 'eq')); it.rules[first === -1 ? 0 : it.rules.findIndex(r => r.f === f && r.op === 'eq')].v = vals.join(', ');
+    fcDirty = true; fcPrev = null; fcRenderEditKeep();
+  }
+  // 📥 ชีต GUIDE: A/B = งาน/เป้า · K/L/M = งาน/รหัส/Incentive → งานที่ชื่อตรงกัน
+  function fcFromGuide() {
+    const G = (fcData && fcData.guide) || [];
+    if (!G.length) return alert('ไม่พบข้อมูลในชีต GUIDE (หรือยังไม่ได้วาง FocusConfig.gs รุ่นใหม่)');
+    let nT = 0, nP = 0, nNew = 0; const add = [];
+    G.forEach(g => {
+      let it = fcItems.find(x => x.name === g.name);
+      if (!it) { if (g.target == null && !g.products.length) return; it = { name: g.name, target: 0, show: true, kpi: true, source: 'product', src: { bill: true, sep: true, fin: false }, mode: 'all', rules: [], base: ['SMP', 'IPHONE'], products: [] }; fcItems.push(it); nNew++; add.push(g.name); }
+      if (g.target != null && Number(it.target) !== Number(g.target)) { it.target = g.target; nT++; }
+      const P = it.products || (it.products = []);
+      g.products.forEach(p => { const e = P.find(q => q.c === p.c); if (!e) { P.push({ c: p.c, n: p.n || '', inc: p.inc || 0 }); nP++; } else if (p.inc > 0 && e.inc !== p.inc) { e.inc = p.inc; nP++; } });
+      if (P.length) { fcSrcOf(it); if (!it.src.bill && !it.src.sep) it.src.bill = true; it.source = 'product'; }
+    });
+    fcDirty = true; fcRenderList();
+    alert(`ดึงจาก GUIDE แล้ว ✅\n• เป้าเปลี่ยน ${nT} งาน\n• รหัสสินค้า / Incentive เพิ่มหรือแก้ ${nP} รายการ` + (nNew ? `\n• งานใหม่ ${nNew} งาน: ${add.join(', ')} (ตรวจฐานเครื่องก่อน)` : '') + '\n\nตรวจแล้วกด 💾 บันทึกลงชีต');
+  }
   function fcProdDel(k) { fcItems[fcIdx].products.splice(k, 1); fcDirty = true; fcPrev = null; fcRenderEditKeep(); }
   function fcProdInc(k, v) { fcItems[fcIdx].products[k].inc = saNum(v) || 0; fcDirty = true; }
 
