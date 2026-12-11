@@ -2296,6 +2296,10 @@
     #page-now .nw-pages::-webkit-scrollbar { display: none; }
     #page-now .nw-pg { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 8px; padding: 1px; }
     #page-now .nw-pg::-webkit-scrollbar { display: none; }
+    #page-now .nw-fcard { border: 0; } #page-now .nw-fcard:active { transform: scale(.98); }
+    #page-now .nw-ov { position: fixed; inset: 0; z-index: 80; background: rgba(8,5,4,.74); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    #page-now .nw-ov > .hud { width: min(760px, 100%); max-height: 90vh; overflow-y: auto; }
+    #page-now .nw-x { margin-left: 8px; width: 32px; height: 32px; border-radius: 10px; border: 1px solid rgba(255,214,0,.4); background: transparent; color: #FFD600; font-size: 15px; cursor: pointer; flex: none; }
     #page-now .nw-dots { display: flex; gap: 6px; justify-content: center; flex-shrink: 0; } #page-now .nw-dots i { width: 18px; height: 3px; background: rgba(255,255,255,.2); }
     #page-now .nw-dots i.on { width: 34px; background: var(--y); box-shadow: 0 0 6px var(--y); }
     #page-now .nw-tick { font: 400 10.5px var(--mono); color: var(--m); white-space: nowrap; overflow: hidden; border-top: 1px solid var(--yd); padding-top: 5px; flex-shrink: 0; position: relative; z-index: 1; }
@@ -2793,7 +2797,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.08-01';
+    const APP_VER = '2026.12.11-01';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -5468,7 +5472,7 @@
     //   วงแหวน 3 ท่อน = Q1 วันที่ 1–10 · Q2 11–20 · Q3 21–สิ้นเดือน (ยอดของช่วง ÷ เป้าของช่วง)
     // =========================================================
     const NOW = { d: null, pg: 0, t: 0, tk: 0 };
-    const NOW_TABS = ['01 STORE', '02 STAFF', '03 BRAND', '04 WHO SOLD'];
+    const NOW_TABS = ['01 STORE', '02 STAFF', '03 BRAND', '04 WHO SOLD', '05 FOCUS'];
     const nwN = v => Math.round(Number(v) || 0).toLocaleString('en-US');
     const nwK = v => { v = Number(v) || 0; const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e6 ? s + (a / 1e6).toFixed(2) + 'M' : a >= 1e4 ? s + (a / 1e3).toFixed(1) + 'K' : s + nwN(a); };
     const nwP = v => v == null || !isFinite(v) ? '--' : (Math.abs(v) >= 100 ? Math.round(v) : v.toFixed(1)) + '%';
@@ -5557,9 +5561,9 @@
       pg.innerHTML = `<div class="nw-top"><button class="nw-back" onclick="goBack()" aria-label="กลับ">‹</button><div class="nw-brand">NOW<i>ID1326 · ${nwE((C.h.date || {}).monthYear || '')}</i></div>
           <div class="nw-tabs">${NOW_TABS.map((t, i) => `<button class="${i === NOW.pg ? 'on' : ''}" onclick="nowGo(${i})">${t}</button>`).join('')}</div>
           <div class="nw-chips"><span class="chip live">${C.open ? 'OPEN' : 'CLOSED'}</span><span class="chip k">TIME <b>${hh(C.now.getHours() + C.now.getMinutes() / 60)}</b></span><span class="chip k">${{ D: 'WEEKDAY', E: 'WEEKEND', H: 'HOLIDAY' }[C.wKind(C.td)]} <b>×${C.wT}</b></span><span class="chip" title="คิดจาก ${nwE((C.d.weights || {}).nWd || 0)} วันธรรมดา / ${nwE((C.d.weights || {}).nWe || 0)} วันหยุด">ส–อา <b>×${C.Wr}</b>${(C.d.weights || {}).est ? ' (ประมาณ)' : ''}</span><span class="chip k">DAY <b>${String(C.td).padStart(2, '0')}/${C.D}</b></span><span class="chip">LEFT <b>${C.left}D</b></span><span class="chip">SYNC <b>D${String(C.dataDay).padStart(2, '0')}</b></span></div></div>
-        <div class="nw-pages" id="nwPages">${[nowP1, nowP2, nowP3, nowP4].map(f => `<section class="nw-pg"><div class="nw-fit">${f(C)}</div></section>`).join('')}</div>
+        <div class="nw-pages" id="nwPages">${[nowP1, nowP2, nowP3, nowP4, nowP5].map(f => `<section class="nw-pg"><div class="nw-fit">${f(C)}</div></section>`).join('')}</div>
         <div class="nw-tick"><span>▶ LIVE FEED · TODAY &nbsp; ${tick}</span></div>
-        <div class="nw-dots">${NOW_TABS.map((_, i) => `<i class="${i === NOW.pg ? 'on' : ''}"></i>`).join('')}</div>`;
+        <div class="nw-dots">${NOW_TABS.map((_, i) => `<i class="${i === NOW.pg ? 'on' : ''}"></i>`).join('')}</div>${NOW.fo ? nowFocusOv(C) : ''}`;
       const p = document.getElementById('nwPages');
       nowFit(); requestAnimationFrame(nowFit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(nowFit);
       p.scrollLeft = keep ? scl : NOW.pg * p.clientWidth;
@@ -5571,6 +5575,7 @@
       google.script.run.withSuccessHandler(r => { if (r && r.ok) { NOW.d.nowMap = r.map; nowRender(true); setTimeout(nowLoad, 400); } else alert('บันทึกไม่สำเร็จ'); })
         .withFailureHandler(e => alert('บันทึกไม่สำเร็จ: ' + e.message)).saveNowMap(map);
     }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && NOW.fo) nowFocus(null); });
     function nowGo(i) { NOW.pg = i; const p = document.getElementById('nwPages'); if (p) p.scrollTo({ left: i * p.clientWidth, behavior: 'smooth' }); nowMark(); haptic(6); }
     function nowMark() { document.querySelectorAll('#page-now .nw-tabs button').forEach((b, j) => b.classList.toggle('on', j === NOW.pg)); document.querySelectorAll('#page-now .nw-dots i').forEach((b, j) => b.classList.toggle('on', j === NOW.pg)); }
     window.addEventListener('resize', () => { const p = document.getElementById('nwPages'); if (p) { nowFit(); p.scrollLeft = NOW.pg * p.clientWidth; } });
@@ -5704,6 +5709,51 @@
             <div class="lab">FOCUS · NEED/DAY<b>MOM ${nwE(b.momRev || '--')}</b></div>
             <div class="chipg">${K.map(k => `<span class="${k.na ? 'na' : k.ok ? 'ok' : ''}" title="${nwE(k.n)}">${nwE(stShort ? stShort(k.n) : k.n)}<b>${k.na ? '--' : k.ok ? '✓' : k.per + '/D'}</b></span>`).join('')}</div>
           </div>`; }).join('')}</div>`;
+    }
+
+    // 05 FOCUS — งานโฟกัสทั้งเดือน ผ่าน / ไม่ผ่าน · แตะ = ดูว่าแบรนด์ไหนยังติด
+    //   % เดือน = ชิ้นที่ทำได้ ÷ ฐานเครื่อง (ตามที่ตั้งในแอป) · แยกแบรนด์จาก fcBrand (ซิงค์ล่าสุด)
+    function nowFocusRows(C) {
+      const fb = C.d.fcBrand || {};
+      return (C.d.focus || []).map((f, i) => {
+        const t = Number(f.target) || 0, mon = Number(f.currentPer) || 0, cnt = Number(f.count) || 0, base = Number(f.base) || 0;
+        const B = ((fb[f.name] || {}).rows || []).map(r => { const p = r.base > 0 ? r.count / r.base * 100 : null;
+          return { brand: String(r.brand || '-'), base: Number(r.base) || 0, count: Number(r.count) || 0, p, ok: t > 0 && p != null ? p >= t : null, gap: t > 0 && r.base > 0 ? Math.max(0, Math.ceil(t / 100 * r.base - r.count - 1e-9)) : 0 }; })
+          .sort((a, b) => (a.ok === false ? 0 : 1) - (b.ok === false ? 0 : 1) || b.gap - a.gap || b.base - a.base);
+        const ok = t > 0 && base > 0 ? mon >= t : null, gap = t > 0 && base > 0 ? Math.max(0, Math.ceil(t / 100 * base - cnt - 1e-9)) : 0;
+        return { i, f, t, mon, cnt, base, ok, gap, B, stuck: B.filter(b => b.ok === false), noDev: Number((fb[f.name] || {}).noDev) || 0, kpi: f.kpi !== false, today: nwFocusToday(C.feed.store.ft, f.name) };
+      }).sort((a, b) => (b.kpi - a.kpi) || ((a.ok === false ? 0 : 1) - (b.ok === false ? 0 : 1)) || (b.gap - a.gap));
+    }
+    function nowP5(C) {
+      const R = nowFocusRows(C); if (!R.length) return '<div class="empty">ยังไม่มีงานโฟกัสที่ตั้งไว้</div>';
+      const nP = R.filter(x => x.ok === true).length, nF = R.filter(x => x.ok === false).length;
+      return `<div class="lab" style="padding:0 2px">FOCUS · <span class="th">งานโฟกัสทั้งเดือน — แตะการ์ดเพื่อดูว่าแบรนด์ไหนยังติด</span><b>PASS ${nP} · FAIL ${nF}</b></div>
+        <div class="p2-grid">${R.map(x => { const w = x.t ? Math.min(100, x.mon / Math.max(x.t, 1e-9) * 100) : 0;
+          return `<button class="hud nw-fcard ${x.ok == null ? 'dim' : x.ok ? '' : 'o'}" onclick="nowFocus(${x.i})" style="display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;font:inherit;color:inherit">
+            <div class="lab"><span class="th" style="font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nwE(x.f.name)}${x.kpi ? ' <b>KPI</b>' : ''}</span>${nwPF(x.ok, x.ok == null ? 'N/A' : null)}</div>
+            <div style="display:flex;align-items:flex-end;gap:10px"><div class="${x.ok ? 'dg' : 'dw'}" style="font-size:clamp(26px,3.2vw,36px)">${x.base ? nwP(x.mon) : '--'}</div><div class="lab" style="flex:1;justify-content:flex-end">TGT <b style="font-size:13px">${x.t || '--'}%</b></div></div>
+            <div class="bar" style="position:relative"><i class="${x.ok ? '' : 'o'}" style="width:${w}%"></i></div>
+            <div class="lab"><span>${nwN(x.cnt)} / ${nwN(x.base)} ชิ้น · วันนี้ ${nwN(x.today)}</span><b>${x.ok === false ? 'ขาด ' + nwN(x.gap) : x.ok ? '✓' : ''}</b></div>
+            <div class="lab" style="color:${x.stuck.length ? '#FF9F0A' : '#FFD600'}">${x.stuck.length ? `⚠ ติดอยู่ ${x.stuck.length} แบรนด์` : x.B.length ? '✓ ทุกแบรนด์ผ่าน' : 'ยังไม่มีข้อมูลแยกแบรนด์'}<span>แตะดู ›</span></div>
+            ${x.stuck.length ? `<div class="chipg">${x.stuck.slice(0, 5).map(b => `<span>${nwE(b.brand)}<b>${nwP(b.p)}</b></span>`).join('')}${x.stuck.length > 5 ? `<span class="na">+${x.stuck.length - 5}</span>` : ''}</div>` : ''}
+          </button>`; }).join('')}</div>`;
+    }
+    function nowFocus(i) { NOW.fo = i == null ? null : ((NOW.d && NOW.d.focus || [])[i] || {}).name || null; haptic(8); nowRender(true); }
+    function nowFocusOv(C) {
+      const x = nowFocusRows(C).find(r => r.f.name === NOW.fo); if (!x) { NOW.fo = null; return ''; }
+      return `<div class="nw-ov" onclick="if(event.target===this)nowFocus(null)"><div class="hud ${x.ok === false ? 'o' : ''}" style="display:flex;flex-direction:column;gap:8px">
+        <div class="lab"><span class="th" style="font-size:17px;color:#fff">${nwE(x.f.name)}${x.kpi ? ' <b>KPI</b>' : ''}</span>${nwPF(x.ok, x.ok == null ? 'N/A' : null)}<button class="nw-x" onclick="nowFocus(null)" aria-label="ปิด">✕</button></div>
+        <div class="kv" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><small>MONTH</small><b class="${x.ok ? 'y' : 'r'}">${x.base ? nwP(x.mon) : '--'}</b></div><div><small>TARGET</small><b>${x.t || '--'}%</b></div><div><small>ทำได้ / ฐาน</small><b>${nwN(x.cnt)} / ${nwN(x.base)}</b></div><div><small>ขาดอีก</small><b class="${x.gap ? 'r' : 'y'}">${x.ok === false ? nwN(x.gap) + ' ชิ้น' : '✓'}</b></div></div>
+        <div class="lab" style="margin-top:4px">BY BRAND · <span class="th">แบรนด์ไหนยังติด (เรียงจากขาดมากสุด)</span><span>เส้นขาว = เป้า ${x.t || '--'}%</span></div>
+        ${x.B.length ? x.B.map(b => { const mx = Math.max(x.t * 1.6, 100), w = b.p == null ? 0 : Math.min(100, b.p / mx * 100), tl = Math.min(100, x.t / mx * 100);
+          return `<div class="ls-r" style="grid-template-columns:96px minmax(0,1fr) 64px 92px;align-items:center;${b.ok === false ? '' : 'opacity:.8'}"><span class="nm" style="color:${b.ok === false ? '#FF9F0A' : '#fff'}">${nwE(b.brand)}</span>
+            <div class="bar" style="position:relative;height:8px"><i class="${b.ok === false ? 'o' : ''}" style="width:${w}%"></i>${x.t ? `<u style="left:${tl}%"></u>` : ''}</div>
+            <span class="dg" style="font-size:14px;text-align:right">${b.p == null ? '--' : nwP(b.p)}</span>
+            <span class="v" style="text-align:right">${b.ok === false ? `<b style="color:#FF9F0A">ขาด ${nwN(b.gap)}</b>` : b.ok ? '<b style="color:#FFD600">PASS</b>' : 'ไม่มีฐาน'}<br><small style="color:#A08A80">${nwN(b.count)}/${nwN(b.base)}</small></span></div>`; }).join('')
+          : '<div class="empty">ยังไม่มีข้อมูลแยกแบรนด์ — รอ 🚀 ซิงค์ระบบรอบถัดไป</div>'}
+        ${x.noDev ? `<div class="lab" style="color:#A08A80">ไม่ระบุแบรนด์ (หาเครื่องในบิลไม่เจอ) ${nwN(x.noDev)} ชิ้น</div>` : ''}
+        <div class="lab" style="color:#A08A80">ขาด = ชิ้นที่ต้องเพิ่มให้ถึงเป้า ณ ฐานเครื่องตอนนี้ · ข้อมูลรายเดือนจากซิงค์ล่าสุด (D${String(C.dataDay).padStart(2, '0')})</div>
+      </div></div>`;
     }
 
     // 04 WHO SOLD (Check List · ชื่อตามล็อกอิน)
