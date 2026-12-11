@@ -2300,7 +2300,7 @@
     #page-now .nw-seg button { font: inherit; font-size: 12px; padding: 4px 12px; background: transparent; color: #FFD600; border: 0; cursor: pointer; letter-spacing: 0; }
     #page-now .nw-seg button.on { background: #FFD600; color: #111; font-weight: 700; }
     #page-now .nw-fcard { border: 0; } #page-now .nw-fcard:active { transform: scale(.98); }
-    #page-now .nw-ov { position: fixed; inset: 0; z-index: 80; background: rgba(8,5,4,.94); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    #page-now .nw-ov { position: fixed; inset: 0; z-index: 80; background: linear-gradient(rgba(255,214,0,.035) 1px, transparent 1px) 0 0 / 100% 24px, linear-gradient(90deg, rgba(255,214,0,.035) 1px, transparent 1px) 0 0 / 24px 100%, radial-gradient(70% 55% at 85% 0%, #4a1c0b 0%, rgba(61,23,10,0) 60%), radial-gradient(60% 50% at 0% 100%, #331107 0%, rgba(42,14,5,0) 70%), #120502; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
     #page-now .nw-ov { padding: 8px !important; }
     #page-now .nw-ov > .hud { width: 100%; height: 100%; max-height: none; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; }
     #page-now .nw-fkv b { font-size: clamp(20px, 2.2vw, 30px) !important; }
@@ -2330,6 +2330,15 @@
     #page-now .nw-brow .st b { font-size: 14px; color: var(--c); }
     @media (max-width: 860px) { #page-now .nw-brow { grid-template-columns: 92px minmax(0, 1fr) 62px; } #page-now .nw-brow .st { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; } #page-now .nw-brow .pc { font-size: 18px; } }
     #page-now .nw-fkv { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    #page-now .nw-ov > .hud.nw-fov { background: linear-gradient(180deg, rgba(255,214,0,.07), rgba(255,214,0,0) 140px), radial-gradient(50% 40% at 100% 0%, rgba(255,120,40,.10), transparent 70%); border-color: rgba(255,214,0,.35); box-shadow: inset 0 0 60px rgba(0,0,0,.35); }
+    #page-now .nw-fov.o { border-color: rgba(255,159,10,.45); }
+    #page-now .nw-fov > .lab:first-child { padding-bottom: 10px; border-bottom: 1px solid rgba(255,214,0,.18); }
+    #page-now .nw-fov > .lab:first-child .th { font-size: 22px !important; letter-spacing: .02em; text-shadow: 0 0 18px rgba(255,214,0,.25); }
+    #page-now .nw-fkv > div { background: linear-gradient(180deg, rgba(255,214,0,.06), rgba(0,0,0,.25)); border: 1px solid rgba(255,214,0,.16); border-left: 3px solid #FFD600; border-radius: 10px; padding: 8px 12px; }
+    #page-now .nw-fsec { background: linear-gradient(180deg, rgba(61,23,10,.55), rgba(18,5,2,.55)); border: 1px solid rgba(255,214,0,.16); border-radius: 14px; padding: 12px; }
+    #page-now .nw-fsec > .lab:first-child { color: #FFD600; }
+    #page-now .nw-brow { background: linear-gradient(90deg, rgba(255,255,255,.05), rgba(255,255,255,.015)); }
+    #page-now .nw-box { background: linear-gradient(180deg, rgba(255,214,0,.05), rgba(0,0,0,.2)); }
     #page-now .nw-fcols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
     #page-now .nw-fsec { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     @media (max-width: 860px) { #page-now .nw-fcols { grid-template-columns: minmax(0, 1fr); } #page-now .nw-fkv { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -2374,6 +2383,32 @@
     #page-now .p1-focus { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
     #page-now .p2-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     #page-now .p4-top { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    #page-now .p4-rk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+    #page-now .p4-rk > .hud { display: flex; flex-direction: column; gap: 4px; }
+    #page-now .rk-h, #page-now .rk-r { display: grid; gap: 10px; align-items: center; }
+    #page-now .rk-h.s, #page-now .rk-r.s { grid-template-columns: 30px 92px minmax(0, 1fr) 46px 130px 52px; }
+    #page-now .rk-h.p, #page-now .rk-r.p { grid-template-columns: 30px 108px minmax(0, 1fr) 60px 130px 52px; }
+    #page-now .rk-h { font: 400 10px var(--mono); letter-spacing: .1em; color: #A08A80; padding: 2px 8px; }
+    #page-now .rk-h span:nth-child(n+4) { text-align: right; }
+    #page-now .rk-r { padding: 7px 8px; border-radius: 10px; background: rgba(255,255,255,.03); }
+    #page-now .rk-r.me { box-shadow: inset 3px 0 0 #FFD600; }
+    #page-now .rk-r .no { font: 800 20px var(--mono); color: #FFD600; text-align: center; }
+    #page-now .rk-r .no.lo { color: #8E8070; font-size: 16px; }
+    #page-now .rk-r .nm { font-size: 15px; font-weight: 700; color: #fff; display: flex; flex-direction: column; line-height: 1.15; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #page-now .rk-r .nm .pc { font: 700 9px var(--mono); color: #111; background: #FF9F0A; padding: 1px 4px; border-radius: 3px; align-self: flex-start; margin-top: 2px; }
+    #page-now .rk-r .uu { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 8px; align-items: center; }
+    #page-now .rk-r .uu b { font: 800 19px var(--mono); color: #fff; grid-row: span 2; }
+    #page-now .rk-r .ub { height: 9px; border-radius: 5px; background: rgba(255,255,255,.08); overflow: hidden; } #page-now .rk-r .ub i { display: block; height: 100%; background: #FFD600; border-radius: 5px; }
+    #page-now .rk-r small { font-size: 10.5px; color: #A08A80; font-weight: 400; }
+    #page-now .rk-r .v { font: 700 15px var(--mono); color: #fff; text-align: right; display: flex; flex-direction: column; line-height: 1.15; }
+    #page-now .rk-r .att { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 2px 6px; align-items: center; }
+    #page-now .rk-r .att b { font: 800 16px var(--mono); color: #FFD600; grid-row: span 2; }
+    #page-now .rk-r .ab { position: relative; height: 7px; border-radius: 4px; background: rgba(255,255,255,.08); } #page-now .rk-r .ab i { position: absolute; left: 0; top: 0; bottom: 0; background: #FFD600; border-radius: 4px; }
+    #page-now .rk-r .ab u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #fff; }
+    #page-now .rk-r .ex { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+    #page-now .rk-r .ex span { font: 400 10.5px var(--mono); color: #FFB340; border: 1px solid rgba(255,159,10,.35); border-radius: 5px; padding: 1px 6px; } #page-now .rk-r .ex b { color: #fff; }
+    @media (max-width: 1100px) { #page-now .p4-rk { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 560px) { #page-now .rk-h { display: none; } #page-now .rk-r.s, #page-now .rk-r.p { grid-template-columns: 26px minmax(0, 1fr) 110px; } #page-now .rk-r .uu { grid-column: 2 / -1; } #page-now .rk-r > .v { display: none; } #page-now .rk-r .att { grid-column: 3; grid-row: 1; } }
     #page-now .p4-main { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 8px; flex: 1; min-height: 0; }
     @media (max-width: 1100px) { #page-now .p1-sales { grid-template-columns: minmax(0, 1fr) auto; } #page-now .p1-sales .p1-chart { grid-column: 1 / -1; order: 3; } #page-now .p1-focus { grid-template-columns: repeat(3, minmax(0, 1fr)); } #page-now .p2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 760px) {
@@ -2832,7 +2867,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.11-06';
+    const APP_VER = '2026.12.11-08';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -5865,8 +5900,54 @@
       </div></div>`;
     }
 
-    // 04 WHO SOLD (Check List · ชื่อตามล็อกอิน)
+    // 04 WHO SOLD — แยก 2 กลุ่ม: พนักงานร้าน / PC แบรนด์ · จัดอันดับ ให้ตัวเลขบอกเอง (ไม่ติดป้ายใคร)
+    try { NOW.p4v = localStorage.getItem('now_p4v') === 'mx' ? 'mx' : 'rk'; } catch (e) { NOW.p4v = 'rk'; }
+    function nowP4View(v) { NOW.p4v = v === 'mx' ? 'mx' : 'rk'; try { localStorage.setItem('now_p4v', NOW.p4v); } catch (e) { } haptic(6); nowRender(true); }
     function nowP4(C) {
+      const seg = `<span class="nw-seg"><button class="${NOW.p4v !== 'mx' ? 'on' : ''}" onclick="nowP4View('rk')">อันดับ</button><button class="${NOW.p4v === 'mx' ? 'on' : ''}" onclick="nowP4View('mx')">MATRIX</button></span>`;
+      return `<div class="lab" style="padding:0 2px;align-items:center;gap:10px">WHO SOLD ${seg}<span class="th" style="flex:1">${NOW.p4v === 'mx' ? 'ใครขายแบรนด์ไหน / ทำงานโฟกัสอะไร' : 'พนักงานร้าน · PC แบรนด์ — ทั้งเดือน จาก Check List'}</span></div>` + (NOW.p4v === 'mx' ? nowP4mx(C) : nowP4rk(C));
+    }
+    function nowP4rk(C) {
+      const L = C.feed.list || [], pc = C.d.pc || {};
+      if (!L.length) return '<div class="empty">ยังไม่มีรายการใน Check List เดือนนี้</div>';
+      const own = e => { const k = String(e.emp).trim().toUpperCase(); return Object.prototype.hasOwnProperty.call(pc, k) ? (pc[k] || '?') : ''; };
+      const tu = L.reduce((a, e) => a + e.u, 0), tf = L.reduce((a, e) => a + e.f, 0), tAtt = tu ? tf / tu : 0;
+      const meNick = String((currentUser && (currentUser.nick || currentUser.name)) || '').toUpperCase();
+      const rkOf = (A, k) => { const v = A.map(k); return x => 1 + v.filter(z => z > k(x) + 1e-9).length; };
+      // พนักงานร้าน
+      const S = L.filter(e => !own(e)).map(e => ({ e, u: e.u, f: e.f, att: e.u ? e.f / e.u : 0, bare: e.bare, r: e.r || 0, bp: e.u ? e.bare / e.u * 100 : 0 })).sort((a, b) => b.u - a.u || b.att - a.att);
+      // PC แบรนด์
+      const P = L.filter(e => own(e)).map(e => { const o = own(e), bs = Object.keys(e.br || {}), ex = o === '?' ? [] : bs.filter(b => !b.includes(o));
+          const hu = ex.reduce((a, b) => a + e.br[b].u, 0), hr = ex.reduce((a, b) => a + (e.br[b].r || 0), 0), ou = e.u - hu;
+          return { e, o, u: e.u, ou, hu, hr, hp: e.u ? hu / e.u * 100 : 0, f: e.f, att: e.u ? e.f / e.u : 0, bare: e.bare, bp: e.u ? e.bare / e.u * 100 : 0, ex: ex.map(b => [b, e.br[b].u]).filter(z => z[1] > 0).sort((a, b) => b[1] - a[1]) }; })
+        .sort((a, b) => b.hu - a.hu || b.hr - a.hr || b.att - a.att);
+      const sU = S.reduce((a, x) => a + x.u, 0), sF = S.reduce((a, x) => a + x.f, 0), pU = P.reduce((a, x) => a + x.u, 0), pF = P.reduce((a, x) => a + x.f, 0), pH = P.reduce((a, x) => a + x.hu, 0), pHR = P.reduce((a, x) => a + x.hr, 0);
+      const sAttRk = rkOf(S, x => x.att), pAttRk = rkOf(P, x => x.att), sAvg = sU ? sF / sU : 0, pAvg = pU ? pF / pU : 0;
+      const mxU = Math.max(1, ...S.map(x => x.u)), mxH = Math.max(1, ...P.map(x => x.hu)), mxA = Math.max(.01, ...L.map(e => e.u ? e.f / e.u : 0));
+      const me = x => String(x.e.emp).toUpperCase() === meNick ? ' me' : '';
+      const attCell = (a, rk, n, avg) => `<div class="att"><b>${a.toFixed(2)}</b><div class="ab"><i style="width:${a / mxA * 100}%"></i><u style="left:${avg / mxA * 100}%"></u></div><small>ATT #${rk}/${n}</small></div>`;
+      const tiles = [['ทั้งร้าน', nwN(tu) + ' เครื่อง', 'ATT ' + tAtt.toFixed(2) + ' · งาน ' + nwN(tf) + ' ชิ้น'],
+        ['พนักงานร้าน ' + S.length + ' คน', nwN(sU) + ' เครื่อง', 'ATT ' + sAvg.toFixed(2) + ' · ' + (tu ? Math.round(sU / tu * 100) : 0) + '% ของร้าน'],
+        ['PC แบรนด์ ' + P.length + ' คน', nwN(pU) + ' เครื่อง', 'ATT ' + pAvg.toFixed(2) + ' · ' + (tu ? Math.round(pU / tu * 100) : 0) + '% ของร้าน'],
+        ['PC ช่วยร้าน (แบรนด์อื่น)', nwN(pH) + ' เครื่อง', '฿' + nwN(pHR) + ' · ' + (pU ? Math.round(pH / pU * 100) : 0) + '% ของที่ PC ขาย']];
+      return `<div class="p4-top">${tiles.map(([l, v, s2], i) => `<div class="hud ${i === 3 ? 'o' : ''}"><div class="lab">${l}</div><div class="dg" style="font-size:28px;margin:4px 0">${v}</div><div class="lab">${s2}</div></div>`).join('')}</div>
+        <div class="p4-rk">
+          <div class="hud" style="min-width:0"><div class="lab">STAFF · <span class="th">พนักงานร้าน — เรียงตามจำนวนเครื่อง</span><span>เส้นขาว = ATT เฉลี่ยกลุ่ม ${sAvg.toFixed(2)}</span></div>
+            <div class="rk-h s"><span>#</span><span>ชื่อ</span><span>เครื่อง · สัดส่วนร้าน</span><span>งาน</span><span>ATT</span><span>เปล่า</span></div>
+            ${S.length ? S.map((x, i) => `<div class="rk-r s${me(x)}"><span class="no${i > 2 ? ' lo' : ''}">${i + 1}</span><span class="nm">${nwE(x.e.emp)}</span>
+              <div class="uu"><b>${nwN(x.u)}</b><div class="ub"><i style="width:${x.u / mxU * 100}%"></i></div><small>${tu ? (x.u / tu * 100).toFixed(1) : 0}%</small></div>
+              <span class="v">${nwN(x.f)}</span>${attCell(x.att, sAttRk(x), S.length, sAvg)}<span class="v bp">${nwN(x.bare)}<small>${Math.round(x.bp)}%</small></span></div>`).join('') : '<div class="empty">ไม่มีพนักงานร้านในเดือนนี้</div>'}
+          </div>
+          <div class="hud o" style="min-width:0"><div class="lab" style="color:#FF9F0A">PC · <span class="th">PC แบรนด์ — เรียงตามช่วยร้านขายแบรนด์อื่น</span><span>เส้นขาว = ATT เฉลี่ยกลุ่ม ${pAvg.toFixed(2)}</span></div>
+            <div class="rk-h p"><span>#</span><span>ชื่อ</span><span>ช่วยร้าน</span><span>แบรนด์ตัวเอง</span><span>ATT</span><span>เปล่า</span></div>
+            ${P.length ? P.map((x, i) => `<div class="rk-r p${me(x)}"><span class="no${i > 2 ? ' lo' : ''}">${i + 1}</span><span class="nm">${nwE(x.e.emp)}<small class="pc">PC ${nwE(x.o)}</small></span>
+              <div class="uu"><b>${x.o === '?' ? '--' : nwN(x.hu)}</b><div class="ub"><i style="width:${x.hu / mxH * 100}%;background:#FF9F0A"></i></div><small>${x.o === '?' ? 'ยังไม่ระบุแบรนด์' : x.hp.toFixed(0) + '% ของที่ขาย · ฿' + nwN(x.hr)}</small></div>
+              <span class="v">${nwN(x.ou)}<small>รวม ${nwN(x.u)}</small></span>${attCell(x.att, pAttRk(x), P.length, pAvg)}<span class="v bp">${nwN(x.bare)}<small>${Math.round(x.bp)}%</small></span>
+              ${x.ex.length ? `<div class="ex">${x.ex.map(([b, n]) => `<span>${nwE(b)} <b>${n}</b></span>`).join('')}</div>` : ''}</div>`).join('') : '<div class="empty">ยังไม่มี PC แบรนด์ (ตั้งในหน้าจัดการทีม)</div>'}
+          </div></div>
+        <div class="lab" style="color:#A08A80">ATT = ชิ้นงานโฟกัส ÷ เครื่องที่ขาย · เปล่า = เครื่องที่ไม่มีงานโฟกัสเลย · ช่วยร้าน = PC ขายเครื่องแบรนด์อื่นที่ไม่ใช่แบรนด์ตัวเอง</div>`;
+    }
+    function nowP4mx(C) {
       const L = C.feed.list || [], pc = C.d.pc || {};
       if (!L.length) return '<div class="empty">ยังไม่มีรายการใน Check List เดือนนี้</div>';
       const bt = {}; L.forEach(e => Object.keys(e.br).forEach(b => { bt[b] = (bt[b] || 0) + e.br[b].u; }));
