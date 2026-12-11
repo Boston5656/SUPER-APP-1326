@@ -2300,8 +2300,23 @@
     #page-now .nw-seg button { font: inherit; font-size: 12px; padding: 4px 12px; background: transparent; color: #FFD600; border: 0; cursor: pointer; letter-spacing: 0; }
     #page-now .nw-seg button.on { background: #FFD600; color: #111; font-weight: 700; }
     #page-now .nw-fcard { border: 0; } #page-now .nw-fcard:active { transform: scale(.98); }
-    #page-now .nw-ov { position: fixed; inset: 0; z-index: 80; background: rgba(8,5,4,.74); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
-    #page-now .nw-ov > .hud { width: min(1180px, 100%); max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    #page-now .nw-ov { position: fixed; inset: 0; z-index: 80; background: rgba(8,5,4,.94); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    #page-now .nw-ov { padding: 8px !important; }
+    #page-now .nw-ov > .hud { width: 100%; height: 100%; max-height: none; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; }
+    #page-now .nw-fkv b { font-size: clamp(20px, 2.2vw, 30px) !important; }
+    #page-now .nw-fov .lab { font-size: 12px; }
+    #page-now .nw-blg { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #C9B8A8; margin: 2px 0 4px; }
+    #page-now .nw-blg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    #page-now .nw-brow { display: grid; grid-template-columns: 130px minmax(0, 1fr) 84px 96px; gap: 12px; align-items: center; padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,.035); border-left: 4px solid var(--c); }
+    #page-now .nw-brow .nm { font-size: 16px; font-weight: 700; color: #fff; display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    #page-now .nw-brow small { font-size: 11px; font-weight: 400; color: #A08A80; }
+    #page-now .nw-brow .tr { position: relative; height: 18px; border-radius: 9px; background: rgba(255,255,255,.08); }
+    #page-now .nw-brow .tr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 9px; background: var(--c); box-shadow: 0 0 10px var(--c); }
+    #page-now .nw-brow .tr u { position: absolute; top: -5px; bottom: -5px; width: 3px; border-radius: 2px; background: #fff; }
+    #page-now .nw-brow .pc { font-size: 22px; font-weight: 800; color: var(--c); text-align: right; font-variant-numeric: tabular-nums; }
+    #page-now .nw-brow .st { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+    #page-now .nw-brow .st b { font-size: 14px; color: var(--c); }
+    @media (max-width: 860px) { #page-now .nw-brow { grid-template-columns: 92px minmax(0, 1fr) 62px; } #page-now .nw-brow .st { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; } #page-now .nw-brow .pc { font-size: 18px; } }
     #page-now .nw-fkv { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     #page-now .nw-fcols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
     #page-now .nw-fsec { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -2805,7 +2820,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.11-04';
+    const APP_VER = '2026.12.11-05';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -5749,6 +5764,9 @@
         function srt(A) { return A.sort((a, b) => (a.ok === false ? 0 : 1) - (b.ok === false ? 0 : 1) || b.gap - a.gap || b.base - a.base); }
       }).sort((a, b) => (b.kpi - a.kpi) || ((a.ok === false ? 0 : 1) - (b.ok === false ? 0 : 1)) || (b.gap - a.gap));
     }
+    // สีแบรนด์ (ตามที่บอสขอ): ผ่านเป้า = เขียว · เกินครึ่งของเป้า = ฟ้า · ต่ำกว่าครึ่ง = แดง
+    function nwBC(p, t) { if (p == null || !(t > 0)) return '#8E8E93'; return p >= t ? '#34C759' : p >= t / 2 ? '#32ADE6' : '#FF3B30'; }
+    function nwBL(p, t) { if (p == null || !(t > 0)) return 'ไม่มีฐาน'; return p >= t ? 'ผ่าน' : p >= t / 2 ? 'เกินครึ่ง' : 'ไม่ผ่าน'; }
     function nowFocusSeg() {
       return `<span class="nw-seg"><button class="${NOW.fm === 'd' ? 'on' : ''}" onclick="nowFocusMode('d')">วันนี้</button><button class="${NOW.fm !== 'd' ? 'on' : ''}" onclick="nowFocusMode('m')">ทั้งเดือน</button></span>`;
     }
@@ -5767,7 +5785,7 @@
             <div class="bar" style="position:relative"><i class="${x.ok ? '' : 'o'}" style="width:${w}%"></i></div>
             <div class="lab"><span>${sub}</span><b>${x.ok === false ? 'ขาด ' + nwN(x.gap) : x.ok ? '✓' : ''}</b></div>
             <div class="lab" style="color:${x.stuck.length ? '#FF9F0A' : '#FFD600'}">${st}<span>แตะดู ›</span></div>
-            ${x.stuck.length ? `<div class="chipg">${x.stuck.slice(0, 5).map(b => `<span>${nwE(b.brand)}<b>${nwP(b.p)}</b></span>`).join('')}${x.stuck.length > 5 ? `<span class="na">+${x.stuck.length - 5}</span>` : ''}</div>` : ''}
+            ${x.stuck.length ? `<div class="chipg">${x.stuck.slice(0, 5).map(b => `<span>${nwE(b.brand)}<b style="color:${nwBC(b.p, x.t)}">${nwP(b.p)}</b></span>`).join('')}${x.stuck.length > 5 ? `<span class="na">+${x.stuck.length - 5}</span>` : ''}</div>` : ''}
           </button>`; }).join('')}</div>`;
     }
     function nowFocus(i) { NOW.fo = i == null ? null : ((NOW.d && NOW.d.focus || [])[i] || {}).name || null; haptic(8); nowRender(true); }
@@ -5786,21 +5804,21 @@
       const S = (C.feed.list || []).map(e => ({ n: e.emp, v: nwFocusToday(day ? e.tft : e.ft, nm), u: day ? (e.tu || 0) : (e.u || 0) })).filter(e => e.v || e.u).sort((a, b) => b.v - a.v || b.u - a.u);
       const sMx = Math.max(1, ...S.map(e => e.v));
       const nk = nwNorm(nm), F = (C.feed.feed || []).filter(r => String(r.focus || '').split(' + ').some(z => { const n = nwNorm(z.replace(/\s×\d+$/, '')); return n && (n === nk || n.includes(nk) || nk.includes(n)); }));
-      const brands = x.B.length ? x.B.map(b => { const mx = Math.max(t * 1.6, 100), w = b.p == null ? 0 : Math.min(100, b.p / mx * 100), tl = Math.min(100, t / mx * 100);
-          return `<div class="ls-r" style="grid-template-columns:88px minmax(0,1fr) 58px 58px 62px;align-items:center;${b.ok === false ? '' : 'opacity:.85'}"><span class="nm" style="color:${b.ok === false ? '#FF9F0A' : '#fff'}">${nwE(b.brand)}</span>
-            <div class="bar" style="position:relative;height:8px"><i class="${b.ok === false ? 'o' : ''}" style="width:${w}%"></i>${t ? `<u style="left:${tl}%"></u>` : ''}</div>
-            <span class="v" style="text-align:right">${nwN(b.count)}/${nwN(b.base)}</span>
-            <span class="dg" style="font-size:14px;text-align:right">${b.p == null ? '--' : nwP(b.p)}</span>
-            <span class="v" style="text-align:right">${b.ok === false ? `<b style="color:#FF9F0A">ขาด ${nwN(b.gap)}</b>` : b.ok ? '<b style="color:#FFD600">PASS</b>' : '—'}</span></div>`; }).join('')
+      const brands = x.B.length ? `<div class="nw-blg"><span><i style="background:#34C759"></i>ผ่านเป้า</span><span><i style="background:#32ADE6"></i>เกินครึ่งของเป้า</span><span><i style="background:#FF3B30"></i>ไม่ถึงครึ่ง</span><span><i style="background:#fff;width:3px"></i>เส้นเป้า ${t || '--'}%</span></div>` + x.B.map(b => {
+          const mx = Math.max(t * 1.5, (b.p || 0) * 1.05, 10), w = b.p == null ? 0 : Math.min(100, b.p / mx * 100), tl = Math.min(100, t / mx * 100), c = nwBC(b.p, t);
+          return `<div class="nw-brow" style="--c:${c}"><div class="nm">${nwE(b.brand)}<small>${nwN(b.count)} / ${nwN(b.base)} ${day ? 'เครื่อง' : 'ชิ้น/ฐาน'}</small></div>
+            <div class="tr"><i style="width:${w}%"></i>${t ? `<u style="left:${tl}%"></u>` : ''}</div>
+            <div class="pc">${b.p == null ? '--' : nwP(b.p)}</div>
+            <div class="st"><b>${nwBL(b.p, t)}</b><small>${b.ok === false ? 'ขาด ' + nwN(b.gap) + ' ชิ้น' : b.ok ? '✓ ถึงเป้า' : ''}</small></div></div>`; }).join('')
         : `<div class="empty">${x.noBT ? 'ต้องอัปเดต Check.gs ก่อน ถึงจะแยกแบรนด์รายวันได้' : day ? 'วันนี้ยังไม่มีเครื่องที่ขายในแบรนด์ของงานนี้' : 'ยังไม่มีข้อมูลแยกแบรนด์ — รอ 🚀 ซิงค์ระบบรอบถัดไป'}</div>`;
       const sumB = x.B.reduce((a, b) => (a.c += b.count, a.b += b.base, a), { c: 0, b: 0 });
       return `<div class="nw-ov" onclick="if(event.target===this)nowFocus(null)"><div class="hud nw-fov ${x.ok === false ? 'o' : ''}">
         <div class="lab" style="align-items:center;gap:8px;flex-wrap:wrap"><span class="th" style="font-size:19px;color:#fff;flex:1;min-width:160px">${nwE(nm)}${x.kpi ? ' <b>KPI</b>' : ''}</span>${nowFocusSeg()}${nwPF(x.ok, x.ok == null ? 'N/A' : null)}<button class="nw-x" onclick="nowFocus(null)" aria-label="ปิด">✕</button></div>
         <div class="kv nw-fkv">${top}</div>
         <div class="nw-fcols">
-          <div class="nw-fsec"><div class="lab">BY BRAND · <span class="th">${day ? 'วันนี้' : 'ทั้งเดือน'} — แบรนด์ไหนยังติด</span><span>ทำได้/${day ? 'เครื่อง' : 'ฐาน'} · % · ขาด</span></div>
+          <div class="nw-fsec"><div class="lab">BY BRAND · <span class="th">${day ? 'วันนี้' : 'ทั้งเดือน'} — แบรนด์ไหนยังติด</span></div>
             ${brands}
-            ${x.B.length ? `<div class="lab" style="border-top:1px dashed rgba(255,214,0,.25);padding-top:6px"><span>รวม ${x.B.length} แบรนด์ · ติด ${x.stuck.length} · ผ่าน ${x.B.filter(b => b.ok).length}</span><b>${nwN(sumB.c)}/${nwN(sumB.b)} · ${sumB.b ? nwP(sumB.c / sumB.b * 100) : '--'}</b></div>` : ''}
+            ${x.B.length ? `<div class="lab" style="border-top:1px dashed rgba(255,214,0,.25);padding-top:6px"><span>รวม ${x.B.length} แบรนด์ · <b style="color:#34C759">ผ่าน ${x.B.filter(b => b.ok).length}</b> · <b style="color:#32ADE6">เกินครึ่ง ${x.B.filter(b => !b.ok && b.p != null && t > 0 && b.p >= t / 2).length}</b> · <b style="color:#FF3B30">ไม่ผ่าน ${x.B.filter(b => b.p != null && t > 0 && b.p < t / 2).length}</b></span><b>${nwN(sumB.c)}/${nwN(sumB.b)} · ${sumB.b ? nwP(sumB.c / sumB.b * 100) : '--'}</b></div>` : ''}
             ${!day && x.noDev ? `<div class="lab" style="color:#A08A80">ไม่ระบุแบรนด์ (หาเครื่องในบิลไม่เจอ) ${nwN(x.noDev)} ชิ้น</div>` : ''}
           </div>
           <div class="nw-fsec"><div class="lab">DAILY · <span class="th">รายวันทั้งเดือน (% ต่อวัน)</span><span>${actD ? `ผ่าน ${passD}/${actD} วัน` : 'ยังไม่มีข้อมูล'}</span></div>
