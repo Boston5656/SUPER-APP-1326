@@ -84,12 +84,34 @@
     #pkFoot { display: flex; gap: calc(var(--u) * 1); justify-content: flex-end; align-items: center; } #pkFoot .dim { flex: 1; font-size: calc(var(--u) * 1.15); }
     #pkFoot button { font: inherit; font-weight: 800; padding: calc(var(--u) * .5) calc(var(--u) * 2); border: 0; cursor: pointer; }
     #rot { position: fixed; left: 50%; bottom: 3%; transform: translateX(-50%); background: #1C1418e0; color: var(--gold-l); padding: 6px 14px; border-radius: 99px; font-size: 13px; display: none; z-index: 30; }
-    @media (orientation: portrait) { #rot { display: block; } }
+    #fieldSp { display: none; }
+    /* 📱 แนวตั้ง: สนาม 16:9 ด้านบน · แผงข้อมูลเรียงลงมาด้านล่าง */
+    @media (orientation: portrait) {
+      body { align-items: stretch; }
+      #stage { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; display: flex; flex-direction: column; overflow-y: auto; gap: calc(var(--u) * .8); padding-bottom: calc(var(--u) * 2 + env(safe-area-inset-bottom)); background: #0b0709; }
+      #cv, #ov { bottom: auto; height: 56.25vw; }
+      #fieldSp { display: block; flex: 0 0 56.25vw; }
+      #stage > .pn { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto; margin: 0 calc(var(--u) * .8); flex-shrink: 0; }
+      #hBot { order: 1; flex-wrap: wrap; border-radius: calc(var(--u) * .4); }
+      #hBoss { order: 2; } #hDemon { order: 3; top: auto; } #hHeads { order: 4; }
+      #log { flex: 1 1 100%; order: 0; } #hBot [data-sys-back-slot] { order: -1; }
+      #wait { max-width: none; flex: 1; }
+      #pk { position: fixed; } #op { position: fixed; } #err { position: fixed; }
+      #opT { font-size: calc(var(--u) * 6.4); margin-top: 22vh; text-align: center; line-height: 1.05; }
+      #opS { font-size: calc(var(--u) * 2.4); } #opTap { font-size: calc(var(--u) * 2.4); bottom: 14%; }
+      #hTeam { display: block !important; order: 5; } #hMin { display: block !important; order: 6; }
+    }
+    #hTeam, #hMin { display: none; }
+    .tr { display: grid; grid-template-columns: calc(var(--u) * 4) 1fr auto; gap: calc(var(--u) * .3) calc(var(--u) * .8); align-items: center; padding: calc(var(--u) * .35) 0; border-bottom: 1px solid #ffffff10; }
+    .tr:last-child { border: 0; } .tr canvas { width: calc(var(--u) * 4); height: calc(var(--u) * 4); image-rendering: pixelated; grid-row: span 2; }
+    .tr .bar { height: calc(var(--u) * .7); } .tr .bar.rg > i { background: #FFA028; } .tr .bar.gr > i { background: #60E278; }
+    .tr small { font-size: calc(var(--u) * 1.1); }
     #err { position: absolute; inset: auto 0 18% 0; text-align: center; color: #FF8C96; font-size: calc(var(--u) * 1.5); text-shadow: 0 0 4px #000; z-index: 25; }
   </style>
 </head>
 <body class="opening">
 <div id="stage">
+  <div id="fieldSp"></div>
   <canvas id="cv" width="384" height="216"></canvas>
   <canvas id="ov"></canvas>
   <div id="hBoss" class="pn"><canvas id="bIc" width="64" height="64"></canvas><div style="flex:1;min-width:0">
@@ -107,13 +129,15 @@
   </div>
   <div id="op"><div id="opT" class="ttl">FOCUS QUEST</div><div id="opS">ศึกงานโฟกัส · ID1326</div><div id="opCard"><small>ด่านวันนี้</small><div class="ttl th" id="opCardT"></div></div>
     <div id="opTap">แตะเพื่อเริ่ม · TAP TO START</div><div id="opSkip">แตะเพื่อข้าม ›</div></div>
+  <div id="hTeam" class="pn"><div class="ttl th" style="font-size:calc(var(--u)*1.9)">🧙 ฮีโร่วันนี้</div><div id="team"></div></div>
+  <div id="hMin" class="pn"><div class="ttl th" style="font-size:calc(var(--u)*1.9)">👹 ลูกน้องวันนี้ (โควตาวันนี้)</div><div id="mins"></div></div>
   <div id="err"></div>
   <div id="pk"><div class="pn"><h3 class="ttl th">👤 เลือกตัวละคร</h3>
     <div class="dim">1) เลือกชื่อ (ชื่อที่ใช้บันทึกขาย)</div><div id="pkNames"></div>
     <div class="dim">2) เลือกคลาส + เพศ</div><div id="pkSex"><button data-s="male">♂ ชาย</button> <button data-s="female">♀ หญิง</button></div><div id="pkGrid"></div>
     <div id="pkFoot"><span class="dim" id="pkMsg">ทุกเครื่องจะเห็นตัวละครเดียวกัน</span><button id="pkNo" style="background:#3A3238;color:#ddd">ปิด</button><button id="pkOk" style="background:var(--gold);color:#1a1008">💾 บันทึก</button></div></div></div>
 </div>
-<div id="rot">📱 หมุนจอเป็นแนวนอน จะเห็นเกมเต็มจอ</div>
+
 <script>
 'use strict';
 // =====================================================================
@@ -133,8 +157,8 @@ const CLS_COL = { '01_Warrior_Knight': '#3C6EC8', '02_Cleric_White_Mage': '#C8A0
 // ---------------------------------------------------------------- 📐 จอ
 let K = 1;
 function fit() {
-  const st = $('stage'), r = st.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-  document.documentElement.style.setProperty('--u', (r.width / 100) + 'px');
+  const st = $('stage'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), port = innerHeight > innerWidth;
+  document.documentElement.style.setProperty('--u', (st.getBoundingClientRect().width / (port ? 52 : 100)) + 'px');
   ov.width = Math.round(r.width * dpr); ov.height = Math.round(r.height * dpr); K = ov.width / FW; ox.imageSmoothingEnabled = false;
 }
 window.addEventListener('resize', fit);
@@ -318,6 +342,14 @@ function hud() {
   const rn = S.reward.now, rf = S.reward.forecast;
   $('rew').innerHTML = `ตอนนี้ <b class="y">${rn ? E(rn.t) : 'ยังไม่ถึง 6 หัว'}</b> · Forecast <b class="g">${rf ? E(rf.t) : 'ยังไม่ถึง 6 หัว'}</b><br><small>🎁 รางวัลทีม จ่ายตอนปิดเดือน${S.reward.next ? ' · ' + S.reward.next.n + ' หัว = ' + E(S.reward.next.t) : ''}</small>`;
   const onField = new Set(U.filter(u => u.side === 'hero').map(u => u.name));
+  if (innerHeight > innerWidth) {   // 📱 แนวตั้ง: รายชื่อฮีโร่ + ลูกน้อง
+    $('team').innerHTML = (S.heroes || []).map((h, i) => `<div class="tr"><canvas width="48" height="48" data-k="h/${h.cls}/${h.sex}/idle"></canvas>
+      <div><b class="y">${E(h.name)}</b> <small class="dim">${E(h.job)}${h.ko ? ' · <span class="r">สลบ</span>' : ''}</small><div class="bar gr"><i style="width:${h.hp}%"></i></div><div class="bar rg" style="margin-top:2px;height:calc(var(--u)*.45)"><i style="width:${h.rage}%"></i></div></div>
+      <small class="dim" style="text-align:right">DMG <b class="y">${Number(h.dmg).toLocaleString()}</b><br>โฟกัส ${h.focus} · เปล่า ${h.bare}${h.cases ? ' · รับเคส ' + h.cases : ''}${h.assists ? ' · ช่วย ' + h.assists : ''}</small></div>`).join('') || '<div class="dim">วันนี้ยังไม่มีใครเปิดบิล</div>';
+    $('mins').innerHTML = (S.minions || []).map(m => `<div class="tr"><canvas width="48" height="48" data-k="e/${m.sprite}/idle"></canvas><div><b>${E(m.job)}</b><div class="bar"><i style="width:${(m.hp * 100).toFixed(0)}%"></i></div></div>
+      <small class="${m.dead ? 'g' : 'dim'}" style="text-align:right">${m.dead ? 'ปราบแล้ว ✓' : 'ทำได้ ' + m.done + '/' + m.quota + ' ชิ้น'}</small></div>`).join('') || '<div class="dim">โควตาวันนี้ครบทุกงาน</div>';
+    document.querySelectorAll('#team canvas, #mins canvas').forEach(c => iconTo(c, c.dataset.k));
+  }
   $('waitL').innerHTML = (S.waiting || []).filter(w => !onField.has(w.name)).map(w => `<span>${E(w.name)}</span>`).join('') || '<span>—</span>';
 }
 
@@ -453,10 +485,10 @@ async function joinEv(name) {
 }
 function evText(ev) {
   const t = String(ev.t || '').slice(0, 5), foc = (ev.targets || []).map(x => x.job || x.item).join(' + ');
-  if (ev.kind === 'bare') return [`${t} ${ev.hero} · บิลเครื่องเปล่า ${ev.brand || ''} ${ev.model || ''} » ศัตรูโจมตี! (${ev.streak}/3)`, 'r'];
+  if (ev.kind === 'bare') return [`${t} ${ev.hero}${ev.rcv ? ' (รับเคส ' + ev.rcv + ')' : ''} · บิลเครื่องเปล่า ${ev.brand || ''} ${ev.model || ''} » ศัตรูโจมตี! (${ev.streak}/3)`, 'r'];
   if (ev.kind === 'demon') return ['', ''];
   const k = { special: 'ท่าพิเศษ', critical: 'FOCUS CRITICAL!', ultimate: ev.why === 'rage' ? 'RAGE เต็ม → ไม้ตาย!' : 'ไม้ตาย!' }[ev.kind];
-  return [`${t} ${ev.hero}${ev.duo && ev.duo.length ? ' + ' + ev.duo.join(', ') : ''} · ${ev.model || ''}${foc ? ' + ' + foc : ''} » ${k}`, ev.kind === 'special' ? '' : 'y'];
+  return [`${t} ${ev.hero}${ev.duo && ev.duo.length ? ' + ' + ev.duo.join(', ') : ''}${ev.rcv ? ' (รับเคส ' + ev.rcv + ')' : ''} · ${ev.model || ''}${foc ? ' + ' + foc : ''} » ${k}`, ev.kind === 'special' ? '' : 'y'];
 }
 async function playEvent(ev) {
   const [txt, cls] = evText(ev); if (txt) log(txt, cls);

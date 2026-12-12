@@ -142,10 +142,13 @@
     bills.forEach(function (b) {
       var items = (b.items || []).filter(function (x) { return x && x.name; });
       var h = hero(b.emp); h.bills++;
+      // 🙋 คนรับเคส (SaleData H) = มาช่วยทีมด้วย · บิลโฟกัส = ท่าคู่ · บิลเปล่า = ยืนรับดาเมจด้วยกัน
+      var rcv = b.rcv && !sameName(b.rcv, b.emp) && !/^(-|ไม่มี)$/.test(b.rcv) ? b.rcv : '';
+      if (rcv) { var rh = hero(rcv); rh.cases = (rh.cases || 0) + 1; }
       if (!items.length) {
         // 💀 เครื่องเปล่า
         h.bare++; streak++;
-        var ev = { t: b.t, kind: 'bare', hero: h.name, model: b.model, brand: b.brand, streak: streak, bill: b.id };
+        var ev = { t: b.t, kind: 'bare', hero: h.name, rcv: rcv, model: b.model, brand: b.brand, streak: streak, bill: b.id };
         hitParty(R.bareHit, ev); pushEv(ev);
         if (streak >= R.demonAfter) {
           demon = true; streak = 0;
@@ -169,13 +172,14 @@
         return { item: x.item, job: x.job, unit: unit, on: x.job, qty: x.qty, minionDown: unit === 'minion' && quotaLeft[x.job] === 0 };
       });
       var cheer = (b.cheer || []).filter(function (c) { return !sameName(c, b.emp); });
+      if (rcv && !cheer.some(function (c) { return sameName(c, rcv); })) cheer.push(rcv);
       var helpers = cheer.map(function (c) { var hh = hero(c); hh.assists++; hh.rage = Math.min(100, hh.rage + R.rageSale); if (hh.ko) { hh.ko = false; hh.hp = Math.round(R.heroHp / 2); } return hh.name; });
       var mult = kind === 'ultimate' ? 4 : kind === 'critical' ? 2.2 : 1, dmg = dmgOf(b, 'hit', mult) * (helpers.length ? 1.3 : 1);
       dmg = Math.round(dmg / 10) * 10;
       h.focus += n; h.rage = Math.min(100, h.rage + R.rageSale);
       if (helpers.length) { var share = Math.round(dmg / (helpers.length + 1) / 10) * 10; h.dmg += dmg - share * helpers.length; helpers.forEach(function (n2) { heroes[n2].dmg += share; }); }
       else h.dmg += dmg;
-      var ev2 = { t: b.t, kind: kind, hero: h.name, duo: helpers, revive: revive, targets: targets, dmg: dmg, model: b.model, brand: b.brand, bill: b.id };
+      var ev2 = { t: b.t, kind: kind, hero: h.name, duo: helpers, rcv: rcv, revive: revive, targets: targets, dmg: dmg, model: b.model, brand: b.brand, bill: b.id };
       if (demon) { ev2.demonFlee = true; demon = false; }
       streak = 0; pushEv(ev2);
       // 🔥 RAGE เต็ม → ไม้ตายอัตโนมัติ (คนขาย แล้วค่อยคนช่วยเชียร์)
