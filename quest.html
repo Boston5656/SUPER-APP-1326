@@ -69,6 +69,20 @@
     #opCard { position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%) scaleX(0); background: #0E0A10f0; border: calc(var(--u) * .25) solid var(--gold-d); padding: calc(var(--u) * 1) calc(var(--u) * 4); text-align: center; transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
     #opCard.on { transform: translate(-50%, -50%) scaleX(1); } #opCard small { color: #C8BEB4; font-size: calc(var(--u) * 1.8); } #opCard .ttl { font-size: calc(var(--u) * 3.2); }
     body.opening .pn { visibility: hidden; }
+    /* 👤 เลือกตัวละคร */
+    #pk { position: absolute; inset: 0; z-index: 40; background: #050304d0; display: none; align-items: center; justify-content: center; }
+    #pk.on { display: flex; }
+    #pk .pn { position: relative; width: 86%; max-height: 92%; overflow: auto; font-size: calc(var(--u) * 1.4); }
+    #pk h3 { margin: 0 0 calc(var(--u) * .6); font-size: calc(var(--u) * 2.2); }
+    #pkNames { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .5); margin-bottom: calc(var(--u) * 1); }
+    #pkNames button, #pkSex button { font: inherit; background: #2A2430; color: #E8DECF; border: calc(var(--u) * .12) solid #5A524C; padding: calc(var(--u) * .3) calc(var(--u) * 1); cursor: pointer; }
+    #pkNames button.on, #pkSex button.on { background: var(--gold); color: #1a1008; border-color: var(--gold-l); font-weight: 800; }
+    #pkGrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: calc(var(--u) * .6); margin: calc(var(--u) * .8) 0; }
+    #pkGrid button { background: #1E1A1F; border: calc(var(--u) * .15) solid #5A524C; padding: calc(var(--u) * .4); cursor: pointer; color: #E8DECF; font: inherit; font-size: calc(var(--u) * 1.15); }
+    #pkGrid button.on { border-color: var(--gold); box-shadow: 0 0 calc(var(--u) * .8) #ECC45C99; }
+    #pkGrid canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; display: block; }
+    #pkFoot { display: flex; gap: calc(var(--u) * 1); justify-content: flex-end; align-items: center; } #pkFoot .dim { flex: 1; font-size: calc(var(--u) * 1.15); }
+    #pkFoot button { font: inherit; font-weight: 800; padding: calc(var(--u) * .5) calc(var(--u) * 2); border: 0; cursor: pointer; }
     #rot { position: fixed; left: 50%; bottom: 3%; transform: translateX(-50%); background: #1C1418e0; color: var(--gold-l); padding: 6px 14px; border-radius: 99px; font-size: 13px; display: none; z-index: 30; }
     @media (orientation: portrait) { #rot { display: block; } }
     #err { position: absolute; inset: auto 0 18% 0; text-align: center; color: #FF8C96; font-size: calc(var(--u) * 1.5); text-shadow: 0 0 4px #000; z-index: 25; }
@@ -87,12 +101,17 @@
     <div id="log"><div></div><div></div></div>
     <div id="bare">บิลเครื่องเปล่า<br><i></i><i></i><i></i></div>
     <div id="wait"><b>⏳ รอสมทบ</b><div id="waitL"></div></div>
+    <button class="btn" id="bChar" title="เปลี่ยนตัวละคร">👤</button>
     <button class="btn" id="bReplay" title="ดูเหตุการณ์วันนี้ซ้ำ">⏮</button>
     <button class="btn" id="bMute" title="เปิด/ปิดเสียง">🔊</button>
   </div>
   <div id="op"><div id="opT" class="ttl">FOCUS QUEST</div><div id="opS">ศึกงานโฟกัส · ID1326</div><div id="opCard"><small>ด่านวันนี้</small><div class="ttl th" id="opCardT"></div></div>
     <div id="opTap">แตะเพื่อเริ่ม · TAP TO START</div><div id="opSkip">แตะเพื่อข้าม ›</div></div>
   <div id="err"></div>
+  <div id="pk"><div class="pn"><h3 class="ttl th">👤 เลือกตัวละคร</h3>
+    <div class="dim">1) เลือกชื่อ (ชื่อที่ใช้บันทึกขาย)</div><div id="pkNames"></div>
+    <div class="dim">2) เลือกคลาส + เพศ</div><div id="pkSex"><button data-s="male">♂ ชาย</button> <button data-s="female">♀ หญิง</button></div><div id="pkGrid"></div>
+    <div id="pkFoot"><span class="dim" id="pkMsg">ทุกเครื่องจะเห็นตัวละครเดียวกัน</span><button id="pkNo" style="background:#3A3238;color:#ddd">ปิด</button><button id="pkOk" style="background:var(--gold);color:#1a1008">💾 บันทึก</button></div></div></div>
 </div>
 <div id="rot">📱 หมุนจอเป็นแนวนอน จะเห็นเกมเต็มจอ</div>
 <script>
@@ -503,12 +522,15 @@ function setupEnemies(unseen) {
 }
 
 // ---------------------------------------------------------------- 🌐 ข้อมูล
+let CHARS = LS.get('fq_chars', {});
+function heroClassMap() { const o = {}; Object.keys(CHARS).forEach(n => { const c = CHARS[n], j = (FQ.CLASSES.find(x => x[0] === c.cls) || [])[1]; if (j) o[n] = { cls: c.cls, sex: c.sex, job: j }; }); return o; }
+function loadChars() { return new Promise(ok => { try { google.script.run.withSuccessHandler(m => { if (m && typeof m === 'object' && !m.error) { CHARS = m; LS.set('fq_chars', m); } ok(); }).withFailureHandler(() => ok()).getQuestChars(); } catch (e) { ok(); } }); }
 function fetchNow() { return new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).getNowData()); }
 async function refresh(first) {
   let d; try { d = await fetchNow(); } catch (e) { $('err').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; return; }
   if (!d || d.error) { $('err').textContent = (d && d.error) || 'ยังไม่มีข้อมูล'; return; }
   $('err').textContent = (d.feed && d.feed.bills) ? '' : '⚠️ ต้องอัปเดต Check.gs ตัวใหม่ก่อน ถึงจะเห็นบิลวันนี้';
-  S = FQ.build(d, { heroClass: LS.get('fq_class', {}) });
+  S = FQ.build(d, { heroClass: heroClassMap() });
   if (first) return;
   enqueue(S.events.filter(ev => (ev.bill || 0) > (SEEN.bill || 0))); runQueue();
 }
@@ -575,6 +597,76 @@ async function openingFull() {
   await sp(1400);
 }
 
+// ---------------------------------------------------------------- 🔁 สู้อัตโนมัติตอนว่าง (ภาพอย่างเดียว ไม่แตะยอดจริง)
+let IDLE_AT = 0, SHOW_AT = 0;
+async function idleTick() {
+  if (!OPEN_DONE || busy || Q.length || CUT || $('pk').classList.contains('on')) return;
+  if (NOW < IDLE_AT) return;
+  const heroes = U.filter(u => u.side === 'hero' && !u.ko && !u.lock), foes = U.filter(u => u.side === 'enemy' && u.alpha > .5 && !u.lock && !u.dying);
+  if (!heroes.length || !foes.length) { IDLE_AT = NOW + 3000; return; }
+  busy = true;
+  try {
+    // ทุก ~3 นาที เล่นท่า CRITICAL / ไม้ตาย ของวันนี้ซ้ำให้ดู
+    const big = S && S.events.filter(e => e.kind === 'critical' || e.kind === 'ultimate');
+    if (big && big.length && NOW > SHOW_AT) {
+      SHOW_AT = NOW + 180000; const ev = Object.assign({}, pick(big.slice(-5)), { demonFlee: false, revive: false, join: null });
+      ev.targets = (ev.targets || []).map(t => Object.assign({}, t, { minionDown: false }));
+      if (heroOnField(ev.hero)) { log(`🔁 ไฮไลต์วันนี้: ${ev.hero}${ev.duo && ev.duo.length ? ' + ' + ev.duo.join(', ') : ''}`, 'y'); await attackEv(ev); await settle(); }
+    } else if (Math.random() < .78) {
+      const h = pick(heroes), t = pick(foes); h.seen = NOW;
+      await dashHit(h, t, Math.floor(Math.random() * 3), false, 0); await back(h);
+    } else {
+      const a = pick(foes), h = pick(heroes);
+      a.lock = true; a.pose = 'action'; await tween(a, 'dx', Math.min(70, (h.x - a.x) * .35), 220, 'inout');
+      hitUnit(h, false, 0); await tween(a, 'dx', 0, 300); a.pose = 'idle'; a.lock = false;
+    }
+    // ภาพอย่างเดียว: เลือดกลับเป็นค่าจริง
+    U.forEach(u => { if (u.kind === 'minion') { const m = S.minions.find(x => x.job === u.job); if (m) u.hp = m.hp; } });
+    if (SUB) { const b = bossMeta(SUB.job); if (b) SUB.hp = b.hp; }
+  } catch (e) { console.error(e); }
+  busy = false; IDLE_AT = NOW + rand(1800, 3600);
+  if (Q.length) runQueue();
+}
+setInterval(idleTick, 400);
+
+// ---------------------------------------------------------------- 👤 เลือกตัวละคร
+const PK = { name: '', cls: '', sex: 'male' };
+function pkOpen() {
+  if (!S) return; FQA.unlock();
+  const names = [...new Set([...(S.heroes || []).map(h => h.name), ...Object.keys(CHARS), ...(S.waiting || []).map(w => w.name)])].filter(Boolean);
+  PK.name = PK.name && names.includes(PK.name) ? PK.name : names[0] || '';
+  $('pkNames').innerHTML = names.map(n => `<button data-n="${E(n)}">${E(n)}</button>`).join('') || '<span class="dim">ยังไม่มีชื่อ</span>';
+  pkPick(PK.name); $('pk').classList.add('on');
+}
+function pkPick(n) {
+  PK.name = n; const h = (S.heroes || []).find(x => x.name === n), c = CHARS[n] || (h ? { cls: h.cls, sex: h.sex } : { cls: '01_Warrior_Knight', sex: 'male' });
+  PK.cls = c.cls; PK.sex = c.sex; pkPaint();
+}
+function pkPaint() {
+  $('pkNames').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.n === PK.name));
+  $('pkSex').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === PK.sex));
+  $('pkGrid').innerHTML = FQ.CLASSES.map(([c, j]) => `<button data-c="${c}" class="${c === PK.cls ? 'on' : ''}"><canvas width="48" height="48"></canvas>${j}</button>`).join('');
+  $('pkGrid').querySelectorAll('button').forEach(b => iconTo(b.querySelector('canvas'), `h/${b.dataset.c}/${PK.sex}/idle`));
+  const who = CHARS[PK.name]; $('pkMsg').textContent = who && who.by ? `ตั้งล่าสุดโดย ${who.by}` : 'ทุกเครื่องจะเห็นตัวละครเดียวกัน';
+}
+$('pkNames').onclick = e => { const b = e.target.closest('button'); if (b) pkPick(b.dataset.n); };
+$('pkSex').onclick = e => { const b = e.target.closest('button'); if (b) { PK.sex = b.dataset.s; pkPaint(); } };
+$('pkGrid').onclick = e => { const b = e.target.closest('button'); if (b) { PK.cls = b.dataset.c; pkPaint(); } };
+$('pkNo').onclick = () => $('pk').classList.remove('on');
+$('pkOk').onclick = () => {
+  if (!PK.name) return; const btn = $('pkOk'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  const apply = m => { if (m) { CHARS = m; LS.set('fq_chars', m); }
+    const j = (FQ.CLASSES.find(x => x[0] === PK.cls) || [])[1], u = heroOnField(PK.name);
+    if (S) { const h = S.heroes.find(x => x.name === PK.name); if (h) Object.assign(h, { cls: PK.cls, sex: PK.sex, job: j }); }
+    if (u) { Object.assign(u, { cls: PK.cls, sex: PK.sex, label: j }); u.white = 1; burst(u.x, u.y - 20, 20, 2, [COL.gold, '#fff'], 16, -.02, 1); }
+    FQA.sfx('join', .6); btn.disabled = false; btn.textContent = '💾 บันทึก'; $('pk').classList.remove('on'); };
+  google.script.run.withSuccessHandler(apply).withFailureHandler(err => {
+    CHARS[PK.name] = { cls: PK.cls, sex: PK.sex, by: 'เครื่องนี้', at: Date.now() }; apply(CHARS);
+    $('err').textContent = '⚠️ บันทึกได้แค่ในเครื่องนี้ (ยังไม่ได้ใส่ Quest.gs / แก้ API.gs) — ' + err.message; setTimeout(() => $('err').textContent = '', 6000);
+  }).saveQuestChar(PK.name, PK.cls, PK.sex);
+};
+$('bChar').onclick = pkOpen;
+
 // ---------------------------------------------------------------- ▶️ เริ่ม
 $('bMute').textContent = FQA.muted ? '🔇' : '🔊';
 $('bMute').onclick = () => { FQA.unlock(); FQA.setMute(!FQA.muted); $('bMute').textContent = FQA.muted ? '🔇' : '🔊'; if (!FQA.muted && OPEN_DONE) FQA.bgm(KING ? 'demon' : 'battle', SCENE); };
@@ -587,7 +679,7 @@ setInterval(() => { if (window.innerWidth === 0 || window.innerHeight === 0) FQA
 (async function main() {
   fit(); requestAnimationFrame(loop);
   try { await loadAssets(); } catch (e) { $('err').textContent = e.message + ' — เช็กว่าอัปโฟลเดอร์ fq ครบ'; return; }
-  const dataP = refresh(true).catch(e => { $('err').textContent = e.message; });
+  const dataP = loadChars().then(() => refresh(true)).catch(e => { $('err').textContent = e.message; });
   // ระหว่างฉากเปิด ยังไม่เล่นเหตุการณ์
   busy = true; await opening(); busy = false;
   await dataP; if (!S) return;
