@@ -2867,7 +2867,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.11-08';
+    const APP_VER = '2026.12.12-02';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -2905,10 +2905,11 @@
       16: "installment.html",
       17: "display.html",
       18: "action.html",
-      20: "spin.html"
+      20: "spin.html",
+      21: "quest.html"
     };
 
-    const EVERYONE_APPS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];   // แอปที่ทุกคนเห็น: Ranking, รวมภาพ, Market Share, Order
+    const EVERYONE_APPS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];   // แอปที่ทุกคนเห็น: Ranking, รวมภาพ, Market Share, Order
     const APP_DEFS = [
       { id: 1, name: "Dash สาขา", icon: `<svg viewBox="0 0 24 24"><path d="M3 3v18h18M9 15l3-3 4 4 5-5" stroke="black" stroke-width="2.5" fill="none"/></svg>` },
       { id: 2, name: "Dash พนักงาน", icon: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke="black" stroke-width="2.5" fill="none"/><path d="M4 20c0-4 4-7 8-7s8 3 8 7" stroke="black" stroke-width="2.5" fill="none"/></svg>` },
@@ -2929,7 +2930,8 @@
       { id: 17, name: "รูป Display", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" stroke="black" stroke-width="2.3"/><circle cx="12" cy="13.2" r="3.4" stroke="black" stroke-width="2.3"/></svg>` },
       { id: 19, name: "NOW", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z" stroke="black" stroke-width="2.4"/></svg>` },
       { id: 18, name: "Action Plan", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3" stroke="black" stroke-width="2.3"/><path d="M8 8h8M8 12h5" stroke="black" stroke-width="2.3"/><path d="M8.5 16.5l2 2 4.5-4.5" stroke="black" stroke-width="2.3"/></svg>` },
-      { id: 20, name: "SPIN", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8.5" stroke="black" stroke-width="2.3"/><path d="M12 13V4.5M12 13l7.4 4.2M12 13l-7.4 4.2" stroke="black" stroke-width="2.1"/><path d="M9.5 1.5h5L12 4.5z" fill="black" stroke="black" stroke-width="1.2"/><circle cx="12" cy="13" r="2" fill="black"/></svg>` }
+      { id: 20, name: "SPIN", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8.5" stroke="black" stroke-width="2.3"/><path d="M12 13V4.5M12 13l7.4 4.2M12 13l-7.4 4.2" stroke="black" stroke-width="2.1"/><path d="M9.5 1.5h5L12 4.5z" fill="black" stroke="black" stroke-width="1.2"/><circle cx="12" cy="13" r="2" fill="black"/></svg>` },
+      { id: 21, name: "FOCUS QUEST", icon: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5L20.5 3.5 20.5 9.5 10 20 4 14z" stroke="black" stroke-width="2.2"/><path d="M7 17l-3.5 3.5M5.5 12.5l6 6" stroke="black" stroke-width="2.4"/></svg>` },
     ];
 
     let currentUser = null; let pieChart = null; let lastDashboardData = null;
@@ -3424,7 +3426,8 @@
       16: ['🧮', 'คำนวณผ่อน', 'คิดค่างวดให้ลูกค้าในไม่กี่วินาที'],
       17: ['📸', 'รูป Display', 'ถ่ายรูป Display ทำ PowerPoint ส่งบริษัท'],
       18: ['📝', 'Action Plan', 'แผนแก้งานไม่ผ่าน + น้องโชคช่วยวิเคราะห์'],
-      20: ['🎡', 'SPIN', 'วงล้อสุ่ม 8-bit · จับฉลาก สุ่มชื่อ สุ่มสี']
+      20: ['🎡', 'SPIN', 'วงล้อสุ่ม 8-bit · จับฉลาก สุ่มชื่อ สุ่มสี'],
+      21: ['⚔️', 'FOCUS QUEST', 'ศึกงานโฟกัส · ขายติดงานโฟกัส = ตีบอส']
     };
 
     // 🔀 ลำดับแอปที่จัดเอง (เก็บในเครื่องนี้ แยกตามบัญชี)
@@ -4469,6 +4472,7 @@
       const shell = document.getElementById('frame-shell');
       if (!shell || shell.classList.contains('hidden')) return;
       document.body.classList.remove('frame-open');
+      Object.values(frameCache).forEach(f => { try { f.contentWindow.postMessage({ type: 'sys1326-hide' }, location.origin); } catch (e) {} });   // ⚔️ เกมหยุดเสียงเมื่อกลับเมนู
       if (instant) { shell.classList.add('hidden'); return; }
       shell.classList.add('closing');
       setTimeout(() => { shell.classList.add('hidden'); shell.classList.remove('closing'); }, 280);

@@ -1126,14 +1126,14 @@
       .db-cols {
         display: grid; column-gap: 12px;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-areas: "hero hero" "dev dev" "focus focus" "heat heat" "race race" "leader brand" "recv hour" "sales sales";
+        grid-template-areas: "hero hero" "dev dev" "focus focus" "heat heat" "leader brand" "recv hour" "sales sales";
       }
       .db-col { display: contents; }
       .dbp-hero { grid-area: hero; } .dbp-dev { grid-area: dev; } .dbp-focus { grid-area: focus; } .dbp-heat { grid-area: heat; }
       .dbp-leader { grid-area: leader; } .dbp-brand { grid-area: brand; } .dbp-recv { grid-area: recv; } .dbp-hour { grid-area: hour; }
       .dbp-sales { grid-area: sales; width: 100%; }
       @media (max-width: 768px) {
-        .db-cols { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "dev" "focus" "heat" "race" "leader" "brand" "recv" "hour" "sales"; }
+        .db-cols { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "dev" "focus" "heat" "leader" "brand" "recv" "hour" "sales"; }
       }
 
       /* =========================================================
@@ -1936,14 +1936,6 @@
                   <div id="dbHeat"><span class="loading-pill"><span class="spin"></span>กำลังประมวลผล</span></div>
                 </div>
 
-                <!-- 🏁 Brand Race -->
-                <div class="db-panel dbp-race">
-                  <div class="db-head">
-                    <div class="db-title">🏁 Brand Race · Att Rate</div>
-                    <span class="rc-cd" id="rcCd"></span>
-                  </div>
-                  <div id="dbRace"><span class="loading-pill"><span class="spin"></span>กำลังจัดสนาม</span></div>
-                </div>
               </div>
 
               <div class="db-col db-colC">
@@ -3155,7 +3147,6 @@
         renderDevices(computeStats(dashRows('device')));
         renderFocusGrid(st);
         renderHeatmap(rows);
-        renderRace(dash.rows);
         renderLeaderboard(computeStats(dashRows('emp')));
         renderBrands(computeStats(dashRows('brand')));
         renderReceivers(computeStats(dashRows('receiver')));

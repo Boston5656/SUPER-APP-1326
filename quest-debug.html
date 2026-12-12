@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FOCUS QUEST · ตัวแปลงบิล (ทดสอบ)</title>
+  <script>window.GAS_APP = 'dash';</script>
+  <script src="gas.js"></script>
+  <script src="quest-engine.js"></script>
+  <style>
+    :root { --y: #FFD600; --bg: #111014; --c: #1C1B20; --l: #2A2830; --g: #34C759; --r: #FF453A; --p: #BF5AF2; --t: #EDE7DA; --m: #8E8A93; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--t); font: 14px/1.45 -apple-system, 'Sukhumvit Set', 'Noto Sans Thai', sans-serif; padding: 14px 14px 40px; }
+    h1 { font-size: 18px; margin: 0 0 2px; color: var(--y); letter-spacing: .5px; } .sub { color: var(--m); font-size: 12px; margin-bottom: 12px; }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .card { background: var(--c); border-radius: 16px; padding: 12px 14px; border: 1px solid #ffffff0d; }
+    .card h2 { font-size: 13px; margin: 0 0 8px; color: var(--y); text-transform: uppercase; letter-spacing: 1px; }
+    .row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #ffffff08; }
+    .row:last-child { border: 0; } .row .n { flex: 1; min-width: 0; } .row small { color: var(--m); display: block; font-size: 11px; }
+    .bar { width: 110px; height: 7px; background: var(--l); border-radius: 9px; overflow: hidden; flex-shrink: 0; } .bar i { display: block; height: 100%; background: var(--r); }
+    .bar.g i { background: var(--g); } .bar.o i { background: #FF9F0A; } .bar.p i { background: var(--p); }
+    .tag { font-size: 11px; font-weight: 800; border-radius: 99px; padding: 2px 8px; background: var(--l); white-space: nowrap; }
+    .tag.g { background: #34C75926; color: var(--g); } .tag.r { background: #FF453A26; color: #FF7B72; } .tag.y { background: #FFD60026; color: var(--y); } .tag.p { background: #BF5AF226; color: var(--p); }
+    .big { font-size: 26px; font-weight: 900; color: var(--y); } .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .kv div { background: var(--l); border-radius: 12px; padding: 8px; } .kv small { color: var(--m); font-size: 11px; display: block; }
+    .ev { display: grid; grid-template-columns: 62px 1fr; gap: 8px; padding: 7px 0; border-bottom: 1px solid #ffffff08; } .ev b.k { font-size: 11px; }
+    .ev .t { color: var(--m); font-variant-numeric: tabular-nums; } .k.special { color: #64D2FF; } .k.critical { color: var(--y); } .k.ultimate { color: #FF9F0A; } .k.bare { color: var(--m); } .k.demon { color: var(--p); }
+    button { font: inherit; background: var(--y); color: #000; border: 0; border-radius: 12px; padding: 8px 14px; font-weight: 800; }
+    .err { color: #FF7B72; }
+  </style>
+</head>
+<body>
+  <h1>⚔️ FOCUS QUEST · ตัวแปลงบิล</h1>
+  <div class="sub" id="sub">หน้าทดสอบ — ดูว่าบิลจริงวันนี้กลายเป็นเหตุการณ์อะไรในเกม (ยังไม่มีภาพเกม) · <button onclick="load()">🔄 โหลดใหม่</button></div>
+  <div id="out">กำลังโหลด…</div>
+<script>
+  const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KIND = { special: '✨ ท่าพิเศษ', critical: '⚡ FOCUS CRITICAL', ultimate: '💥 ไม้ตาย', bare: '💀 เครื่องเปล่า', demon: '👹 จอมมารโผล่ CRITICAL' };
+  const UNIT = { minion: 'ลูกน้อง', sub: 'หัวหน้า', none: '-' };
+  function load() {
+    document.getElementById('out').textContent = 'กำลังโหลด…';
+    google.script.run.withSuccessHandler(d => {
+      if (!d || d.error) { document.getElementById('out').innerHTML = `<div class="err">${E((d && d.error) || 'โหลดไม่สำเร็จ')}</div>`; return; }
+      try { render(FQ.build(d), d); } catch (e) { document.getElementById('out').innerHTML = `<div class="err">${E(e.stack || e)}</div>`; }
+    }).withFailureHandler(e => document.getElementById('out').innerHTML = `<div class="err">${E(e.message)}</div>`).getNowData();
+  }
+  function render(s, d) {
+    const noBills = !((d.feed || {}).bills);
+    const boss = s.bosses.slice().sort((a, b) => a.dead - b.dead || b.hp - a.hp).map(b => `<div class="row"><div class="n"><b>${E(b.name)}</b> ${b.sprite ? '' : '<span class="tag">ยังไม่มีรูป</span>'}${s.stage && s.stage.job === b.name ? ' <span class="tag y">ด่านตอนนี้</span>' : ''}
+        <small>${E(b.place)} · เดือนนี้ ${b.pct}% · Forecast ${b.fc}% · ตายที่ ${b.killAt}% (เป้า ${b.target}+5)${b.dead ? '' : ' · ขาดอีก ' + b.need + ' ชิ้น'}</small></div>
+        ${b.dead ? '<span class="tag g">ปราบแล้ว</span>' : `<div class="bar"><i style="width:${(b.hp * 100).toFixed(0)}%"></i></div>`}</div>`).join('');
+    const mins = s.minions.map(m => `<div class="row"><div class="n"><b>ลูกน้อง ${E(m.job)}</b><small>โควตาวันนี้ ${m.done}/${m.quota} ชิ้น</small></div>${m.dead ? '<span class="tag g">ปราบแล้ว</span>' : `<div class="bar o"><i style="width:${(m.hp * 100).toFixed(0)}%"></i></div>`}</div>`).join('') || '<div class="sub">วันนี้ไม่มีลูกน้อง (ทุกงานโควตาครบ)</div>';
+    const hs = s.heroes.map(h => `<div class="row"><div class="n"><b>${E(h.name)}</b> <span class="tag">${E(h.job)} ${h.sex === 'female' ? '♀' : '♂'}</span>${h.ko ? ' <span class="tag r">สลบ</span>' : ''}
+        <small>บิล ${h.bills} · งานโฟกัส ${h.focus} · เปล่า ${h.bare} · ช่วยเชียร์ ${h.assists} · DMG ${h.dmg.toLocaleString()}</small></div>
+        <div><div class="bar g"><i style="width:${h.hp}%"></i></div><div class="bar o" style="margin-top:4px;height:4px"><i style="width:${h.rage}%"></i></div></div></div>`).join('') || '<div class="sub">วันนี้ยังไม่มีใครเปิดบิล</div>';
+    const wt = s.waiting.map(w => `<span class="tag">${E(w.name)}</span>`).join(' ') || '<span class="sub">—</span>';
+    const ev = s.events.slice().reverse().map(e => {
+      let x = '';
+      if (e.targets) x = e.targets.map(t => `${t.job ? E(t.job) : E(t.item) + ' (ไม่ใช่ KPI)'} → ${UNIT[t.unit]}${t.minionDown ? ' ☠' : ''}`).join(' · ');
+      if (e.hits) x = 'โดนทั้งทีม −' + (e.hits[0] ? e.hits[0].dmg : 0) + (e.hits.some(h => h.ko) ? ' · สลบ: ' + e.hits.filter(h => h.ko).map(h => E(h.name)).join(', ') : '');
+      return `<div class="ev"><span class="t">${E(String(e.t).slice(0, 5))}</span><div><b class="k ${e.kind}">${KIND[e.kind]}${e.why === 'rage' ? ' (RAGE เต็ม)' : ''}</b> ${E(e.hero || '')}${e.duo && e.duo.length ? ' + ' + e.duo.map(E).join(', ') + ' <span class="tag y">DUO</span>' : ''}${e.revive ? ' <span class="tag g">ฟื้น</span>' : ''}${e.demonFlee ? ' <span class="tag p">จอมมารถอย</span>' : ''}${e.dmg ? ' · ' + e.dmg.toLocaleString() : ''}
+        ${e.kind === 'bare' ? `<small style="color:var(--m)"> ${E(e.brand)} ${E(e.model)} · เปล่าติดกัน ${e.streak}/3</small>` : ''}<div style="color:var(--m);font-size:12px">${x}</div></div></div>`;
+    }).join('') || '<div class="sub">ยังไม่มีบิลวันนี้</div>';
+    document.getElementById('out').innerHTML = `
+      ${noBills ? '<div class="card err" style="margin-bottom:12px">⚠️ ยังไม่ได้อัปเดต Check.gs ตัวใหม่ — เลยยังไม่เห็นรายการบิลวันนี้</div>' : ''}
+      <div class="grid">
+        <div class="card"><h2>🎁 รางวัลทีม · จ่ายตอนปิดเดือน</h2><div class="kv">
+          <div><small>หัวที่ปราบตอนนี้</small><span class="big">${s.heads.dead}</span>/${s.heads.total}<br><small>${s.reward.now ? E(s.reward.now.t) : 'ยังไม่ถึง 6 หัว'}</small></div>
+          <div><small>Forecast ปิดเดือน</small><span class="big">${s.heads.forecast}</span>/${s.heads.total}<br><small>${s.reward.forecast ? E(s.reward.forecast.t) : 'ยังไม่ถึง 6 หัว'}</small></div>
+          <div><small>ขั้นถัดไป</small><span class="big">${s.reward.next ? s.reward.next.n : '✓'}</span><br><small>${s.reward.next ? E(s.reward.next.t) : 'ขั้นสูงสุดแล้ว'}</small></div></div>
+          <div class="sub" style="margin:8px 0 0">${s.heads.bigBossDead ? '🏆 บอสใหญ่ตายแล้ว (7 หัว)' : 'บอสใหญ่ตายที่ 7 หัว'} · ${s.heads.demonKingDead ? '👑 จอมมารตาย (10+ หัว)' : 'จอมมารตายที่ 10 หัว'} · จอมมาร${s.demon.present ? 'อยู่ในฉาก' : 'ไม่อยู่'} · เปล่าติดกัน ${s.demon.streak}/3</div></div>
+        <div class="card"><h2>⚔️ ด่านตอนนี้</h2>${s.stage ? `<div class="big">${E(s.stage.job)}</div><div class="sub">${E(s.stage.place)} · ฉาก ${E(s.stage.scene)}</div>` : '<div class="big">ปราบครบทุกหัว 🎉</div>'}
+          <h2 style="margin-top:10px">⏳ รอสมทบ (เข้ากะ ยังไม่มีบิล)</h2>${wt}</div>
+        <div class="card"><h2>👑 หัวหน้า · งานโฟกัส KPI</h2>${boss}</div>
+        <div class="card"><h2>👹 ลูกน้องวันนี้</h2>${mins}</div>
+        <div class="card"><h2>🧙 ฮีโร่วันนี้</h2>${hs}</div>
+        <div class="card"><h2>📜 เหตุการณ์ (ล่าสุดอยู่บน)</h2>${ev}</div>
+      </div>`;
+    document.getElementById('sub').firstChild.textContent = `หน้าทดสอบ — ข้อมูล ${new Date(s.at).toLocaleString('th-TH')} · วันที่ ${s.day}/${s.daysInMonth} · `;
+  }
+  load();
+</script>
+</body>
+</html>
