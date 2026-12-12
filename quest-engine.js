@@ -45,15 +45,19 @@
   function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   // ชื่องานโฟกัสในบิล → งาน KPI ที่ตรงที่สุด (ตรงเป๊ะก่อน แล้วค่อยแบบมีคำซ้อน ยาวสุดชนะ)
-  function matchJob(jobs, item, brand) {
+  function matchJob(jobs, item, brand, kind) {
     var k = norm(item); if (!k) return null;
     var hit = jobs.filter(function (j) { return j.key === k; })[0]; if (hit) return hit;
     var bl = 0, C = [];
     jobs.forEach(function (j) { if (j.key.indexOf(k) !== -1 || k.indexOf(j.key) !== -1) { var l = Math.min(j.key.length, k.length); if (l > bl) { bl = l; C = [j]; } else if (l === bl) C.push(j); } });
+    // ชื่อสลับคำ เช่น "GADGET CARE" (Check List) = "ULTRA CARE+ FOR GADGET" (งานโฟกัส) → คำในบิลอยู่ครบในชื่องาน
+    if (!C.length) { var it = toks(item); if (it.length >= 2) C = jobs.filter(function (j) { var jt = toks(j.name); return it.every(function (w) { return jt.indexOf(w) !== -1; }); }); }
     if (C.length > 1) {   // เช่น "U-FUND" ตรงทั้ง UFUND SMARTPHONE / UFUND IPHONE / UFUND STUDENT → ดูแบรนด์เครื่องในบิล
       var apple = /APPLE|IPHONE|IPAD/.test(norm(brand)), stu = k.indexOf('STUDENT') !== -1;
       var D = C.filter(function (j) { return (j.key.indexOf('STUDENT') !== -1) === stu; }); if (D.length) C = D;
       D = C.filter(function (j) { return /IPHONE|APPLE/.test(j.key) === apple; }); if (D.length) C = D;
+      // ULTRA CARE+ → ใบ Order Gadget = FOR GADGET · มือถือ = FOR ANDROID
+      D = C.filter(function (j) { return (j.key.indexOf('GADGET') !== -1) === (kind === 'gadget'); }); if (D.length) C = D;
     }
     return C[0] || null;
   }
@@ -69,6 +73,7 @@
     });
     return groups;
   }
+  function toks(s) { return String(s || '').toUpperCase().split(/[^A-Z0-9ก-๙]+/).filter(function (w) { return w.length >= 2 && w !== 'FOR'; }); }
   function prefixSame(a, b) { var x = norm(a), y = norm(b); if (!x || !y) return false; if (x === y) return true; var s = x.length < y.length ? x : y, l = s === x ? y : x; return s.length >= 2 && l.indexOf(s) === 0 && l.length - s.length >= 3; }
   function sameName(a, b) { var x = norm(a), y = norm(b); return !!x && !!y && (x === y || (x.length > 1 && y.length > 1 && (x.indexOf(y) !== -1 || y.indexOf(x) !== -1))); }
 
@@ -183,7 +188,7 @@
       var revive = h.ko; if (h.ko) { h.ko = false; h.hp = Math.round(R.heroHp / 2); }
       var hitJobs = [], seen = {};
       items.forEach(function (x) {
-        var j = matchJob(jobs, x.name, b.brand), key = j ? j.name : x.name;
+        var j = matchJob(jobs, x.name, b.brand, b.kind), key = j ? j.name : x.name;
         if (seen[key]) { seen[key].qty += x.qty || 1; return; }
         seen[key] = { job: j ? j.name : null, item: x.name, qty: x.qty || 1 }; hitJobs.push(seen[key]);
       });

@@ -2867,7 +2867,7 @@
     // ทุกหน้าอยู่ใต้ boston5656.github.io เดียวกัน → ใช้การล็อกอินร่วมกัน
     // 🔄 เวอร์ชันหน้าเว็บ — ต้องตรงกับไฟล์ version.json (ถ้าไม่ตรง = มีของใหม่บน GitHub → โหลดใหม่ให้เอง)
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa'); } catch (e) {}
-    const APP_VER = '2026.12.12-02';
+    const APP_VER = '2026.12.12-03';
     const BOOT_T = Date.now().toString(36);
     function checkUpdate(force) {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
@@ -5577,7 +5577,9 @@
       if (line) { const y = h - line / mx * (h - 3); s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#fff" stroke-dasharray="4 3" stroke-width="1" vector-effect="non-scaling-stroke"/>`; }
       return s + '</svg>';
     }
-    function nwFocusToday(map, name) { const k = nwNorm(name); let t = 0; Object.keys(map || {}).forEach(x => { const n = nwNorm(x); if (n && (n === k || n.includes(k) || k.includes(n))) t += map[x]; }); return t; }
+    // ชื่อในบิลตรง / ซ้อนกับชื่องาน · หรือสลับคำ เช่น "GADGET CARE" = "ULTRA CARE+ FOR GADGET" (คำในบิลอยู่ครบในชื่องาน)
+    const nwTok = s => String(s || '').toUpperCase().split(/[^A-Z0-9ก-๙]+/).filter(w => w.length >= 2 && w !== 'FOR');
+    function nwFocusToday(map, name) { const k = nwNorm(name), kt = nwTok(name); let t = 0; Object.keys(map || {}).forEach(x => { const n = nwNorm(x), xt = nwTok(x); if (n && (n === k || n.includes(k) || k.includes(n) || (xt.length >= 2 && xt.every(w => kt.includes(w))))) t += map[x]; }); return t; }
 
     function openNow() {
       document.getElementById('page-hub').classList.add('hidden');
