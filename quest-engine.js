@@ -57,6 +57,19 @@
     }
     return C[0] || null;
   }
+  // 🪪 คนเดียวกันหลายชื่อ (ชื่อ Check List / ชื่อเล่นในแอป / ชื่อตารางกะ) → รวมเป็นคนเดียว
+  //   ใช้การจับคู่ที่ตั้งไว้ในแอป NOW (nowMap) + ชื่อเล่นบัญชี · ชื่อที่ขึ้นต้นเหมือนกันและยาวกว่ากัน 3 ตัวขึ้นไป (วุฒิ / วุฒิสุดเท่) = คนเดียวกัน
+  function aliasBook(d) {
+    var groups = [], cm = d.codeNick || {}, nm = d.nowMap || {}, people = (d.shift && d.shift.people) || [];
+    (d.staffs || []).forEach(function (st) {
+      var mp = nm[st.id] || {}, names = [st.nickname, cm[st.id], mp.emp].filter(Boolean);
+      var P = mp.shift ? people.filter(function (p) { return String(p.header).toUpperCase() === String(mp.shift).toUpperCase(); })[0] : null;
+      if (P) names = names.concat([P.name, P.header], P.keys || []);
+      if (names.length) groups.push({ main: mp.emp || st.nickname || names[0], keys: names.map(norm).filter(Boolean) });
+    });
+    return groups;
+  }
+  function prefixSame(a, b) { var x = norm(a), y = norm(b); if (!x || !y) return false; if (x === y) return true; var s = x.length < y.length ? x : y, l = s === x ? y : x; return s.length >= 2 && l.indexOf(s) === 0 && l.length - s.length >= 3; }
   function sameName(a, b) { var x = norm(a), y = norm(b); return !!x && !!y && (x === y || (x.length > 1 && y.length > 1 && (x.indexOf(y) !== -1 || y.indexOf(x) !== -1))); }
 
   // ⚖️ ปฏิทิน + น้ำหนักวัน (สูตรเดียวกับหน้า NOW)
@@ -102,11 +115,11 @@
 
     // ---------- 🧙 ฮีโร่ / คลาส ----------
     var classOf = function (name) {
-      var o = (opt.heroClass || {})[name]; if (o) return o;
+      var o = (HC || {})[name]; if (o) return o;
       var hsh = hash(norm(name)), c = CLASSES[hsh % CLASSES.length];
       return { cls: c[0], job: c[1], sex: (hsh >> 8) % 2 ? 'female' : 'male' };
     };
-    var heroes = {}, order = [], fresh = [];
+    var heroes = {}, order = [], fresh = [], HC = null;
     function hero(name) {
       if (heroes[name]) return heroes[name];
       var c = classOf(name);
@@ -114,8 +127,18 @@
       return (heroes[name] = { name: name, cls: c.cls, job: c.job, sex: c.sex, hp: R.heroHp, rage: 0, ko: false, dmg: 0, bills: 0, focus: 0, assists: 0, bare: 0 });
     }
 
-    // ---------- 📜 เล่นบิลวันนี้ตามเวลา ----------
-    var bills = (feed.bills || []).slice(), events = [], streak = 0, demon = false;
+    // ---------- 🪪 ชื่อเดียวกันหลายแบบ → ชื่อเดียว (ชื่อที่ใช้บันทึกขายเป็นหลัก) ----------
+    var book = aliasBook(d), emps = []; (feed.bills || []).forEach(function (b) { [b.emp, b.opener].forEach(function (n) { if (n && emps.indexOf(n) === -1) emps.push(n); }); });
+    function canon(n) {
+      n = String(n || '').trim(); if (!n) return n; var k = norm(n);
+      for (var i = 0; i < book.length; i++) if (book[i].keys.indexOf(k) !== -1) return book[i].main;
+      for (var e = 0; e < emps.length; e++) if (prefixSame(emps[e], n)) return emps[e];
+      return n;
+    }
+    // ตัวละครที่ตั้งไว้ใต้ชื่อเล่นอื่น ก็ใช้ได้ (ชื่อตรงตัวมาก่อน)
+    HC = {}; Object.keys(opt.heroClass || {}).forEach(function (k) { var c = canon(k); if (!HC[c] || k === c) HC[c] = opt.heroClass[k]; });
+    // ---------- 📜 เล่นบิลวันนี้ตามเวลา (คนขาย = คนเปิด Order · ไม่มีใบ Order → พนักงานขายใน Check List) ----------
+    var bills = (feed.bills || []).map(function (b) { return Object.assign({}, b, { emp: canon(b.opener || b.emp), rcv: canon(b.rcv), cheer: (b.cheer || []).map(canon) }); }), events = [], streak = 0, demon = false;
     // บันทึกเหตุการณ์ + คนที่เพิ่งเข้าร่วม + สถานะฮีโร่หลังเหตุการณ์ (ให้หน้าเกมเล่นย้อนหลังได้ตรง)
     function pushEv(ev) {
       if (fresh.length) { ev.join = fresh.slice(); fresh = []; }
@@ -143,7 +166,7 @@
       var items = (b.items || []).filter(function (x) { return x && x.name; });
       var h = hero(b.emp); h.bills++;
       // 🙋 คนรับเคส (SaleData H) = มาช่วยทีมด้วย · บิลโฟกัส = ท่าคู่ · บิลเปล่า = ยืนรับดาเมจด้วยกัน
-      var rcv = b.rcv && !sameName(b.rcv, b.emp) && !/^(-|ไม่มี)$/.test(b.rcv) ? b.rcv : '';
+      var rcv = b.rcv && b.rcv !== b.emp && !/^(-|ไม่มี)$/.test(b.rcv) ? b.rcv : '';
       if (rcv) { var rh = hero(rcv); rh.cases = (rh.cases || 0) + 1; }
       if (!items.length) {
         // 💀 เครื่องเปล่า
@@ -171,8 +194,8 @@
         quotaLeft[x.job] = Math.max(0, quotaLeft[x.job] - x.qty); J[x.job].doneToday += x.qty;
         return { item: x.item, job: x.job, unit: unit, on: x.job, qty: x.qty, minionDown: unit === 'minion' && quotaLeft[x.job] === 0 };
       });
-      var cheer = (b.cheer || []).filter(function (c) { return !sameName(c, b.emp); });
-      if (rcv && !cheer.some(function (c) { return sameName(c, rcv); })) cheer.push(rcv);
+      var cheer = (b.cheer || []).filter(function (c, i, a) { return c && c !== b.emp && a.indexOf(c) === i; });
+      if (rcv && cheer.indexOf(rcv) === -1) cheer.push(rcv);
       var helpers = cheer.map(function (c) { var hh = hero(c); hh.assists++; hh.rage = Math.min(100, hh.rage + R.rageSale); if (hh.ko) { hh.ko = false; hh.hp = Math.round(R.heroHp / 2); } return hh.name; });
       var mult = kind === 'ultimate' ? 4 : kind === 'critical' ? 2.2 : 1, dmg = dmgOf(b, 'hit', mult) * (helpers.length ? 1.3 : 1);
       dmg = Math.round(dmg / 10) * 10;
@@ -198,8 +221,9 @@
     try {
       var sh = d.shift; if (sh && sh.people) sh.people.forEach(function (p) {
         if ((p.duty || [])[C.td - 1] !== 1) return;
-        var nm = (d.nowMap && d.nowMap[p.header]) || p.name;
-        if (order.some(function (h) { return sameName(h, nm) || (p.keys || []).some(function (k) { return sameName(h, k); }); })) return;
+        var nm = canon(p.name), keys = [p.name, p.header].concat(p.keys || []).map(canon);
+        if (order.some(function (h) { return h === nm || keys.indexOf(h) !== -1; })) return;
+        if (waiting.some(function (w) { return w.name === nm; })) return;
         waiting.push({ name: nm, group: p.group, brand: p.brand || '' });
       });
     } catch (e) {}
@@ -219,6 +243,6 @@
     };
   }
 
-  var FQ = { build: build, rules: R, BOSS: BOSS, CLASSES: CLASSES, norm: norm };
+  var FQ = { build: build, rules: R, BOSS: BOSS, CLASSES: CLASSES, norm: norm, prefixSame: prefixSame };
   if (typeof module !== 'undefined' && module.exports) module.exports = FQ; else root.FQ = FQ;
 })(this);
