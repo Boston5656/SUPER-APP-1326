@@ -3,7 +3,8 @@
    ใช้ข้อมูลชุดเดียวกับแอป NOW (getNowData) · ไม่เขียนอะไรกลับ · ไม่มีข้อมูลลูกค้า
 
    กติกา (ตกลงกับบอสตัน 12 ธ.ค. 2026)
-   • หัวหน้า (บอสรอง) = งานโฟกัส KPI · เลือดผูกยอดจริงทั้งเดือน · ตายเมื่อ % เดือน ≥ เป้า + 5 · ยอดตก = ฟื้น
+   • หัวหน้า (บอสรอง) = งานโฟกัส KPI · เลือดผูกยอดจริงทั้งเดือน · ตายเมื่อ % เดือน ≥ เป้า (ผ่าน) · ยอดตกต่ำกว่าเป้า = ฟื้น
+   • ทะลุเป้า +5 ขึ้นไป = 🔥 ทีมเชียร์ฉลอง (crush)
    • ลูกน้อง = โควตางานโฟกัส "วันนี้" ที่ยังไม่ครบ (สูตรโควตาเดียวกับหน้า NOW)
    • บิลมีงานโฟกัส 1 งาน = ท่าพิเศษ · 2 งาน = FOCUS CRITICAL · 3+ งาน = ไม้ตาย (กวาดทั้งฉาก)
    • ตีลูกน้องของงานนั้นก่อน · โควตาวันนี้ครบแล้ว → ตีหัวหน้าของงานนั้น
@@ -18,7 +19,7 @@
 (function (root) {
   'use strict';
   var R = {
-    bareHit: 10, demonHit: 30, rageSale: 20, rageHit: 15, killPlus: 5, demonAfter: 3, heroHp: 100,
+    bareHit: 10, demonHit: 30, rageSale: 20, rageHit: 15, crushPlus: 5, demonAfter: 3, heroHp: 100,
     rewards: [{ n: 6, t: 'น้ำอัดลม' }, { n: 7, t: 'น้ำอัดลม + ขนม' }, { n: 8, t: 'KFC' }, { n: 10, t: 'พิซซ่า' }],
     bigBoss: 7, demonKing: 10
   };
@@ -98,7 +99,7 @@
     // ---------- 👑 หัวหน้า = งานโฟกัส KPI ----------
     var jobs = (d.focus || []).filter(function (f) { return f.kpi !== false && Number(f.target) > 0; }).map(function (f, i) {
       var t = Number(f.target) || 0, mon = Number(f.currentPer) || 0, cnt = Number(f.count) || 0, base = Number(f.base) || 0;
-      var killAt = t + R.killPlus, projB = C.dataDay ? base / C.dataDay * C.D : base;
+      var killAt = t, crushAt = t + R.crushPlus, projB = C.dataDay ? base / C.dataDay * C.D : base;
       var rem = Math.max(0, Math.ceil(t / 100 * projB - cnt - 1e-9)), per = rem ? Math.ceil(rem * C.wT / C.Wleft - 1e-9) : 0;
       // 🔮 Forecast: อัตรา 7 วันล่าสุด (ชิ้น ÷ ฐาน) × ฐานที่จะเข้ามาอีก
       var fd = daily[f.name] || {}, cc = (fd.c || []).slice(0, C.dataDay), bb = (fd.b || []).slice(0, C.dataDay), sc = 0, sb = 0;
@@ -107,7 +108,7 @@
       if (C.monthEnd) fc = mon;
       var map = BOSS.filter(function (b) { return b.re.test(norm(f.name)); })[0] || { en: null, scene: '01_village', place: 'ทุ่งกว้าง' };
       var dead = base > 0 && mon >= killAt;
-      return { name: f.name, key: norm(f.name), target: t, killAt: killAt, pct: Math.round(mon * 10) / 10, fc: Math.round(fc * 10) / 10, count: cnt, base: base,
+      return { name: f.name, key: norm(f.name), target: t, killAt: killAt, crushAt: crushAt, crush: dead && mon >= crushAt, pct: Math.round(mon * 10) / 10, fc: Math.round(fc * 10) / 10, count: cnt, base: base,
         hp: dead ? 0 : clamp((killAt - mon) / killAt, 0.03, 1), dead: dead, fcDead: base > 0 && fc >= killAt,
         need: Math.max(0, Math.ceil(killAt / 100 * base - cnt - 1e-9)),   // ต้องทำเพิ่มอีกกี่ชิ้น หัวหน้าถึงจะตาย (นับจากฐานตอนนี้)
         quota: per, doneToday: 0, sprite: map.en, scene: map.scene, place: map.place, order: i };

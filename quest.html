@@ -50,6 +50,7 @@
     #heads span.cur { border-color: var(--gold); box-shadow: 0 0 calc(var(--u) * .6) #ECC45C99; }
     #heads span canvas { width: 100%; height: 100%; image-rendering: pixelated; }
     #heads span.dead canvas { opacity: .3; }
+    #heads span.crush { border-color: #FF9A3C; box-shadow: 0 0 calc(var(--u) * .8) #FF9A3Ccc; } #heads span.crush::after { content: '🔥' !important; font-size: calc(var(--u) * 1.8) !important; }
     #heads span.dead::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; color: #7CF08C; font-weight: 800; font-size: calc(var(--u) * 2.1); text-shadow: 0 0 calc(var(--u) * .3) #000; }
     #hBot { left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: calc(var(--u) * 1.4); border-radius: 0; padding: calc(var(--u) * .9) calc(var(--u) * 1.4); }
     #log { flex: 1; min-width: 0; font-size: calc(var(--u) * 1.3); } #log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #log div:first-child { color: #9E948A; }
@@ -336,11 +337,11 @@ function hud() {
     $('bName').textContent = 'หัวหน้า ' + b.name; $('bPlace').textContent = 'ด่าน ' + b.place + (b.sprite ? '' : ' · ยังไม่มีรูปหัวหน้า');
     iconTo($('bIc'), b.sprite ? `e/${b.sprite}/idle` : 'e/05_SubBoss_Blood_Shadow_Swordsman/idle', !b.sprite);
     const hp = SUB ? SUB.hp : b.hp; $('bBar').style.width = (hp * 100).toFixed(1) + '%'; $('bGhost').style.width = (hp * 100).toFixed(1) + '%';
-    $('bTxt').innerHTML = `เดือนนี้ <b class="y">${b.pct}%</b> · ตายที่ ${b.killAt}% (เป้า ${b.target}+5) · Forecast ${b.fc}%${b.need ? ` · <span class="r">ขาดอีก ${b.need} ชิ้น</span>` : ''}`;
+    $('bTxt').innerHTML = `เดือนนี้ <b class="y">${b.pct}%</b> · ตายที่เป้า ${b.killAt}% · ทะลุ ${b.crushAt}% = 🔥 เชียร์ · Forecast ${b.fc}%${b.need ? ` · <span class="r">ขาดอีก ${b.need} ชิ้น</span>` : ''}`;
   } else { $('bName').textContent = 'ปราบหัวหน้าครบแล้ว!'; $('bPlace').textContent = 'รอปิดเดือน'; $('bTxt').textContent = ''; $('bBar').style.width = '0%'; }
   $('hTtl').textContent = `หัวหน้าที่ปราบแล้ว ${S.heads.dead}/${S.heads.total}`;
   const H = $('heads'); H.innerHTML = '';
-  S.bosses.forEach(x => { const sp = document.createElement('span'); sp.title = x.name; if (x.dead) sp.classList.add('dead'); if (st && st.job === x.name) sp.classList.add('cur');
+  S.bosses.forEach(x => { const sp = document.createElement('span'); sp.title = x.name + (x.crush ? ' · 🔥 ทะลุเป้า +5' : x.dead ? ' · ผ่านเป้า' : ''); if (x.dead) sp.classList.add('dead'); if (x.crush) sp.classList.add('crush'); if (st && st.job === x.name) sp.classList.add('cur');
     const c = document.createElement('canvas'); c.width = c.height = 32; sp.appendChild(c); H.appendChild(sp); iconTo(c, x.sprite ? `e/${x.sprite}/idle` : '', false); });
   const rn = S.reward.now, rf = S.reward.forecast;
   $('rew').innerHTML = `ตอนนี้ <b class="y">${rn ? E(rn.t) : 'ยังไม่ถึง 6 หัว'}</b> · Forecast <b class="g">${rf ? E(rf.t) : 'ยังไม่ถึง 6 หัว'}</b><br><small>🎁 รางวัลทีม จ่ายตอนปิดเดือน${S.reward.next ? ' · ' + S.reward.next.n + ' หัว = ' + E(S.reward.next.t) : ''}</small>`;
@@ -531,11 +532,25 @@ async function settle() {
     }
   }
   LS.set('fq_dead', { ym, list: nowDead });
+  // 🔥 ทะลุเป้า +5 → ทีมเชียร์ฉลอง
+  const pc = LS.get('fq_crush', {}), wasC = pc.ym === ym ? new Set(pc.list) : null, nowC = S.bosses.filter(b => b.crush).map(b => b.name);
+  if (wasC) for (const b of S.bosses.filter(x => x.crush && !wasC.has(x.name))) await cheer(b);
+  LS.set('fq_crush', { ym, list: nowC });
   const want = S.stage ? S.stage.job : null;
   if ((SUB ? SUB.job : null) !== want) await changeStage();
   if (SUB) { const b = bossMeta(SUB.job); if (b) SUB.hp = b.hp; }
   if (!S.demon.present && KING) await demonFlee();
   hud();
+}
+async function cheer(b) {
+  BANNER = { txt: `🔥 ${b.name} ทะลุเป้า +5%!`, t0: NOW, life: 3000 / SPEED, th: true }; FQA.jingle('victory'); log(`🔥 ${b.name} ทะลุเป้าไป ${b.pct}% (เป้า ${b.target}%) — ทีมเยี่ยมมาก!`, 'y');
+  const hs = U.filter(u => u.side === 'hero' && !u.ko);
+  for (let k = 0; k < 16; k++) {
+    hs.forEach((u, i) => { u.lock = true; u.pose = (k + i) % 4 < 2 ? 'skill' : 'idle'; u.dy = -Math.abs(Math.sin((k + i * 2) / 5 * Math.PI)) * 7; });
+    if (k % 3 === 0) { const x = rand(60, 330), y = rand(30, 90); burst(x, y, 30, 2.6, [COL.gold, '#fff', COL.orange, COL.cyan, COL.green], 26, .05, 2); FQA.sfx('blip', .5); }
+    await wait(150);
+  }
+  hs.forEach(u => { u.dy = 0; u.pose = 'idle'; u.lock = false; });
 }
 async function changeStage() {
   for (let k = 0; k <= 10; k++) { tint = ['#000', k / 10]; await wait(40); }
