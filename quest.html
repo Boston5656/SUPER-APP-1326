@@ -11,8 +11,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
   <script>window.GAS_APP = 'dash';</script>
   <script src="gas.js"></script>
-  <script src="quest-engine.js"></script>
-  <script src="quest-audio.js"></script>
+  <script>
+    // โหลดไฟล์เกมตามเวอร์ชันแอป (กันมือถือจำไฟล์เก่า)
+    window.QV = new URLSearchParams(location.search).get('v') || String(Date.now());
+    document.write('<script src="quest-engine.js?v=' + QV + '"><\/script><script src="quest-audio.js?v=' + QV + '"><\/script>');
+  </script>
   <style>
     :root { --u: 10px; --gold: #ECC45C; --gold-d: #96682A; --gold-l: #FFEEAA; --ink: #181210; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -168,7 +171,7 @@ const A = {};
 function img(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('โหลดรูปไม่ได้: ' + src)); i.src = src; }); }
 function recolor(im, color) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height); return c; }
 async function loadAssets() {
-  const v = '?v=1';
+  const v = '?v=' + (window.QV || '1');
   const [atlas, spr, fx, cut, bg] = await Promise.all([fetch('fq/fq-atlas.json' + v).then(r => r.json()), img('fq/fq-sprites.png' + v), img('fq/fq-fx.png' + v), img('fq/fq-cutin.png' + v), img('fq/fq-bg.png' + v)]);
   Object.assign(A, { atlas, spr, fx, cut, bg, sprW: recolor(spr, '#fff'), sprK: recolor(spr, '#0c0610'), sprR: recolor(spr, '#ff3048'), sprG: recolor(spr, '#ffd75a'), sword: await img('fq/fq-sword.png' + v) });
 }
