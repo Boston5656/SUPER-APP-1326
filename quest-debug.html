@@ -46,8 +46,8 @@
   function render(s, d) {
     const noBills = !((d.feed || {}).bills);
     const boss = s.bosses.slice().sort((a, b) => a.dead - b.dead || b.hp - a.hp).map(b => `<div class="row"><div class="n"><b>${E(b.name)}</b> ${b.sprite ? '' : '<span class="tag">ยังไม่มีรูป</span>'}${s.stage && s.stage.job === b.name ? ' <span class="tag y">ด่านตอนนี้</span>' : ''}
-        <small>${E(b.place)} · เดือนนี้ ${b.pct}% · Forecast ${b.fc}% · ตายที่ ${b.killAt}% (เป้า ${b.target}+5)${b.dead ? '' : ' · ขาดอีก ' + b.need + ' ชิ้น'}</small></div>
-        ${b.dead ? '<span class="tag g">ปราบแล้ว</span>' : `<div class="bar"><i style="width:${(b.hp * 100).toFixed(0)}%"></i></div>`}</div>`).join('');
+        <small>${E(b.place)} · เดือนนี้ ${b.pct}% · Forecast ${b.fc}% · ตายที่เป้า ${b.killAt}% · ทะลุ ${b.crushAt}% = 🔥 เชียร์${b.dead ? '' : ' · ขาดอีก ' + b.need + ' ชิ้น'}</small></div>
+        ${b.dead ? '<span class="tag g">' + (b.crush ? '🔥 ทะลุเป้า' : 'ปราบแล้ว') + '</span>' : `<div class="bar"><i style="width:${(b.hp * 100).toFixed(0)}%"></i></div>`}</div>`).join('');
     const mins = s.minions.map(m => `<div class="row"><div class="n"><b>ลูกน้อง ${E(m.job)}</b><small>โควตาวันนี้ ${m.done}/${m.quota} ชิ้น</small></div>${m.dead ? '<span class="tag g">ปราบแล้ว</span>' : `<div class="bar o"><i style="width:${(m.hp * 100).toFixed(0)}%"></i></div>`}</div>`).join('') || '<div class="sub">วันนี้ไม่มีลูกน้อง (ทุกงานโควตาครบ)</div>';
     const hs = s.heroes.map(h => `<div class="row"><div class="n"><b>${E(h.name)}</b> <span class="tag">${E(h.job)} ${h.sex === 'female' ? '♀' : '♂'}</span>${h.ko ? ' <span class="tag r">สลบ</span>' : ''}
         <small>บิล ${h.bills} · งานโฟกัส ${h.focus} · เปล่า ${h.bare} · ช่วยเชียร์ ${h.assists} · DMG ${h.dmg.toLocaleString()}</small></div>
