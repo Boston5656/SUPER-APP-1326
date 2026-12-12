@@ -554,6 +554,13 @@ function setupEnemies(unseen) {
 }
 
 // ---------------------------------------------------------------- 🌐 ข้อมูล
+// คนอื่นเปลี่ยนตัวละคร → ฮีโร่ในสนามเปลี่ยนตาม (เช็กทุกครั้งที่ดึงข้อมูลใหม่)
+function applyChars() {
+  U.filter(u => u.side === 'hero').forEach(u => { const c = CHARS[u.name]; if (!c || (c.cls === u.cls && c.sex === u.sex)) return;
+    const j = (FQ.CLASSES.find(x => x[0] === c.cls) || [])[1] || u.label; Object.assign(u, { cls: c.cls, sex: c.sex, label: j }); u.white = 1;
+    burst(u.x, u.y - 20, 20, 2, [COL.gold, '#fff'], 16, -.02, 1); log(`✨ ${u.name} เปลี่ยนเป็น${j}`, 'y'); });
+  hud();
+}
 let CHARS = LS.get('fq_chars', {});
 function heroClassMap() { const o = {}; Object.keys(CHARS).forEach(n => { const c = CHARS[n], j = (FQ.CLASSES.find(x => x[0] === c.cls) || [])[1]; if (j) o[n] = { cls: c.cls, sex: c.sex, job: j }; }); return o; }
 function loadChars() { return new Promise(ok => { try { google.script.run.withSuccessHandler(m => { if (m && typeof m === 'object' && !m.error) { CHARS = m; LS.set('fq_chars', m); } ok(); }).withFailureHandler(() => ok()).getQuestChars(); } catch (e) { ok(); } }); }
@@ -562,8 +569,10 @@ async function refresh(first) {
   let d; try { d = await fetchNow(); } catch (e) { $('err').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; return; }
   if (!d || d.error) { $('err').textContent = (d && d.error) || 'ยังไม่มีข้อมูล'; return; }
   $('err').textContent = (d.feed && d.feed.bills) ? '' : '⚠️ ต้องอัปเดต Check.gs ตัวใหม่ก่อน ถึงจะเห็นบิลวันนี้';
+  if (!first) await loadChars();
   S = FQ.build(d, { heroClass: heroClassMap() });
   if (first) return;
+  applyChars();
   enqueue(S.events.filter(ev => (ev.bill || 0) > (SEEN.bill || 0))); runQueue();
 }
 // จัดฉากครั้งแรก (หลังฉากเปิด)
@@ -705,7 +714,7 @@ $('bMute').onclick = () => { FQA.unlock(); FQA.setMute(!FQA.muted); $('bMute').t
 $('bReplay').onclick = () => { if (!S || busy) return; FQA.unlock(); SEEN.bill = 0; U.filter(u => u.side === 'hero').forEach(rmUnit); U.filter(u => u.side === 'enemy').forEach(rmUnit); SUB = KING = null; tint = null; $('hDemon').classList.remove('on');
   setupEnemies(S.events.slice(-12)); hudBare(0); log('⏮ ดูเหตุการณ์วันนี้ซ้ำ', 'dim'); Q.push(...S.events.slice(-12)); runQueue(); };
 // ซ่อนแอป (กลับเมนู / สลับแอป) = หยุดเสียง
-window.addEventListener('message', e => { if (!e.data) return; if (e.data.type === 'sys1326-hide') FQA.suspend(); if (e.data.type === 'sys1326-show') FQA.resume(); });
+window.addEventListener('message', e => { if (!e.data) return; if (e.data.type === 'sys1326-hide') FQA.suspend(); if (e.data.type === 'sys1326-show') { FQA.resume(); if (OPEN_DONE) refresh(false); } });
 document.addEventListener('visibilitychange', () => document.hidden ? FQA.suspend() : FQA.resume());
 setInterval(() => { if (window.innerWidth === 0 || window.innerHeight === 0) FQA.suspend(); }, 1500);
 (async function main() {
@@ -716,7 +725,7 @@ setInterval(() => { if (window.innerWidth === 0 || window.innerHeight === 0) FQA
   busy = true; await opening(); busy = false;
   await dataP; if (!S) return;
   setupField(); FQA.bgm(KING ? 'demon' : 'battle', SCENE); hud(); runQueue();
-  setInterval(() => { if (!document.hidden && window.innerWidth) refresh(false); }, 60000);
+  setInterval(() => { if (!document.hidden && window.innerWidth) refresh(false); }, 30000);   // บิลใหม่ขึ้นในเกมภายใน ~30 วินาที
 })();
 </script>
 </body>
